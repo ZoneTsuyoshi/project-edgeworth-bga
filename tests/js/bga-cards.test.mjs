@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { parseCsv } from '../../scripts/lib/bga-cards/csv.mjs';
 import {
   ACTION_REGIONS_MM, CENTER_Y, FLAME_H, REWARD_REGIONS_MM, TEXT_FRAME, cropCenter, cropWindow, effectIconScale, framePolys, fuelMarkLayout,
-  offsetPoly, projectType, regionPct, rewardOverride,
+  CAPSULE, EFFECT_FRAME, LW, TAG, centerRowLayout, offsetPoly, projectType, regionPct, rewardOverride,
 } from '../../scripts/lib/bga-cards/geometry.mjs';
 import { assignByDiff, meanAbsDiff } from '../../scripts/lib/bga-cards/mapping.mjs';
 import { fitGainBias } from '../../scripts/lib/bga-cards/paste-faces.mjs';
@@ -60,6 +60,36 @@ test('燃料の炎は約 10 mm で、中央の段（積んだときに見える�
   assert.ok(Math.min(...polys.capsule.map((p) => p[1])) >= 0.45 * 88);
   assert.ok(Math.max(...polys.capsule.map((p) => p[1])) <= TEXT_FRAME.y0);
   assert.equal(TEXT_FRAME.y0, 51);
+});
+
+test('中央の段: カプセル < 炎 < タグの順で重ならず、タグの右端は枠の右端、上端は見える範囲に入る（016 §1.2）', () => {
+  const l = centerRowLayout();
+  assert.ok(l.capsule.x1 < l.flame.x0 && l.flame.x1 < l.tag.x0, '左から カプセル・炎・タグ');
+  assert.ok(l.gapCapsuleFlame > 2 && l.gapCapsuleFlame < 2.4, `カプセルと炎のすき間 ${l.gapCapsuleFlame}`);
+  assert.ok(l.gapFlameTag > 2 && l.gapFlameTag < 2.5, `炎とタグのすき間 ${l.gapFlameTag}`);
+  assert.equal(l.tag.x1, TEXT_FRAME.x1);
+  assert.equal(l.tag.x1, 60.5);
+  assert.ok(l.capsule.y0 >= l.visibleTop, `カプセルの上端 ${l.capsule.y0} は 39.6 mm 以降`);
+  assert.ok(l.tag.y0 >= l.visibleTop && l.flame.y0 >= l.visibleTop);
+  assert.ok(Math.max(l.capsule.y1, l.flame.y1, l.tag.y1) <= TEXT_FRAME.y0);
+  for (const r of [l.capsule, l.flame, l.tag]) assert.equal((r.y0 + r.y1) / 2, CENTER_Y, '中央の段の中心に揃う');
+  assert.equal(l.capsule.y1 - l.capsule.y0, 9);
+  assert.ok(Math.abs(l.tag.x1 - l.tag.x0 - 11.9) < 1e-9 && Math.abs(l.tag.y1 - l.tag.y0 - 5.2) < 1e-9);
+  assert.equal(CAPSULE.iconScale, 2.0);
+  assert.equal(TAG.glyphScale, 1.8);
+});
+
+test('枠: カプセルは一重の六角形、効果アイコンの枠は左右とも 1.8 切る（016 §1.1）', () => {
+  const p = framePolys();
+  assert.equal(p.capsule.length, 6);
+  assert.equal(p.capsuleInner, undefined);
+  const c = LW / 2;
+  assert.ok(Math.min(...p.capsule.map((q) => q[0])) >= CAPSULE.xLeft && Math.max(...p.capsule.map((q) => q[0])) <= CAPSULE.xRight);
+  assert.equal(p.effect.length, 8);
+  const xs = p.effect.map((q) => q[0]);
+  assert.ok(Math.abs(Math.min(...xs) - (EFFECT_FRAME.x0 + c)) < 1e-9 && Math.abs(Math.max(...xs) - (EFFECT_FRAME.x1 - c)) < 1e-9);
+  const left = p.effect.filter((q) => q[0] < 10).map((q) => q[0]);
+  assert.ok(Math.abs(Math.max(...left) - Math.min(...left) - EFFECT_FRAME.chamfer) < 1e-9);
 });
 
 test('効果アイコンの拡大率: 最大 1.5 倍で、枠の高さが先に詰まる', () => {

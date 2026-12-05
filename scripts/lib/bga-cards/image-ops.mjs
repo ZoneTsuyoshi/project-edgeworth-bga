@@ -118,6 +118,28 @@ export function digitGlyph(page, box, thresh = 120) {
   return trimToAlpha({ data: out, w: c.w, h: c.h, ch: 4 }, 60);
 }
 
+/**
+ * カード番号のタグの字形（016 §1.2）。帯の色との差を透明度にして字だけを取る。色は範囲の中で最も濃い画素の色（濃い紺）。
+ * @returns {Raw} RGBA。字形の外接矩形で切り詰め済み
+ */
+export function tagGlyph(page, box, band) {
+  const c = page.crop(...box);
+  let ink = [255, 255, 255];
+  let inkSum = 765;
+  for (let i = 0; i < c.data.length; i += 3) {
+    const sum = c.data[i] + c.data[i + 1] + c.data[i + 2];
+    if (sum < inkSum) { inkSum = sum; ink = [c.data[i], c.data[i + 1], c.data[i + 2]]; }
+  }
+  const dmax = Math.abs(ink[0] - band[0]) + Math.abs(ink[1] - band[1]) + Math.abs(ink[2] - band[2]);
+  const out = Buffer.alloc(c.w * c.h * 4);
+  for (let i = 0, j = 0; i < c.data.length; i += 3, j += 4) {
+    const d = Math.abs(c.data[i] - band[0]) + Math.abs(c.data[i + 1] - band[1]) + Math.abs(c.data[i + 2] - band[2]);
+    out[j] = ink[0]; out[j + 1] = ink[1]; out[j + 2] = ink[2];
+    out[j + 3] = Math.round(Math.min(1, d / dmax) * 255);
+  }
+  return trimToAlpha({ data: out, w: c.w, h: c.h, ch: 4 }, 40);
+}
+
 /** 背景色でも帯の色でもない画素の外接矩形（mm）。窓は仕上がりの mm */
 export function contentBbox(page, box, band, bg) {
   const c = page.crop(...box);
