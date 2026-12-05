@@ -57,24 +57,10 @@ const CELL_ROCKET_ZOOM = { w: 600, h: 430 };
 /** 区域タイル。原本は 435〜436 × 502〜503 で、深海だけ幅 436。全種が収まる 436 × 503 にして中央寄せで貼る */
 const CELL_TILE = { w: 436, h: 503 };
 
-/** 効果アイコンの帯（012 §4.2）。プロジェクトカードの下部のアイコン欄の切り出し位置と縮小後のセル */
-export const EFFECT_STRIP = {
-  /**
-   * 原本（715〜716 × 998〜999）の左上を原点とする切り出し範囲。アイコン欄の枠は、左の縦線が x 169〜173、右の縦線が x 552〜556、
-   * 下の線が y 967〜971（全 99 枚で ±1 px の差）。上の線は右半分が段差で高く（y 約 822）、上の文章欄の枠線と並走するので、
-   * 上端は y 820 にして、文章欄の枠線のかけらが上端に細く入るのを許容する。
-   */
-  crop: { left: 164, top: 820, width: 400, height: 156 },
-  cell: { w: 300, h: 117 },
-  /** 全カード共通の位置で足りるため、カードごとの補正は空。必要なら `{ P012: { dx: 1, dy: 0 } }` のように持つ（build が dx・dy を足す） */
-  adjust: {},
-};
-
 const slice = (keys, from, count) => keys.slice(from, from + count);
 
 /**
- * シート（ファイルごと）の定義。出力順。`lossless` は可逆圧縮。`mode`: fill = セルへ拡縮（fit fill）、paste = 実寸を中央寄せで貼る、
- * strip = 効果アイコンの帯を切り出して拡縮。`keys` の並びがそのままセルの順（左上から右へ行ごと）。
+ * シート（ファイルごと）の定義。出力順。`lossless` は可逆圧縮。`mode`: fill = セルへ拡縮（fit fill）、paste = 実寸を中央寄せで貼る。`keys` の並びがそのままセルの順（左上から右へ行ごと）。
  */
 export const SHEETS = [
   // base（img/ 直下）
@@ -84,7 +70,6 @@ export const SHEETS = [
   { stem: 'pe_cards_misc', tier: 'base', cell: CELL_CARD_BASE, cols: 6, rows: 3, mode: 'fill', keys: MISC_KEYS },
   { stem: 'pe_cards_reward', tier: 'base', cell: CELL_CARD_BASE, cols: 8, rows: 3, mode: 'fill', keys: REWARD_KEYS },
   { stem: 'pe_cards_rocket', tier: 'base', cell: CELL_ROCKET_BASE, cols: 8, rows: 5, mode: 'fill', keys: ROCKET_KEYS },
-  { stem: 'pe_cards_effects', tier: 'base', cell: EFFECT_STRIP.cell, cols: 13, rows: 8, mode: 'strip', keys: PROJECT_KEYS },
   { stem: 'pe_tiles', tier: 'base', cell: CELL_TILE, cols: 4, rows: 2, mode: 'paste', lossless: true, keys: TILE_KEYS },
   // zoom（img/zoom/）
   { stem: 'pe_zoom_project_1', tier: 'zoom', cell: CELL_CARD_ZOOM, cols: 6, rows: 5, mode: 'fill', keys: slice(PROJECT_KEYS, 0, 30) },
@@ -113,15 +98,14 @@ export function allStems() {
 }
 
 /**
- * キー → 指定解像度でのシート・列・行。プロジェクトカードの効果アイコンの帯は tier = 'effects'。
+ * キー → 指定解像度でのシート・列・行。
  * @param {string} key P001・PREV・A001・T001・R001B・R006・sea など
- * @param {'base'|'zoom'|'effects'} tier
+ * @param {'base'|'zoom'} tier
  * @returns {{sheet: string, col: number, row: number}}
  */
 export function cardPosition(key, tier) {
   for (const s of SHEETS) {
-    const isEffects = s.mode === 'strip';
-    if (tier === 'effects' ? !isEffects : (isEffects || s.tier !== tier)) continue;
+    if (s.tier !== tier) continue;
     const i = s.keys.indexOf(key);
     if (i >= 0) return { sheet: s.stem, col: i % s.cols, row: Math.floor(i / s.cols) };
   }

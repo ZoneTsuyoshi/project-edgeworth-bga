@@ -1,23 +1,10 @@
 // 自動生成: scripts/build-sprites.mjs（npm run build:sprites）。編集しない。原本を変えたら手元で生成してコミットする。
-// 位置の読み方: カード = SPRITES.cards[key].base / .zoom / .effects の { sheet, col, row } と SPRITES.sheets[sheet] の cols・rows・cell・file。
+// 位置の読み方: カード = SPRITES.cards[key].base / .zoom の { sheet, col, row } と SPRITES.sheets[sheet] の cols・rows・cell・file。
 export const SPRITES = {
   "version": 1,
   "zoomDir": "zoom/",
   "options": {
     "quality": 80
-  },
-  "effects": {
-    "crop": {
-      "left": 164,
-      "top": 820,
-      "width": 400,
-      "height": 156
-    },
-    "cell": {
-      "w": 300,
-      "h": 117
-    },
-    "adjust": {}
   },
   "sheets": {
     "pe_cards_project_1": {
@@ -103,20 +90,6 @@ export const SPRITES = {
       },
       "lossless": false,
       "count": 40
-    },
-    "pe_cards_effects": {
-      "file": "pe_cards_effects.webp",
-      "tier": "base",
-      "w": 3900,
-      "h": 936,
-      "cols": 13,
-      "rows": 8,
-      "cell": {
-        "w": 300,
-        "h": 117
-      },
-      "lossless": false,
-      "count": 99
     },
     "pe_tiles": {
       "file": "pe_tiles.webp",
@@ -228,11 +201,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 0,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 0
       }
     },
     "P002": {
@@ -243,11 +211,6 @@ export const SPRITES = {
       },
       "zoom": {
         "sheet": "pe_zoom_project_1",
-        "col": 1,
-        "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
         "col": 1,
         "row": 0
       }
@@ -262,11 +225,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 2,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 0
       }
     },
     "P004": {
@@ -277,11 +235,6 @@ export const SPRITES = {
       },
       "zoom": {
         "sheet": "pe_zoom_project_1",
-        "col": 3,
-        "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
         "col": 3,
         "row": 0
       }
@@ -296,11 +249,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 4,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 0
       }
     },
     "P006": {
@@ -311,11 +259,6 @@ export const SPRITES = {
       },
       "zoom": {
         "sheet": "pe_zoom_project_1",
-        "col": 5,
-        "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
         "col": 5,
         "row": 0
       }
@@ -330,11 +273,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 0,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 0
       }
     },
     "P008": {
@@ -347,11 +285,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 1,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 0
       }
     },
     "P009": {
@@ -364,11 +297,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 2,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 0
       }
     },
     "P010": {
@@ -381,11 +309,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 3,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 0
       }
     },
     "P011": {
@@ -398,11 +321,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 4,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 0
       }
     },
     "P012": {
@@ -415,11 +333,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 5,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 0
       }
     },
     "P013": {
@@ -432,11 +345,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 0,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 0
       }
     },
     "P014": {
@@ -449,11 +357,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 1,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 1
       }
     },
     "P015": {
@@ -466,11 +369,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 2,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 1
       }
     },
     "P016": {
@@ -483,11 +381,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 3,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 1
       }
     },
     "P017": {
@@ -500,11 +393,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 4,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 1
       }
     },
     "P018": {
@@ -517,11 +405,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 5,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 1
       }
     },
     "P019": {
@@ -534,11 +417,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 0,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 1
       }
     },
     "P020": {
@@ -551,11 +429,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 1,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 1
       }
     },
     "P021": {
@@ -568,11 +441,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 2,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 1
       }
     },
     "P022": {
@@ -585,11 +453,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 3,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 1
       }
     },
     "P023": {
@@ -602,11 +465,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 4,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 1
       }
     },
     "P024": {
@@ -619,11 +477,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 5,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 1
       }
     },
     "P025": {
@@ -636,11 +489,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 0,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 1
       }
     },
     "P026": {
@@ -653,11 +501,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 1,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 1
       }
     },
     "P027": {
@@ -670,11 +513,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 2,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 2
       }
     },
     "P028": {
@@ -687,11 +525,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 3,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 2
       }
     },
     "P029": {
@@ -704,11 +537,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 4,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 2
       }
     },
     "P030": {
@@ -721,11 +549,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_1",
         "col": 5,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 2
       }
     },
     "P031": {
@@ -738,11 +561,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 0,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 2
       }
     },
     "P032": {
@@ -755,11 +573,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 1,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 2
       }
     },
     "P033": {
@@ -772,11 +585,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 2,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 2
       }
     },
     "P034": {
@@ -789,11 +597,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 3,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 2
       }
     },
     "P035": {
@@ -806,11 +609,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 4,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 2
       }
     },
     "P036": {
@@ -823,11 +621,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 5,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 2
       }
     },
     "P037": {
@@ -840,11 +633,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 0,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 2
       }
     },
     "P038": {
@@ -857,11 +645,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 1,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 2
       }
     },
     "P039": {
@@ -874,11 +657,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 2,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 2
       }
     },
     "P040": {
@@ -891,11 +669,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 3,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 3
       }
     },
     "P041": {
@@ -908,11 +681,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 4,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 3
       }
     },
     "P042": {
@@ -925,11 +693,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 5,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 3
       }
     },
     "P043": {
@@ -942,11 +705,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 0,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 3
       }
     },
     "P044": {
@@ -959,11 +717,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 1,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 3
       }
     },
     "P045": {
@@ -976,11 +729,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 2,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 3
       }
     },
     "P046": {
@@ -993,11 +741,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 3,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 3
       }
     },
     "P047": {
@@ -1010,11 +753,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 4,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 3
       }
     },
     "P048": {
@@ -1027,11 +765,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 5,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 3
       }
     },
     "P049": {
@@ -1043,11 +776,6 @@ export const SPRITES = {
       "zoom": {
         "sheet": "pe_zoom_project_2",
         "col": 0,
-        "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
         "row": 3
       }
     },
@@ -1061,11 +789,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 1,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 3
       }
     },
     "P051": {
@@ -1077,11 +800,6 @@ export const SPRITES = {
       "zoom": {
         "sheet": "pe_zoom_project_2",
         "col": 2,
-        "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
         "row": 3
       }
     },
@@ -1095,11 +813,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 3,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 3
       }
     },
     "P053": {
@@ -1112,11 +825,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 4,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 4
       }
     },
     "P054": {
@@ -1129,11 +837,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 5,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 4
       }
     },
     "P055": {
@@ -1145,11 +848,6 @@ export const SPRITES = {
       "zoom": {
         "sheet": "pe_zoom_project_2",
         "col": 0,
-        "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
         "row": 4
       }
     },
@@ -1163,11 +861,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 1,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 4
       }
     },
     "P057": {
@@ -1179,11 +872,6 @@ export const SPRITES = {
       "zoom": {
         "sheet": "pe_zoom_project_2",
         "col": 2,
-        "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
         "row": 4
       }
     },
@@ -1197,11 +885,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 3,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 4
       }
     },
     "P059": {
@@ -1213,11 +896,6 @@ export const SPRITES = {
       "zoom": {
         "sheet": "pe_zoom_project_2",
         "col": 4,
-        "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
         "row": 4
       }
     },
@@ -1231,11 +909,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_2",
         "col": 5,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 4
       }
     },
     "P061": {
@@ -1248,11 +921,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 0,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 4
       }
     },
     "P062": {
@@ -1265,11 +933,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 1,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 4
       }
     },
     "P063": {
@@ -1282,11 +945,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 2,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 4
       }
     },
     "P064": {
@@ -1299,11 +957,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 3,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 4
       }
     },
     "P065": {
@@ -1316,11 +969,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 4,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 4
       }
     },
     "P066": {
@@ -1333,11 +981,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 5,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 5
       }
     },
     "P067": {
@@ -1350,11 +993,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 0,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 5
       }
     },
     "P068": {
@@ -1367,11 +1005,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 1,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 5
       }
     },
     "P069": {
@@ -1384,11 +1017,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 2,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 5
       }
     },
     "P070": {
@@ -1401,11 +1029,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 3,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 5
       }
     },
     "P071": {
@@ -1418,11 +1041,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 4,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 5
       }
     },
     "P072": {
@@ -1435,11 +1053,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 5,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 5
       }
     },
     "P073": {
@@ -1452,11 +1065,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 0,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 5
       }
     },
     "P074": {
@@ -1469,11 +1077,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 1,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 5
       }
     },
     "P075": {
@@ -1486,11 +1089,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 2,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 5
       }
     },
     "P076": {
@@ -1503,11 +1101,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 3,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 5
       }
     },
     "P077": {
@@ -1520,11 +1113,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 4,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 5
       }
     },
     "P078": {
@@ -1537,11 +1125,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 5,
         "row": 2
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 5
       }
     },
     "P079": {
@@ -1554,11 +1137,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 0,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 6
       }
     },
     "P080": {
@@ -1571,11 +1149,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 1,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 6
       }
     },
     "P081": {
@@ -1588,11 +1161,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 2,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 6
       }
     },
     "P082": {
@@ -1605,11 +1173,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 3,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 6
       }
     },
     "P083": {
@@ -1622,11 +1185,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 4,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 6
       }
     },
     "P084": {
@@ -1639,11 +1197,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 5,
         "row": 3
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 6
       }
     },
     "P085": {
@@ -1656,11 +1209,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 0,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 6
       }
     },
     "P086": {
@@ -1673,11 +1221,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 1,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 6
       }
     },
     "P087": {
@@ -1690,11 +1233,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 2,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 8,
-        "row": 6
       }
     },
     "P088": {
@@ -1707,11 +1245,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 3,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 9,
-        "row": 6
       }
     },
     "P089": {
@@ -1724,11 +1257,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 4,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 10,
-        "row": 6
       }
     },
     "P090": {
@@ -1741,11 +1269,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_project_3",
         "col": 5,
         "row": 4
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 11,
-        "row": 6
       }
     },
     "P091": {
@@ -1758,11 +1281,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 0,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 12,
-        "row": 6
       }
     },
     "P092": {
@@ -1775,11 +1293,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 1,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 0,
-        "row": 7
       }
     },
     "P093": {
@@ -1792,11 +1305,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 2,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 1,
-        "row": 7
       }
     },
     "P094": {
@@ -1809,11 +1317,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 3,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 2,
-        "row": 7
       }
     },
     "P095": {
@@ -1826,11 +1329,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 4,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 3,
-        "row": 7
       }
     },
     "P096": {
@@ -1843,11 +1341,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 5,
         "row": 0
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 4,
-        "row": 7
       }
     },
     "P097": {
@@ -1860,11 +1353,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 0,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 5,
-        "row": 7
       }
     },
     "P098": {
@@ -1877,11 +1365,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 1,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 6,
-        "row": 7
       }
     },
     "P099": {
@@ -1894,11 +1377,6 @@ export const SPRITES = {
         "sheet": "pe_zoom_misc",
         "col": 2,
         "row": 1
-      },
-      "effects": {
-        "sheet": "pe_cards_effects",
-        "col": 7,
-        "row": 7
       }
     },
     "PREV": {

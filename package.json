@@ -6,7 +6,7 @@
     "node": "^22.13.0 || >=24"
   },
   "scripts": {
-    "lint": "npm run lint:md && npm run lint:repo && npm run lint:cards && npm run check:card-info && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css",
+    "lint": "npm run lint:md && npm run lint:repo && npm run lint:cards && npm run check:card-info && npm run check:bga-regions && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css",
     "lint:md": "markdownlint-cli2",
     "lint:repo": "node scripts/lint/check-repo.mjs && node scripts/lint/check-studio.mjs",
     "lint:js": "eslint .",
@@ -20,12 +20,14 @@
     "test:unit": "bash tests/run-unit.sh",
     "test:integration": "bash tests/run-integration.sh",
     "build:sprites": "node scripts/build-sprites.mjs",
+    "build:bga-cards": "node scripts/build-bga-cards.mjs",
     "build:background": "node scripts/build-background.mjs",
     "build:rulebook-en": "node scripts/build-rulebook-en.mjs",
     "check:sprites": "node scripts/check-sprites.mjs",
     "build:translations-ja": "node scripts/build-translations-ja.mjs",
     "build:card-info": "node scripts/build-card-info.mjs",
     "check:card-info": "node scripts/build-card-info.mjs --check",
+    "check:bga-regions": "node scripts/build-bga-cards.mjs --check",
     "preview:shots": "node tools/preview/shoot.mjs",
     "check:ui": "node tools/preview/check-ui.mjs"
   },

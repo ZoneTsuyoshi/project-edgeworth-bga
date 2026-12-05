@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
-  SHEETS, PIECES_STEM, EFFECT_STRIP, PROJECT_KEYS, MISC_KEYS, REWARD_KEYS, ROCKET_KEYS, TILE_KEYS,
+  SHEETS, PIECES_STEM, PROJECT_KEYS, MISC_KEYS, REWARD_KEYS, ROCKET_KEYS, TILE_KEYS,
   cardPosition, sheetFile, sheetSize, pieceCells, piecesSize,
 } from './lib/sprite-layout.mjs';
 
@@ -99,7 +99,6 @@ export async function checkSprites({ out, manifest, js }) {
   // マニフェストの整合
   if (m) {
     if (m.version !== 1) errors.push(`manifest.version が 1 ではありません: ${m.version}`);
-    if (!same(m.effects?.crop, EFFECT_STRIP.crop) || !same(m.effects?.cell, EFFECT_STRIP.cell)) errors.push('manifest.effects が規則（sprite-layout）と違います');
     for (const s of SHEETS) {
       const ms = m.sheets?.[s.stem];
       if (!ms) { errors.push(`manifest.sheets.${s.stem} がありません`); continue; }
@@ -125,8 +124,7 @@ export async function checkSprites({ out, manifest, js }) {
       seen.add(id);
     };
     for (const key of cardKeys) {
-      const tiers = PROJECT_KEYS.includes(key) ? ['base', 'zoom', 'effects'] : ['base', 'zoom'];
-      for (const tier of tiers) {
+      for (const tier of ['base', 'zoom']) {
         const exp = cardPosition(key, tier);
         const got = m.cards?.[key]?.[tier];
         if (!same(got, exp)) { errors.push(`manifest.cards.${key}.${tier} が並び順の規則（sprite-layout）と一致しません`); continue; }
