@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace Bga\Games\projectedgeworth\Material;
 
 /**
- * カードの名前・効果文の英語（BGA の翻訳の対象）。クライアント側（card-info.js）の `_()` と同じ文を `clienttranslate()` で登録する。
+ * カードの名前・効果文の英語（BGA の翻訳の対象）。クライアント側（card-info.js）で翻訳の関数に通すのと同じ文を `clienttranslate()` で登録する。
  * 通知の `i18n` に入れるカード名（`Notices`）の原文を、翻訳の辞書に載せるためのもの。実行時には使わない。
  * 1 行が長くなるため phpcs の行長検査から除外している（phpcs.xml.dist）。
  */
