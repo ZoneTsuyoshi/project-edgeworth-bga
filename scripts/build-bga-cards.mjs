@@ -22,7 +22,7 @@ import { DIGIT_SOURCES, FLAME_SOURCE_KEY, buildProject, extractDigit, extractFla
 import { buildRegions, regionRectsMm, renderRegionsJs } from './lib/bga-cards/regions.mjs';
 import { buildSatellite, loadTrimmed } from './lib/bga-cards/satellite.mjs';
 import { writeSheet } from './lib/bga-cards/sheet.mjs';
-import { TYPE_LOW_BG } from './lib/bga-cards/geometry.mjs';
+import { TAG, TYPE_LOW_BG } from './lib/bga-cards/geometry.mjs';
 
 const ALL_KEYS = [...PROJECT_KEYS, ...ROCKET_KEYS, ...REWARD_KEYS, ...ACTION_KEYS];
 
@@ -150,9 +150,9 @@ async function buildFace(key, ctx) {
     const row = csv.get(key);
     if (!row) throw new Error(`CSV に ${key} がありません`);
     const ai = sources.project[key].ai;
-    const [F, N] = await Promise.all([render(dir, ai, 600, false), render(dir, ai, 600, true)]);
+    const [F, N, F12] = await Promise.all([render(dir, ai, 600, false), render(dir, ai, 600, true), render(dir, ai, TAG.glyphDpi, false)]);
     const r = await buildProject({
-      type: projectType(Number(key.slice(1))), F, N, artPath: path.join(dir, 'ai/images', row.imageName), cropCy: cropCenter(crop, key), fuel: row.fuel, assets,
+      type: projectType(Number(key.slice(1))), F, N, F12, artPath: path.join(dir, 'ai/images', row.imageName), cropCy: cropCenter(crop, key), fuel: row.fuel, assets,
     });
     png = r.png;
     info = { ...r.info, imageName: row.imageName, fuel: row.fuel };

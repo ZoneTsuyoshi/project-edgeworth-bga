@@ -9,6 +9,9 @@ const S = DPI / 25.4;
 const FILL = [21, 23, 22];
 /** 文字なしの描画で置き換える効果文の枠の中（mm。縦のページを仕上がりの向きにした座標） */
 const TEXT_INTERIOR = [33.7, 26.4, 73.9, 46.6];
+/** 枠の下辺は左の部分が少し下がる（x 51 の手前）。4 行の文（R005）の最後の行は下端を超えるので、左の下端の帯（y 46.6〜47.4）も置き換える（016 §1 実装メモ） */
+const TEXT_INTERIOR_LOW = [34.8, 46.6, 50.4, 47.4];
+
 /**
  * 効果文の枠の中に残る、文中のアイコン（[Maya] など。文字ではないので文字なしの描画にも残る）を消す。
  * 枠の中の地は単色（FILL）なので、窓の縁に触れない孤立した図形（枠の線は縁に触れる）を、その単色で塗り直す（元の様式の図形の描き直し。絵は補わない）。
@@ -141,6 +144,10 @@ export async function buildSatellite({ F, N }) {
   const [x0, y0, x1, y1] = TEXT_INTERIOR.map(px);
   for (let y = y0; y < y1; y++) {
     N.data.copy(out.data, (y * out.w + x0) * 3, (y * N.w + x0) * 3, (y * N.w + x1) * 3);
+  }
+  const [lx0, ly0, lx1, ly1] = TEXT_INTERIOR_LOW.map(px);
+  for (let y = ly0; y < ly1; y++) {
+    N.data.copy(out.data, (y * out.w + lx0) * 3, (y * N.w + lx0) * 3, (y * N.w + lx1) * 3);
   }
   const inline = clearInlineIcons(out, x0, y0, x1, y1);
   const { pasted, count, scale } = await enlargeColumnIcons(F, out);

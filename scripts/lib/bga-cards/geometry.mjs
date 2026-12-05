@@ -31,15 +31,22 @@ export function projectType(n) {
 /** 中央の段（カプセル・炎・タグ）の中心の y。炎は 10 mm で y 40〜50。積んだときに見える範囲（上から 45 % = 39.6 mm 以降）に入る */
 export const CENTER_Y = 45.0;
 export const FLAME_H = 10.0;
-export const FLAME_CX = 43.3;
+export const FLAME_CX = 42.45;
 export const ART_FRAME = { x0: 2.5, y0: 11, x1: 60.5, y1: 39, stepY: 13.6, stepX0: 44.6, stepX1: 47.9, chamfer: 1.8 };
 export const ART_IMAGE = { x0: 2.9, y0: 11.4, x1: 60.1, y1: 38.6 };
 /** 効果文の枠。中央の段を広げたぶん上辺を 2 mm 下げた（49 → 51） */
 export const TEXT_FRAME = { x0: 2.5, y0: 51, x1: 60.5, y1: 72.5, chamfer: 1.8 };
 export const EFFECT_FRAME = { x0: 2.5, y0: 74, x1: 49, y1: 85.5, chamfer: 1.8 };
 export const NAME_BAND = [[2.5, 2.5], [44.17, 2.5], [47.5, 9.0], [2.5, 9.0]];
-export const CAPSULE = { xLeft: 2.69, xRight: 34.2, top: CENTER_Y - 4, bottom: CENTER_Y + 4, cut: 2.2, step: 4.9, innerInset: 0.95 };
-export const TAG = { box: [49.7, 40.3, 56.1, 42.8], scale: 1.3, right: 60.5 };
+/** 3 アイコンのカプセル（016 §1.1。一重の線）。x・上下は線の外側の縁（mm）。高さ 9（y 40.5〜49.5）、角の切り 2.4、上辺・下辺の線の始まり 5.2 */
+export const CAPSULE = { xLeft: 2.5, xRight: 36.4, top: CENTER_Y - 4.5, bottom: CENTER_Y + 4.5, cut: 2.4, step: 5.2, iconScale: 2.0, iconCx: 19.7 };
+/**
+ * カード番号のタグ（016 §1.1）。新しい形は x 48.6〜60.5・y 42.4〜47.6、四隅を 1.1 切る。
+ * glyphBox は元のタグの四角の内側（字だけ。1200 dpi の描画から切り出す）、glyphScale は字の倍率
+ */
+export const TAG = { x0: 48.6, x1: 60.5, y0: CENTER_Y - 2.6, y1: CENTER_Y + 2.6, cut: 1.1, glyphBox: [49.8, 40.4, 56.0, 42.7], glyphScale: 1.8, glyphDpi: 1200 };
+/** 炎の幅の標準（縦横比 0.77 × 高さ 10）。centerRowLayout の既定 */
+export const FLAME_ASPECT = 0.77;
 
 /** 文字を重ねる領域（mm: x0, y0, x1, y1）。名前は名前の帯の中、効果文は効果文の枠の中 */
 export const PROJECT_REGIONS_MM = { name: [10.0, 3.0, 43.0, 8.5], effect: [4.4, 52.6, 58.6, 70.9] };
@@ -102,14 +109,14 @@ export function framePolys() {
   ];
   const e = EFFECT_FRAME;
   const effect = [
-    [e.x0 + c, e.y0 + c], [e.x1 - c - e.chamfer, e.y0 + c], [e.x1 - c, e.y0 + c + e.chamfer], [e.x1 - c, e.y1 - c - e.chamfer],
-    [e.x1 - c - e.chamfer, e.y1 - c], [e.x0 + c, e.y1 - c],
+    [e.x0 + c + e.chamfer, e.y0 + c], [e.x1 - c - e.chamfer, e.y0 + c], [e.x1 - c, e.y0 + c + e.chamfer], [e.x1 - c, e.y1 - c - e.chamfer],
+    [e.x1 - c - e.chamfer, e.y1 - c], [e.x0 + c + e.chamfer, e.y1 - c], [e.x0 + c, e.y1 - c - e.chamfer], [e.x0 + c, e.y0 + c + e.chamfer],
   ];
   const k = CAPSULE;
   const capsule = [
-    [k.xLeft + c, CENTER_Y], [k.step + c, k.top], [k.xRight - k.cut, k.top], [k.xRight, CENTER_Y], [k.xRight - k.cut, k.bottom], [k.step + c, k.bottom],
+    [k.xLeft + c, CENTER_Y], [k.step + c, k.top + c], [k.xRight - c - k.cut, k.top + c], [k.xRight - c, CENTER_Y], [k.xRight - c - k.cut, k.bottom - c], [k.step + c, k.bottom - c],
   ];
-  return { art, text, effect, capsule, capsuleInner: offsetPoly(capsule, k.innerInset) };
+  return { art, text, effect, capsule };
 }
 
 /** アートの窓（元画像の切り出し範囲）。元画像を幅に合わせ、上下を切る。中心は元画像の上から cy（0〜1）。窓は画像の中に寄せる */
@@ -143,6 +150,24 @@ export function fuelMarkLayout(flameAspect) {
   const dh = fh * 0.52;
   const digitCenterY = fy + fh * 0.54;
   return { fw, fh, fx, fy, dh, digitCenterY };
+}
+
+/**
+ * 中央の段（カプセル・炎・タグ）の左右・上下の関係（016 §1.1・§1.2。すべて mm）。純粋な関数で、tests/js で検証する。
+ * 左から カプセル → すき間 → 炎 → すき間 → タグ。タグの右端は枠（効果文の枠）の右端と同じ
+ */
+export function centerRowLayout(flameAspect = FLAME_ASPECT) {
+  const fw = flameAspect * FLAME_H;
+  const capsule = { x0: CAPSULE.xLeft, x1: CAPSULE.xRight, y0: CAPSULE.top, y1: CAPSULE.bottom };
+  const flame = { x0: FLAME_CX - fw / 2, x1: FLAME_CX + fw / 2, y0: CENTER_Y - FLAME_H / 2, y1: CENTER_Y + FLAME_H / 2 };
+  const tag = { x0: TAG.x0, x1: TAG.x1, y0: TAG.y0, y1: TAG.y1 };
+  return {
+    capsule, flame, tag,
+    gapCapsuleFlame: flame.x0 - capsule.x1,
+    gapFlameTag: tag.x0 - flame.x1,
+    /** 積んだときに見える範囲の上端（上から 45 %） */
+    visibleTop: 0.45 * CARD_MM.h,
+  };
 }
 
 /** 褒賞の領域に、測ったインクの範囲（mm）が収まらないとき、領域を広げる。収まるなら null */

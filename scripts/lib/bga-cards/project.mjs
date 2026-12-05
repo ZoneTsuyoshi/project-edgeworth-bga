@@ -6,7 +6,7 @@ import {
   ART_IMAGE, CAPSULE, CENTER_Y, FLAME_CX, NAME_BAND, TAG, cropWindow, effectIconScale, framePolys, fuelMarkLayout, offsetPoly,
 } from './geometry.mjs';
 import {
-  circleCrop, contentBbox, digitGlyph, dilateAlpha, keyBg, resizeRaw, roundCorners, solidWithAlpha, trimToAlpha,
+  circleCrop, contentBbox, digitGlyph, dilateAlpha, keyBg, resizeRaw, roundCorners, solidWithAlpha, tagGlyph, trimToAlpha,
 } from './image-ops.mjs';
 import { Stack, applyAlphaWindow, polygonAlpha, pts } from './compose.mjs';
 
@@ -31,18 +31,25 @@ export function extractDigit(page, n) {
   return digitGlyph(page, DIGIT_SOURCES[n].box);
 }
 
+/** カード番号のタグの形（角を切った多角形。時計回り） */
+function tagShape() {
+  const { x0, x1, y0, y1, cut } = TAG;
+  return [[x0 + cut, y0], [x1 - cut, y0], [x1, y0 + cut], [x1, y1 - cut], [x1 - cut, y1], [x0 + cut, y1], [x0, y1 - cut], [x0, y0 + cut]];
+}
+
 /**
  * @param {object} o
  * @param {'CREW'|'DEVICE'|'SOFTWARE'} o.type
  * @param {import('./image-ops.mjs').Page} o.F 全体の描画（600 dpi）
  * @param {import('./image-ops.mjs').Page} o.N 文字なしの描画（600 dpi）
+ * @param {import('./image-ops.mjs').Page} o.F12 全体の描画（1200 dpi。カード番号のタグの字を取る）
  * @param {string} o.artPath アートの元画像
  * @param {number} o.cropCy アートの切る中心（元画像の上から 0〜1）
  * @param {number} o.fuel 燃料庫の数 1〜4
  * @param {{flame: import('./image-ops.mjs').Raw, flameDpi: number, digits: Record<number, import('./image-ops.mjs').Raw>, digitDpi: number}} o.assets
  * @returns {Promise<{png: Buffer, info: object}>}
  */
-export async function buildProject({ type, F, N, artPath, cropCy, fuel, assets }) {
+export async function buildProject({ type, F, N, F12, artPath, cropCy, fuel, assets }) {
   const band = TYPE_COLOR[type];
   const bg = TYPE_BG[type];
   const lowBg = TYPE_LOW_BG[type];
@@ -70,8 +77,9 @@ export async function buildProject({ type, F, N, artPath, cropCy, fuel, assets }
   const col = `rgb(${band.join(',')})`;
   const stroke = (poly) => `<polygon points="${pts(poly)}" fill="none" stroke="${col}" stroke-width="${(LW * K).toFixed(2)}" stroke-linejoin="miter" stroke-miterlimit="10"/>`;
   const tri = [[2.5 + c + 0.5, 11 + c + 0.5], [2.5 + c + 0.5 + 2.0, 11 + c + 0.5], [2.5 + c + 0.5, 11 + c + 0.5 + 2.0]];
+  const tagPoly = `<polygon points="${pts(tagShape())}" fill="${col}"/>`;
   st.addSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}">
-${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${stroke(polys.capsule)}${stroke(polys.capsuleInner)}
+${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${tagPoly}
 <polygon points="${pts(tri)}" fill="${col}"/><polygon points="${pts(NAME_BAND)}" fill="${col}"/></svg>`);
 
   // ---- 種別のアイコン（名前の帯の左端）
@@ -81,18 +89,23 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${stroke(polys.c
   // ---- コストの輪
   await st.place(keyBg(circleCrop(F, 55.0, 7.65, 4.25), bg), rs, 54.5, 6.8, 11.0 / 8.13);
 
-  // ---- 3 アイコンのカプセル（内側の 3 アイコンと区切り線は切り出して 1.6 倍）
+  // ---- 3 アイコンのカプセル（内側の 3 アイコンと区切り線は切り出して 2.0 倍）
   const caps = F.crop(32.25, 42.05, 47.0, 45.65);
   const nrow = Math.round(0.2 * rs);
-  for (let y = 0; y < nrow; y++) {
+  // 元の枠の線が切り出しの端（上の 0.2 mm・右の 0.4 mm）に入るので、帯の色の画素は地に戻す（右端は円の外側）
+  const ncol = Math.round(0.4 * rs);
+  for (let y = 0; y < caps.h; y++) {
     for (let x = 0; x < caps.w; x++) {
+      if (y >= nrow && x < caps.w - ncol) continue;
       const i = (y * caps.w + x) * caps.ch;
       if (Math.abs(caps.data[i] - band[0]) + Math.abs(caps.data[i + 1] - band[1]) + Math.abs(caps.data[i + 2] - band[2]) < 60) {
         caps.data[i] = bg[0]; caps.data[i + 1] = bg[1]; caps.data[i + 2] = bg[2];
       }
     }
   }
-  await st.place(caps, rs, (CAPSULE.xLeft + CAPSULE.xRight) / 2 + 0.15, CENTER_Y, 1.6);
+  await st.place(caps, rs, CAPSULE.iconCx, CENTER_Y, CAPSULE.iconScale);
+  // カプセルの線は切り出しの上に描く（切り出しは不透明で、斜めの辺にかかる）
+  st.addSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}">${stroke(polys.capsule)}</svg>`);
 
   // ---- 燃料の表示: 炎（約 10 mm）の中に白いステンシルの数字
   if (!Number.isInteger(fuel) || fuel < 1 || fuel > 4) throw new Error(`燃料庫の数が 1〜4 ではありません: ${fuel}`);
@@ -120,8 +133,10 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${stroke(polys.c
   info.flame = { x: +lay.fx.toFixed(2), y: +lay.fy.toFixed(2), w: +lay.fw.toFixed(2), h: +lay.fh.toFixed(2) };
 
   // ---- カード番号のタグ
-  const tag = F.crop(...TAG.box);
-  await st.place(tag, rs, TAG.right - (tag.w / rs) * TAG.scale / 2, CENTER_Y, TAG.scale);
+  // 形は帯の色で描き直し（上の SVG）、字は 1200 dpi の描画から取って 1.8 倍でタグの中央に置く
+  const glyph = tagGlyph(F12, TAG.glyphBox, band);
+  await st.place(glyph, F12.rs, (TAG.x0 + TAG.x1) / 2, CENTER_Y, TAG.glyphScale);
+  info.tagGlyphMm = { w: +((glyph.w / F12.rs) * TAG.glyphScale).toFixed(2), h: +((glyph.h / F12.rs) * TAG.glyphScale).toFixed(2) };
 
   // ---- 効果アイコン（枠に収まる範囲で拡大）
   const bb = contentBbox(F, [16.0, 75.0, 48.4, 85.0], band, NOMINAL_BG);
