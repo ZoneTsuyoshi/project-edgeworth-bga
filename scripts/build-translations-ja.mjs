@@ -13,8 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'build/translations-ja.csv');
 
 const KIND = {
-  projects: { name: 'Project card name', text: 'Project card effect' },
-  satellites: { text: 'Satellite card effect' },
+  projects: { name: 'Project card name', text: 'Project card effect', faceText: 'Project card effect (card face)' },
+  satellites: { text: 'Satellite card effect', faceText: 'Satellite card effect (card face)' },
   rewards: { name: 'Reward card name', compare: 'Reward card comparison' },
   actions: { name: 'Action card name', main: 'Action card main', bonus: 'Action card bonus' },
 };

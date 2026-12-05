@@ -22,6 +22,7 @@ const ASPECT = 999 / 715;
  * @property {string} id 領域の名前（name / effect / compare / main / bonus）
  * @property {'name' | 'effect' | 'rname' | 'compare' | 'aname' | 'amain' | 'abonus'} kind 見た目の種類（CSS の `pe-ft-<kind>`）
  * @property {{ x: number, y: number, w: number, h: number }} region カードに対する % の枠
+ * @property {'project' | 'satellite' | 'reward' | 'action'} group カードの種類（測る層のクラス `pe-face-<group>`）
  * @property {string} text 翻訳済みの文
  * @property {boolean} rich `[Maya]` などの記号をアイコンにするか（効果文）
  */
@@ -44,6 +45,15 @@ export function faceGroup(key) {
 }
 
 /**
+ * 面に重ねる効果文。短縮の文（`faceText`）があればそれ、無ければ全文（016 §3.4）。
+ * @param {{ faceText?: string, text?: string }} info
+ * @returns {string | undefined}
+ */
+export function faceTextOf(info) {
+  return info.faceText ?? info.text;
+}
+
+/**
  * カードの面に重ねる文の一覧（翻訳済み）。
  * @param {string} key
  * @returns {FaceItem[]}
@@ -60,14 +70,14 @@ export function faceItems(key) {
   /** @param {string} id @param {FaceItem['kind']} kind @param {unknown} text @param {boolean} rich */
   const add = (id, kind, text, rich) => {
     if (typeof text === 'string' && text !== '' && regions[id] !== undefined) {
-      items.push({ id, kind, region: regions[id], text, rich });
+      items.push({ id, kind, group, region: regions[id], text, rich });
     }
   };
   if (group === 'project') {
     add('name', 'name', info.name, false);
-    add('effect', 'effect', info.text, true);
+    add('effect', 'effect', faceTextOf(info), true);
   } else if (group === 'satellite') {
-    add('effect', 'effect', info.text, true);
+    add('effect', 'effect', faceTextOf(info), true);
   } else if (group === 'reward') {
     add('name', 'rname', info.name, false);
     add('compare', 'compare', info.compare, true);
@@ -130,14 +140,19 @@ function host() {
  * @param {boolean} landscape
  * @param {(file: string) => string} imgUrl
  * @param {number} width
+ * @param {boolean} [oneLine] 折り返さず 1 行で測る（名前の縮小率の下限の検査用。016 §2.1）
  * @returns {number}
  */
-function measureAt(item, landscape, imgUrl, width) {
+function measureAt(item, landscape, imgUrl, width, oneLine = false) {
   const box = el('div', {
-    class: 'pe-face-text',
+    // 本物の層と同じ種類のクラスを付ける（文字の大きさが種類で決まるため。016 §3.1: 衛星を実際より大きい字で測っていた誤りの修正）
+    class: `pe-face-text pe-face-${item.group}`,
     style: { position: 'relative', inset: 'auto', width: `${width}px`, height: `${landscape ? width / ASPECT : width * ASPECT}px` },
   });
   const node = buildItem(item, imgUrl, 0.97);
+  if (oneLine) {
+    node.style.whiteSpace = 'nowrap';
+  }
   box.append(node);
   host().append(box);
   try {
@@ -155,14 +170,15 @@ function measureAt(item, landscape, imgUrl, width) {
  * @param {FaceItem} item
  * @param {boolean} landscape
  * @param {(file: string) => string} imgUrl
+ * @param {boolean} [oneLine]
  * @returns {Fits}
  */
-function measure(item, landscape, imgUrl) {
+export function measure(item, landscape, imgUrl, oneLine = false) {
   let acc = 1;
   /** @type {Record<number, number>} */
   const at = {};
   for (const width of FIT_WIDTHS) {
-    acc = Math.min(acc, measureAt(item, landscape, imgUrl, width));
+    acc = Math.min(acc, measureAt(item, landscape, imgUrl, width, oneLine));
     at[width] = acc;
   }
   return { l: at[300], m: at[150], s: at[100] };

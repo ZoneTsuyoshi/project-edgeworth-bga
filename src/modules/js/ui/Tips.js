@@ -453,11 +453,13 @@ export class Tips {
         attempts.push({ w: maxW, img: Math.max(Math.min(IMG_MIN, imgDefault), Math.round(imgDefault * f)), stack: true });
       }
       // 低くて収まらないとき（対象の上下が狭い）: 画像を左、文を右に置く
-      for (const img of [IMG_MIN, 190, 160, 130]) {
+      for (const img of [IMG_MIN, 190, 160, 130, 110, 96]) {
         attempts.push({ w: maxW, img: Math.min(img, imgDefault), compact: true });
       }
     } else if (kind === 'card') {
-      attempts.push({ w: Math.min(WIDTH_DEFAULT, maxW), img: imgDefault }, { w: Math.min(WIDTH_WIDE, maxW), img: imgDefault });
+      // 横長の画像（衛星。360 px）は、既定の幅だと右の欄が狭く、語が途中で折れる（Activate / d）。広い幅から試す（016 §3.4 で欄に全文が出るため）
+      const widths = landscape ? [WIDTH_WIDE, WIDTH_DEFAULT] : [WIDTH_DEFAULT, WIDTH_WIDE];
+      attempts.push(...widths.map((w) => ({ w: Math.min(w, maxW), img: imgDefault })));
       for (const f of [0.85, 0.75, 0.65, 0]) {
         attempts.push({ w: Math.min(WIDTH_WIDE, maxW), img: f === 0 ? IMG_MIN : Math.max(IMG_MIN, Math.round(imgDefault * f)) });
       }
@@ -509,6 +511,8 @@ export class Tips {
     const { root } = this;
     root.classList.toggle('pe-tip-narrow', shape.stack === true);
     root.classList.toggle('pe-tip-compact', shape.compact === true);
+    // 画像をとても小さくしたとき（文の幅が十分ある）は、見出しと値を横に並べて高さを減らす
+    root.classList.toggle('pe-tip-dense', shape.compact === true && shape.img <= 160);
     root.style.setProperty('--pe-tip-img', `${shape.img}px`);
     root.style.left = '0';
     root.style.top = '0';

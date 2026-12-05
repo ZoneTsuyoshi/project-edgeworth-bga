@@ -169,155 +169,155 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 
 タイプ別に 2 つの表で示す。1 つ目はデータ項目、2 つ目は効果文（印刷どおり）と英語文案。
 
-→ 016 で変更予定（I-25。2026-12-05 作成、承認待ち）: 面の幅に収まらない**英語名 46 件を意訳**する（016 §2.3 の表。`name_id` は変えない）。長い効果文の面用の英語（短縮）を、2 つ目の表に**「カード面の英語の文」の列**として足す（空 = 全文と同じ。016 §3）。日本語は変えない（印刷版の文）。
+→ 016 で変更済み（I-25 PR 2。2026-12-05）: 面の幅に収まらない**英語名 46 件を意訳**した（016 §2.3 の表。`name_id` は変えない）。長い効果文の面用の英語（短縮）を、2 つ目の表に**「カード面の英語の文」の列**として足した（空 = 全文と同じ。13 文・16 面。016 §3）。日本語は変えていない（印刷版の文）。
 
 #### 5.1 CREW（P001〜P033）
 
 | 番号 | 名前 | 英語名案 | `name_id` | コスト | 名声 | 燃料庫 | タイミング | 効果タイプ | 稼働条件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P001 | 航空技師 | Aviation Engineer | `aviation_engineer` | 5 | 2 | 2 | `PLANNING_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P002 | 航空指揮官 | Aviation Commander | `aviation_commander` | 5 | 2 | 2 | `PLANNING_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P001 | 航空技師 | Air Engineer | `aviation_engineer` | 5 | 2 | 2 | `PLANNING_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P002 | 航空指揮官 | Air Commander | `aviation_commander` | 5 | 2 | 2 | `PLANNING_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P003 | ロンサムラビット | Lonesome Rabbit | `lonesome_rabbit` | 6 | 1 | 3 | `PLANNING_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P004 | 軌道修正士 | Course Corrector | `course_corrector` | 3 | 1 | 2 | `BUDGET_PHASE` | `ACTIVATED` | `ANY` |
-| P005 | 調達担当官 | Procurement Officer | `procurement_officer` | 5 | 2 | 2 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P006 | 予算折衝官 | Budget Negotiator | `budget_negotiator` | 7 | 2 | 2 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P007 | 折衝術士 | Master Negotiator | `master_negotiator` | 9 | 2 | 4 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P008 | 統合運用士 | Integrated Operator | `integrated_operator` | 10 | 2 | 2 | `BUDGET_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
+| P005 | 調達担当官 | Supply Officer | `procurement_officer` | 5 | 2 | 2 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P006 | 予算折衝官 | Budget Broker | `budget_negotiator` | 7 | 2 | 2 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P007 | 折衝術士 | Ace Negotiator | `master_negotiator` | 9 | 2 | 4 | `BUDGET_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P008 | 統合運用士 | Unified Operator | `integrated_operator` | 10 | 2 | 2 | `BUDGET_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
 | P009 | ファーストペンギン | First Penguin | `first_penguin` | 3 | 2 | 2 | `DEPLOYED` | `ON_DEPLOY` | `ANY` |
 | P010 | 地上整備技師 | Ground Mechanic | `ground_mechanic` | 4 | 1 | 1 | `DEPLOYED` | `CONSTANT` | `ANY` |
-| P011 | 双配備技師 | Twin Deploy Technician | `twin_deploy_technician` | 4 | 1 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P012 | ドッキング整備技師 | Docking Mechanic | `docking_mechanic` | 4 | 2 | 2 | `DEPLOYED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P013 | クルー指揮官 | Crew Commander | `crew_commander` | 7 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P011 | 双配備技師 | Twin Deploy Tech | `twin_deploy_technician` | 4 | 1 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P012 | ドッキング整備技師 | Dock Mechanic | `docking_mechanic` | 4 | 2 | 2 | `DEPLOYED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P013 | クルー指揮官 | Crew Chief | `crew_commander` | 7 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P014 | クルー調整官 | Crew Coordinator | `crew_coordinator` | 7 | 2 | 2 | `DEPLOYED` | `CONSTANT` | `ANY` |
 | P015 | 機器搭載士 | Device Installer | `device_installer` | 7 | 2 | 2 | `DEPLOYED` | `CONSTANT` | `ANY` |
 | P016 | システム・アーキテクト | System Architect | `system_architect` | 7 | 2 | 2 | `DEPLOYED` | `CONSTANT` | `ANY` |
-| P017 | 主任機器士 | Chief Device Officer | `chief_device_officer` | 7 | 3 | 2 | `DEPLOYED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P017 | 主任機器士 | Device Chief | `chief_device_officer` | 7 | 3 | 2 | `DEPLOYED` | `CONSTANT` | `ACTIVE_ONLY` |
 | P018 | スクワドロン補佐官 | Squadron Aide | `squadron_aide` | 7 | 3 | 2 | `DEPLOYED` | `CONSTANT` | `ACTIVE_ONLY` |
 | P019 | フリート指揮官 | Fleet Commander | `fleet_commander` | 7 | 3 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P020 | フリートエンジニア | Fleet Engineer | `fleet_engineer` | 7 | 3 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P021 | フリートアーキテクト | Fleet Architect | `fleet_architect` | 7 | 3 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P022 | ジャグラー | Juggler | `juggler` | 8 | 3 | 2 | `DEPLOYED` | `ON_DEPLOY` | `ANY` |
-| P023 | 統合プランナー | Integrated Planner | `integrated_planner` | 9 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ANY` |
+| P023 | 統合プランナー | Unified Planner | `integrated_planner` | 9 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ANY` |
 | P024 | スワップ技師 | Swap Technician | `swap_technician` | 10 | 2 | 2 | `DEPLOYED` | `ON_DEPLOY` | `ANY` |
 | P025 | 先駆的ゴリラ | Pioneering Gorilla | `pioneering_gorilla` | 10 | 3 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P026 | フレンチブルドッグ | French Bulldog | `french_bulldog` | 10 | 6 | 4 | `DEPLOYED` | `ON_DEPLOY` | `ANY` |
-| P027 | 人事プランナー | Personnel Planner | `personnel_planner` | 11 | 2 | 3 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P028 | 機器プランナー | Equipment Planner | `equipment_planner` | 11 | 2 | 3 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P027 | 人事プランナー | HR Planner | `personnel_planner` | 11 | 2 | 3 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P028 | 機器プランナー | Device Planner | `equipment_planner` | 11 | 2 | 3 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P029 | ITプランナー | IT Planner | `it_planner` | 11 | 2 | 3 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P030 | 人材育成官 | Talent Development Officer | `talent_development_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P031 | 機器投資官 | Equipment Investment Officer | `equipment_investment_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P032 | IT投資官 | IT Investment Officer | `it_investment_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P030 | 人材育成官 | Talent Developer | `talent_development_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P031 | 機器投資官 | Device Investor | `equipment_investment_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P032 | IT投資官 | IT Investor | `it_investment_officer` | 12 | 2 | 2 | `DEPLOYED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P033 | 第七王子 | Seventh Prince | `seventh_prince` | 8 | 6 | 3 | `DEPLOYED` | `CONSTANT` | `ANY` |
 
-| 番号 | 効果文（印刷） | 英語文案 |
-| --- | --- | --- |
-| P001 航空技師 | 計画フェイズの「アクションカードの回収」において、自分は縦向きのアクションカードが「II 配備」「III 打ち上げ/転回」であれば手札に戻す。すなわち、「II 配備」「III 打ち上げ/転回」を複数ラウンド連続してアクション選択できる | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds. |
-| P002 航空指揮官 | 計画フェイズの「アクションカードの回収」において、自分は縦向きのアクションカードが「IV 通信確立」「V 企画」であれば手札に戻す。すなわち、「IV 通信確立」「V 企画」を複数ラウンド連続してアクション選択できる | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds. |
-| P003 ロンサムラビット | 他のどのプレイヤーともアクション選択が被らなければ+2[マヤ] | If your action choice does not overlap with that of any other player, +2 [Maya]. |
-| P004 軌道修正士 | 予算発行フェイズ中、2[マヤ]支払ってもよい。そうした場合、自分の衛星を1機選んで、[燃料]を1消費して1区域進める | During the Budget Phase, you may pay 2 [Maya]. If you do, choose one of your satellites, spend 1 [Fuel], and move it forward 1 area. |
-| P005 調達担当官 | 予算発行フェイズで4[マヤ]支払ってもよい。そうした場合、プロジェクトカードを1枚引く | In the Budget Phase, you may pay 4 [Maya]. If you do, draw 1 Project card. |
-| P006 予算折衝官 | 予算発行フェイズの初めに5[マヤ]支払ってもよい。そうした場合、+1[予算] | At the start of the Budget Phase, you may pay 5 [Maya]. If you do, +1 [Budget]. |
-| P007 折衝術士 | 予算発行フェイズで、アクション選択ボーナスを獲得するとき、+2[マヤ] | In the Budget Phase, when you gain an Action Selection Bonus, +2 [Maya]. |
-| P008 統合運用士 | [CREW][DEVICE][SOFTWARE]が揃っている自分の衛星1機につき、予算発行フェイズで獲得できる[マヤ]+2 | For each of your satellites that has [CREW], [DEVICE] and [SOFTWARE] all deployed, the [Maya] you can gain in the Budget Phase is +2. |
-| P009 ファーストペンギン | このカードを配備したとき、プロジェクトカードを1枚引く | When this card is deployed, draw 1 Project card. |
-| P010 地上整備技師 | この衛星への[配備コスト]-2 | Deployment cost for this satellite -2. |
-| P011 双配備技師 | この衛星に[DEVICE]のカードを配備したとき、配備コストを支払って[DEVICE]のカードを1枚自分の好きな衛星に配備してもよい | When a [DEVICE] card is deployed to this satellite, you may pay its deployment cost to deploy 1 [DEVICE] card to any satellite of yours. |
-| P012 ドッキング整備技師 | この衛星への[配備コスト]-3 | Deployment cost for this satellite -3. |
-| P013 クルー指揮官 | この衛星に[CREW]を配備したとき、+1[予算] | When a [CREW] is deployed to this satellite, +1 [Budget]. |
-| P014 クルー調整官 | この衛星への[CREW]のカードの[配備コスト]-3 | Deployment cost of [CREW] cards deployed to this satellite -3. |
-| P015 機器搭載士 | この衛星への[DEVICE]のカードの[配備コスト]-3 | Deployment cost of [DEVICE] cards deployed to this satellite -3. |
-| P016 システム・アーキテクト | この衛星への[SOFTWARE]のカードの[配備コスト]-3 | Deployment cost of [SOFTWARE] cards deployed to this satellite -3. |
-| P017 主任機器士 | この衛星への[DEVICE]の[配備コスト]-4 | Deployment cost of [DEVICE] deployed to this satellite -4. |
-| P018 スクワドロン補佐官 | 自分の全ての衛星の[配備コスト]-1 | Deployment cost for all your satellites -1. |
-| P019 フリート指揮官 | 自分の全ての衛星の[CREW]の[配備コスト]-2 | Deployment cost of [CREW] for all your satellites -2. |
-| P020 フリートエンジニア | 自分の全ての衛星の[DEVICE]の[配備コスト]-2 | Deployment cost of [DEVICE] for all your satellites -2. |
-| P021 フリートアーキテクト | 自分の全ての衛星の[SOFTWARE]の[配備コスト]-2 | Deployment cost of [SOFTWARE] for all your satellites -2. |
-| P022 ジャグラー | このカードを配備したとき、自分の待機中の衛星のプロジェクトカードを全て好きなように付け替える。ただし、配備時の効果は発動しない | When this card is deployed, rearrange all Project cards on your standby (inactive) satellites as you like. However, "On Deploy" effects are not triggered. |
-| P023 統合プランナー | この衛星にプロジェクトカードを配備したとき、プロジェクトカードを1枚引く | When a Project card is deployed to this satellite, draw 1 Project card. |
-| P024 スワップ技師 | このカードを配備したとき、自分の稼働中の衛星を1機選んでもよい。そうした場合、その衛星とこの衛星の稼働状態・燃料消費量・場所を入れ替える | When this card is deployed, you may choose one of your active satellites. If you do, swap its active state, fuel consumption and location with this satellite. |
-| P025 先駆的ゴリラ | この衛星に[SOFTWARE]を配備したとき、プロジェクトカードを2枚引く | When a [SOFTWARE] is deployed to this satellite, draw 2 Project cards. |
-| P026 フレンチブルドッグ | このカードを配備するとき、配備対象の衛星についているカード1枚につき[配備コスト]-2 | When deploying this card, deployment cost -2 for each card already on the target satellite. |
-| P027 人事プランナー | 自分のいずれかの衛星に[CREW]を配備したとき、プロジェクトカードを1枚引く | When a [CREW] is deployed to any of your satellites, draw 1 Project card. |
-| P028 機器プランナー | 自分のいずれかの衛星に[DEVICE]を配備したとき、プロジェクトカードを1枚引く | When a [DEVICE] is deployed to any of your satellites, draw 1 Project card. |
-| P029 ITプランナー | 自分のいずれかの衛星に[SOFTWARE]を配備したとき、プロジェクトカードを1枚引く | When a [SOFTWARE] is deployed to any of your satellites, draw 1 Project card. |
-| P030 人材育成官 | 自分のいずれかの衛星に[CREW]を配備したとき、[予算]+1 | When a [CREW] is deployed to any of your satellites, [Budget] +1. |
-| P031 機器投資官 | 自分のいずれかの衛星に[DEVICE]を配備したとき、[予算]+1 | When a [DEVICE] is deployed to any of your satellites, [Budget] +1. |
-| P032 IT投資官 | 自分のいずれかの衛星に[SOFTWARE]を配備したとき、[予算]+1 | When a [SOFTWARE] is deployed to any of your satellites, [Budget] +1. |
-| P033 第七王子 | この衛星にプロジェクトカードを配備できない | Project cards cannot be deployed to this satellite. |
+| 番号 | 効果文（印刷） | 英語文案 | カード面の英語の文 |
+| --- | --- | --- | --- |
+| P001 航空技師 | 計画フェイズの「アクションカードの回収」において、自分は縦向きのアクションカードが「II 配備」「III 打ち上げ/転回」であれば手札に戻す。すなわち、「II 配備」「III 打ち上げ/転回」を複数ラウンド連続してアクション選択できる | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds. | In the "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. … |
+| P002 航空指揮官 | 計画フェイズの「アクションカードの回収」において、自分は縦向きのアクションカードが「IV 通信確立」「V 企画」であれば手札に戻す。すなわち、「IV 通信確立」「V 企画」を複数ラウンド連続してアクション選択できる | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds. | In the "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. … |
+| P003 ロンサムラビット | 他のどのプレイヤーともアクション選択が被らなければ+2[マヤ] | If your action choice does not overlap with that of any other player, +2 [Maya]. |  |
+| P004 軌道修正士 | 予算発行フェイズ中、2[マヤ]支払ってもよい。そうした場合、自分の衛星を1機選んで、[燃料]を1消費して1区域進める | During the Budget Phase, you may pay 2 [Maya]. If you do, choose one of your satellites, spend 1 [Fuel], and move it forward 1 area. |  |
+| P005 調達担当官 | 予算発行フェイズで4[マヤ]支払ってもよい。そうした場合、プロジェクトカードを1枚引く | In the Budget Phase, you may pay 4 [Maya]. If you do, draw 1 Project card. |  |
+| P006 予算折衝官 | 予算発行フェイズの初めに5[マヤ]支払ってもよい。そうした場合、+1[予算] | At the start of the Budget Phase, you may pay 5 [Maya]. If you do, +1 [Budget]. |  |
+| P007 折衝術士 | 予算発行フェイズで、アクション選択ボーナスを獲得するとき、+2[マヤ] | In the Budget Phase, when you gain an Action Selection Bonus, +2 [Maya]. |  |
+| P008 統合運用士 | [CREW][DEVICE][SOFTWARE]が揃っている自分の衛星1機につき、予算発行フェイズで獲得できる[マヤ]+2 | For each of your satellites that has [CREW], [DEVICE] and [SOFTWARE] all deployed, the [Maya] you can gain in the Budget Phase is +2. |  |
+| P009 ファーストペンギン | このカードを配備したとき、プロジェクトカードを1枚引く | When this card is deployed, draw 1 Project card. |  |
+| P010 地上整備技師 | この衛星への[配備コスト]-2 | Deployment cost for this satellite -2. |  |
+| P011 双配備技師 | この衛星に[DEVICE]のカードを配備したとき、配備コストを支払って[DEVICE]のカードを1枚自分の好きな衛星に配備してもよい | When a [DEVICE] card is deployed to this satellite, you may pay its deployment cost to deploy 1 [DEVICE] card to any satellite of yours. |  |
+| P012 ドッキング整備技師 | この衛星への[配備コスト]-3 | Deployment cost for this satellite -3. |  |
+| P013 クルー指揮官 | この衛星に[CREW]を配備したとき、+1[予算] | When a [CREW] is deployed to this satellite, +1 [Budget]. |  |
+| P014 クルー調整官 | この衛星への[CREW]のカードの[配備コスト]-3 | Deployment cost of [CREW] cards deployed to this satellite -3. |  |
+| P015 機器搭載士 | この衛星への[DEVICE]のカードの[配備コスト]-3 | Deployment cost of [DEVICE] cards deployed to this satellite -3. |  |
+| P016 システム・アーキテクト | この衛星への[SOFTWARE]のカードの[配備コスト]-3 | Deployment cost of [SOFTWARE] cards deployed to this satellite -3. |  |
+| P017 主任機器士 | この衛星への[DEVICE]の[配備コスト]-4 | Deployment cost of [DEVICE] deployed to this satellite -4. |  |
+| P018 スクワドロン補佐官 | 自分の全ての衛星の[配備コスト]-1 | Deployment cost for all your satellites -1. |  |
+| P019 フリート指揮官 | 自分の全ての衛星の[CREW]の[配備コスト]-2 | Deployment cost of [CREW] for all your satellites -2. |  |
+| P020 フリートエンジニア | 自分の全ての衛星の[DEVICE]の[配備コスト]-2 | Deployment cost of [DEVICE] for all your satellites -2. |  |
+| P021 フリートアーキテクト | 自分の全ての衛星の[SOFTWARE]の[配備コスト]-2 | Deployment cost of [SOFTWARE] for all your satellites -2. |  |
+| P022 ジャグラー | このカードを配備したとき、自分の待機中の衛星のプロジェクトカードを全て好きなように付け替える。ただし、配備時の効果は発動しない | When this card is deployed, rearrange all Project cards on your standby (inactive) satellites as you like. However, "On Deploy" effects are not triggered. |  |
+| P023 統合プランナー | この衛星にプロジェクトカードを配備したとき、プロジェクトカードを1枚引く | When a Project card is deployed to this satellite, draw 1 Project card. |  |
+| P024 スワップ技師 | このカードを配備したとき、自分の稼働中の衛星を1機選んでもよい。そうした場合、その衛星とこの衛星の稼働状態・燃料消費量・場所を入れ替える | When this card is deployed, you may choose one of your active satellites. If you do, swap its active state, fuel consumption and location with this satellite. |  |
+| P025 先駆的ゴリラ | この衛星に[SOFTWARE]を配備したとき、プロジェクトカードを2枚引く | When a [SOFTWARE] is deployed to this satellite, draw 2 Project cards. |  |
+| P026 フレンチブルドッグ | このカードを配備するとき、配備対象の衛星についているカード1枚につき[配備コスト]-2 | When deploying this card, deployment cost -2 for each card already on the target satellite. |  |
+| P027 人事プランナー | 自分のいずれかの衛星に[CREW]を配備したとき、プロジェクトカードを1枚引く | When a [CREW] is deployed to any of your satellites, draw 1 Project card. |  |
+| P028 機器プランナー | 自分のいずれかの衛星に[DEVICE]を配備したとき、プロジェクトカードを1枚引く | When a [DEVICE] is deployed to any of your satellites, draw 1 Project card. |  |
+| P029 ITプランナー | 自分のいずれかの衛星に[SOFTWARE]を配備したとき、プロジェクトカードを1枚引く | When a [SOFTWARE] is deployed to any of your satellites, draw 1 Project card. |  |
+| P030 人材育成官 | 自分のいずれかの衛星に[CREW]を配備したとき、[予算]+1 | When a [CREW] is deployed to any of your satellites, [Budget] +1. |  |
+| P031 機器投資官 | 自分のいずれかの衛星に[DEVICE]を配備したとき、[予算]+1 | When a [DEVICE] is deployed to any of your satellites, [Budget] +1. |  |
+| P032 IT投資官 | 自分のいずれかの衛星に[SOFTWARE]を配備したとき、[予算]+1 | When a [SOFTWARE] is deployed to any of your satellites, [Budget] +1. |  |
+| P033 第七王子 | この衛星にプロジェクトカードを配備できない | Project cards cannot be deployed to this satellite. |  |
 
 #### 5.2 DEVICE（P034〜P066）
 
 | 番号 | 名前 | 英語名案 | `name_id` | コスト | 名声 | 燃料庫 | タイミング | 効果タイプ | 稼働条件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P034 | 加速ブースター | Acceleration Booster | `acceleration_booster` | 5 | 2 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
+| P034 | 加速ブースター | Speed Booster | `acceleration_booster` | 5 | 2 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
 | P035 | ギャンブルシステム | Gamble System | `gamble_system` | 7 | 0 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
-| P036 | 軽量化フレーム | Lightweight Frame | `lightweight_frame` | 7 | 2 | 2 | `LAUNCHED` | `ACTIVATED` | `ANY` |
-| P037 | 姿勢制御装置 | Attitude Controller | `attitude_controller` | 7 | 3 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P038 | 燃料交換管 | Fuel Transfer Pipe | `fuel_transfer_pipe` | 7 | 3 | 3 | `LAUNCHED` | `ACTIVATED` | `ANY` |
+| P036 | 軽量化フレーム | Light Frame | `lightweight_frame` | 7 | 2 | 2 | `LAUNCHED` | `ACTIVATED` | `ANY` |
+| P037 | 姿勢制御装置 | Attitude Control | `attitude_controller` | 7 | 3 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P038 | 燃料交換管 | Fuel Swap Pipe | `fuel_transfer_pipe` | 7 | 3 | 3 | `LAUNCHED` | `ACTIVATED` | `ANY` |
 | P039 | センサーアレイ | Sensor Array | `sensor_array` | 9 | 2 | 3 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
-| P040 | 射出補助装置 | Launch Assist Unit | `launch_assist_unit` | 9 | 2 | 3 | `LAUNCHED` | `CONSTANT` | `ANY` |
-| P041 | 打ち上げ契約装置 | Launch Contract Unit | `launch_contract_unit` | 12 | 1 | 3 | `LAUNCHED` | `ACTIVATED` | `ANY` |
-| P042 | ダンスドッグロボット | Dancing Dog Robot | `dancing_dog_robot` | 15 | 2 | 3 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
-| P043 | 回生推進機 | Regenerative Thruster | `regenerative_thruster` | 5 | 2 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P044 | 編隊同期装置 | Formation Sync Unit | `formation_sync_unit` | 6 | 3 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P045 | 軌道整備ドッグ | Orbital Repair Dock | `orbital_repair_dock` | 7 | 2 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P040 | 射出補助装置 | Launch Assist | `launch_assist_unit` | 9 | 2 | 3 | `LAUNCHED` | `CONSTANT` | `ANY` |
+| P041 | 打ち上げ契約装置 | Launch Contract | `launch_contract_unit` | 12 | 1 | 3 | `LAUNCHED` | `ACTIVATED` | `ANY` |
+| P042 | ダンスドッグロボット | Dancing Dog | `dancing_dog_robot` | 15 | 2 | 3 | `LAUNCHED` | `ON_LAUNCH` | `ANY` |
+| P043 | 回生推進機 | Regen Thruster | `regenerative_thruster` | 5 | 2 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P044 | 編隊同期装置 | Formation Sync | `formation_sync_unit` | 6 | 3 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P045 | 軌道整備ドッグ | Orbital Dock | `orbital_repair_dock` | 7 | 2 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P046 | 固定軌道装置 | Fixed Orbit Unit | `fixed_orbit_unit` | 7 | 5 | 4 | `TURNED` | `CONSTANT` | `ACTIVE_ONLY` |
 | P047 | トルネードビット | Tornado Bit | `tornado_bit` | 9 | 2 | 3 | `TURNED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P048 | 可変軌道装置 | Variable Orbit Unit | `variable_orbit_unit` | 5 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P048 | 可変軌道装置 | Flex Orbit Unit | `variable_orbit_unit` | 5 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P049 | 太陽電池パネル | Solar Panel | `solar_panel` | 6 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P050 | 欧阿中継ネットワーク | Euro-Africa Relay Network | `euro_africa_relay_network` | 6 | 1 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P051 | 米亜中継ネットワーク | Americas-Asia Relay Network | `americas_asia_relay_network` | 6 | 1 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P052 | 大陸アンテナ | Continental Antenna | `continental_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P053 | 面舵アンテナ | Starboard Antenna | `starboard_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P054 | 取舵アンテナ | Port Antenna | `port_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P050 | 欧阿中継ネットワーク | Eurafrica Relay | `euro_africa_relay_network` | 6 | 1 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P051 | 米亜中継ネットワーク | Amerasia Relay | `americas_asia_relay_network` | 6 | 1 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P052 | 大陸アンテナ | Land Antenna | `continental_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P053 | 面舵アンテナ | Right Antenna | `starboard_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P054 | 取舵アンテナ | Left Antenna | `port_antenna` | 7 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
 | P055 | ステルス艦 | Stealth Ship | `stealth_ship` | 7 | 2 | 3 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P056 | 前方広域送信機 | Forward Wide-Area Transmitter | `forward_wide_area_transmitter` | 8 | 2 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P057 | 後方広域送信機 | Rear Wide-Area Transmitter | `rear_wide_area_transmitter` | 8 | 2 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P058 | 真紅遠隔通信装置 | Crimson Remote Comm Unit | `crimson_remote_comm_unit` | 8 | 1 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P059 | 瑠璃遠隔通信装置 | Lapis Remote Comm Unit | `lapis_remote_comm_unit` | 8 | 1 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P060 | 北洋波形転送装置 | North Sea Waveform Relay | `north_sea_waveform_relay` | 8 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P061 | 南露波形転送装置 | South Russia Waveform Relay | `south_russia_waveform_relay` | 8 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P062 | 塵芥海洋アンテナ | Dust Ocean Antenna | `dust_ocean_antenna` | 6 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P063 | 智利海洋アンテナ | Chile Ocean Antenna | `chile_ocean_antenna` | 6 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P064 | 前方ビームアンテナ | Forward Beam Antenna | `forward_beam_antenna` | 10 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
-| P065 | 後方ビームアンテナ | Rear Beam Antenna | `rear_beam_antenna` | 10 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P056 | 前方広域送信機 | Fore Broadcaster | `forward_wide_area_transmitter` | 8 | 2 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P057 | 後方広域送信機 | Aft Broadcaster | `rear_wide_area_transmitter` | 8 | 2 | 2 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P058 | 真紅遠隔通信装置 | Crimson Uplink | `crimson_remote_comm_unit` | 8 | 1 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P059 | 瑠璃遠隔通信装置 | Lapis Uplink | `lapis_remote_comm_unit` | 8 | 1 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P060 | 北洋波形転送装置 | N. Sea Relay | `north_sea_waveform_relay` | 8 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P061 | 南露波形転送装置 | S. Russia Relay | `south_russia_waveform_relay` | 8 | 2 | 3 | `LINKED` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P062 | 塵芥海洋アンテナ | Dust Ocean Dish | `dust_ocean_antenna` | 6 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P063 | 智利海洋アンテナ | Chile Ocean Dish | `chile_ocean_antenna` | 6 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P064 | 前方ビームアンテナ | Fore Beam | `forward_beam_antenna` | 10 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
+| P065 | 後方ビームアンテナ | Aft Beam | `rear_beam_antenna` | 10 | 2 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
 | P066 | 電波遮断装置 | Signal Blocker | `signal_blocker` | 10 | 8 | 2 | `LINKED` | `CONSTANT` | `ACTIVE_ONLY` |
 
-| 番号 | 効果文（印刷） | 英語文案 |
-| --- | --- | --- |
-| P034 加速ブースター | この衛星を打ち上げたとき、[マヤ]を2/3/4/5支払ってもよい。そうした場合、この衛星を1/2/3/4区域分進め、1/2/3/4[燃料]を消費する。その際に通過した各区域のニアミス判定は行われず、着陸/着水判定は行われる | When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made. |
-| P035 ギャンブルシステム | この衛星を打ち上げたとき、このカードを捨てる。代わりにプロジェクトカードの山札の1番上のカードをこの衛星に配備コストを支払わずに配備する。新しく配備した衛星の「配備時」「打ち上げ時」効果は発動する | When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card's "On Deploy" and "On Launch" effects are triggered. |
-| P036 軽量化フレーム | 自分の衛星を打ち上げるとき、その衛星に配備されているカード1枚につき打ち上げコスト-1 | When you launch a satellite, launch cost -1 for each card deployed to that satellite. |
-| P037 姿勢制御装置 | この衛星が転回したとき、プロジェクトカードを1枚引く | When this satellite turns, draw 1 Project card. |
-| P038 燃料交換管 | 自分の衛星を打ち上げたとき、その衛星の搭載燃料以内で[燃料]を好きなだけ減らしてもよい。そうした場合、自分の他の稼働中の衛星を1機選び、[燃料]を減らした分だけその衛星の燃料を回復する。ただし、初期燃料庫を超えて回復することはできない | When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot. |
-| P039 センサーアレイ | この衛星を打ち上げたとき、この衛星に配備されている[DEVICE]のカードの枚数だけプロジェクトカードを引く | When this satellite is launched, draw Project cards equal to the number of [DEVICE] cards deployed to this satellite. |
-| P040 射出補助装置 | 自分の衛星の打ち上げコスト-3 | Launch cost of your satellites -3. |
-| P041 打ち上げ契約装置 | 自分の衛星を打ち上げたとき、+1[予算] | When you launch a satellite, +1 [Budget]. |
-| P042 ダンスドッグロボット | この衛星を打ち上げたとき、この衛星に配備されている[DEVICE]のカードの枚数1枚につき[予算]+1 | When this satellite is launched, [Budget] +1 for each [DEVICE] card deployed to this satellite. |
-| P043 回生推進機 | この衛星が転回したとき、[燃料]を1回復する | When this satellite turns, recover 1 [Fuel]. |
-| P044 編隊同期装置 | 自分の他の衛星が転回したとき、この衛星は転回してもよい | When another of your satellites turns, this satellite may turn. |
-| P045 軌道整備ドッグ | この衛星が転回したとき、配備コストを支払ってプロジェクトカードを1枚この衛星に配備してもよい | When this satellite turns, you may pay deployment cost to deploy 1 Project card to this satellite. |
-| P046 固定軌道装置 | この衛星は転回できない | This satellite cannot turn. |
-| P047 トルネードビット | この衛星が転回したとき、特殊通信確立コスト支払って通信確立してもよい | When this satellite turns, you may pay the special link cost to establish a link. |
-| P048 可変軌道装置 | この衛星が通信確立したとき、転回してもよい | When this satellite establishes a link, it may turn. |
-| P049 太陽電池パネル | この衛星が通信確立するたび、[燃料]を1回復する | Each time this satellite establishes a link, recover 1 [Fuel]. |
-| P050 欧阿中継ネットワーク | この衛星が地域[A][C][E]で通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、自分の地域[A][C][E]内にいる他の衛星を1機選び通信確立する | When this satellite establishes a link in region [A][C][E], you may additionally pay the special link cost. If you do, choose another of your satellites in region [A][C][E] and establish a link with it. |
-| P051 米亜中継ネットワーク | この衛星が地域[B][D][F]で通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、自分の地域[B][D][F]内にいる他の衛星を1機選び通信確立する | When this satellite establishes a link in region [B][D][F], you may additionally pay the special link cost. If you do, choose another of your satellites in region [B][D][F] and establish a link with it. |
-| P052 大陸アンテナ | この衛星は通信確立する際、隣接する[陸]区域も通信確立対象区域に加えられる | When this satellite establishes a link, adjacent [Land] areas are also added to the target areas. |
-| P053 面舵アンテナ | この衛星は通信確立する際、進行方向に向かって右側の隣接する2区域も通信確立対象区域に加えられる | When this satellite establishes a link, the 2 adjacent areas on the right side relative to its heading are also added to the target areas. |
-| P054 取舵アンテナ | この衛星は通信確立する際、進行方向に向かって左側の隣接する2区域も通信確立対象区域に加えられる | When this satellite establishes a link, the 2 adjacent areas on the left side relative to its heading are also added to the target areas. |
-| P055 ステルス艦 | この衛星が、他プレイヤーが通信確立済みの区域を通信確立する際、他プレイヤーに先駆コストを支払わなくてよい | When this satellite establishes a link to an area that another player has already linked, you do not pay the pioneer cost to that player. |
-| P056 前方広域送信機 | この衛星が通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向前方の隣接する区域を追加で通信確立する | When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area ahead of this satellite's heading. |
-| P057 後方広域送信機 | この衛星が通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向後方の隣接する区域を追加で通信確立する | When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area behind this satellite's heading. |
-| P058 真紅遠隔通信装置 | 自分の他の衛星が地域[C][E]で通信確立したとき、特殊通信確立コストを支払ってこの衛星も通信確立してもよい | When another of your satellites establishes a link in region [C][E], you may pay the special link cost to have this satellite establish a link too. |
-| P059 瑠璃遠隔通信装置 | 自分の他の衛星が地域[D][F]で通信確立したとき、特殊通信確立コストを支払ってこの衛星も通信確立してもよい | When another of your satellites establishes a link in region [D][F], you may pay the special link cost to have this satellite establish a link too. |
-| P060 北洋波形転送装置 | この衛星が地域[A][G]で通信確立したとき、特殊通信確立コストを支払ってもよい。そうした場合、隣接する[陸]区域を1つ選び追加で通信確立する | When this satellite establishes a link in region [A][G], you may pay the special link cost. If you do, choose 1 adjacent [Land] area and additionally establish a link there. |
-| P061 南露波形転送装置 | この衛星が地域[B][H]で通信確立したとき、特殊通信確立コストを支払ってもよい。そうした場合、隣接する[陸]区域を1つ選び追加で通信確立する | When this satellite establishes a link in region [B][H], you may pay the special link cost. If you do, choose 1 adjacent [Land] area and additionally establish a link there. |
-| P062 塵芥海洋アンテナ | この衛星が地域[E][G]で通信確立する際、隣接する[海]区域を通信確立対象区域に加える | When this satellite establishes a link in region [E][G], adjacent [Sea] areas are added to the target areas. |
-| P063 智利海洋アンテナ | この衛星が地域[F][H]で通信確立する際、隣接する[海]区域を通信確立対象区域に加える | When this satellite establishes a link in region [F][H], adjacent [Sea] areas are added to the target areas. |
-| P064 前方ビームアンテナ | この衛星が通信確立する際、進行方向に向かって前方の隣接する3区域を通信確立対象区域に加える | When this satellite establishes a link, the 3 adjacent areas ahead of its heading are added to the target areas. |
-| P065 後方ビームアンテナ | この衛星が通信確立する際、進行方向に向かって後方の隣接する3区域を通信確立対象区域に加える | When this satellite establishes a link, the 3 adjacent areas behind its heading are added to the target areas. |
-| P066 電波遮断装置 | この衛星は通信確立できない | This satellite cannot establish a link. |
+| 番号 | 効果文（印刷） | 英語文案 | カード面の英語の文 |
+| --- | --- | --- | --- |
+| P034 加速ブースター | この衛星を打ち上げたとき、[マヤ]を2/3/4/5支払ってもよい。そうした場合、この衛星を1/2/3/4区域分進め、1/2/3/4[燃料]を消費する。その際に通過した各区域のニアミス判定は行われず、着陸/着水判定は行われる | When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made. | When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss checks on the way… |
+| P035 ギャンブルシステム | この衛星を打ち上げたとき、このカードを捨てる。代わりにプロジェクトカードの山札の1番上のカードをこの衛星に配備コストを支払わずに配備する。新しく配備した衛星の「配備時」「打ち上げ時」効果は発動する | When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card's "On Deploy" and "On Launch" effects are triggered. | When this satellite is launched, discard this card. Instead, deploy the top Project deck card to this satellite for free. … |
+| P036 軽量化フレーム | 自分の衛星を打ち上げるとき、その衛星に配備されているカード1枚につき打ち上げコスト-1 | When you launch a satellite, launch cost -1 for each card deployed to that satellite. |  |
+| P037 姿勢制御装置 | この衛星が転回したとき、プロジェクトカードを1枚引く | When this satellite turns, draw 1 Project card. |  |
+| P038 燃料交換管 | 自分の衛星を打ち上げたとき、その衛星の搭載燃料以内で[燃料]を好きなだけ減らしてもよい。そうした場合、自分の他の稼働中の衛星を1機選び、[燃料]を減らした分だけその衛星の燃料を回復する。ただし、初期燃料庫を超えて回復することはできない | When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot. | When you launch a satellite, you may reduce [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much fuel… |
+| P039 センサーアレイ | この衛星を打ち上げたとき、この衛星に配備されている[DEVICE]のカードの枚数だけプロジェクトカードを引く | When this satellite is launched, draw Project cards equal to the number of [DEVICE] cards deployed to this satellite. |  |
+| P040 射出補助装置 | 自分の衛星の打ち上げコスト-3 | Launch cost of your satellites -3. |  |
+| P041 打ち上げ契約装置 | 自分の衛星を打ち上げたとき、+1[予算] | When you launch a satellite, +1 [Budget]. |  |
+| P042 ダンスドッグロボット | この衛星を打ち上げたとき、この衛星に配備されている[DEVICE]のカードの枚数1枚につき[予算]+1 | When this satellite is launched, [Budget] +1 for each [DEVICE] card deployed to this satellite. |  |
+| P043 回生推進機 | この衛星が転回したとき、[燃料]を1回復する | When this satellite turns, recover 1 [Fuel]. |  |
+| P044 編隊同期装置 | 自分の他の衛星が転回したとき、この衛星は転回してもよい | When another of your satellites turns, this satellite may turn. |  |
+| P045 軌道整備ドッグ | この衛星が転回したとき、配備コストを支払ってプロジェクトカードを1枚この衛星に配備してもよい | When this satellite turns, you may pay deployment cost to deploy 1 Project card to this satellite. |  |
+| P046 固定軌道装置 | この衛星は転回できない | This satellite cannot turn. |  |
+| P047 トルネードビット | この衛星が転回したとき、特殊通信確立コスト支払って通信確立してもよい | When this satellite turns, you may pay the special link cost to establish a link. |  |
+| P048 可変軌道装置 | この衛星が通信確立したとき、転回してもよい | When this satellite establishes a link, it may turn. |  |
+| P049 太陽電池パネル | この衛星が通信確立するたび、[燃料]を1回復する | Each time this satellite establishes a link, recover 1 [Fuel]. |  |
+| P050 欧阿中継ネットワーク | この衛星が地域[A][C][E]で通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、自分の地域[A][C][E]内にいる他の衛星を1機選び通信確立する | When this satellite establishes a link in region [A][C][E], you may additionally pay the special link cost. If you do, choose another of your satellites in region [A][C][E] and establish a link with it. |  |
+| P051 米亜中継ネットワーク | この衛星が地域[B][D][F]で通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、自分の地域[B][D][F]内にいる他の衛星を1機選び通信確立する | When this satellite establishes a link in region [B][D][F], you may additionally pay the special link cost. If you do, choose another of your satellites in region [B][D][F] and establish a link with it. |  |
+| P052 大陸アンテナ | この衛星は通信確立する際、隣接する[陸]区域も通信確立対象区域に加えられる | When this satellite establishes a link, adjacent [Land] areas are also added to the target areas. |  |
+| P053 面舵アンテナ | この衛星は通信確立する際、進行方向に向かって右側の隣接する2区域も通信確立対象区域に加えられる | When this satellite establishes a link, the 2 adjacent areas on the right side relative to its heading are also added to the target areas. |  |
+| P054 取舵アンテナ | この衛星は通信確立する際、進行方向に向かって左側の隣接する2区域も通信確立対象区域に加えられる | When this satellite establishes a link, the 2 adjacent areas on the left side relative to its heading are also added to the target areas. |  |
+| P055 ステルス艦 | この衛星が、他プレイヤーが通信確立済みの区域を通信確立する際、他プレイヤーに先駆コストを支払わなくてよい | When this satellite establishes a link to an area that another player has already linked, you do not pay the pioneer cost to that player. |  |
+| P056 前方広域送信機 | この衛星が通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向前方の隣接する区域を追加で通信確立する | When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area ahead of this satellite's heading. |  |
+| P057 後方広域送信機 | この衛星が通信確立したとき、追加で特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向後方の隣接する区域を追加で通信確立する | When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area behind this satellite's heading. |  |
+| P058 真紅遠隔通信装置 | 自分の他の衛星が地域[C][E]で通信確立したとき、特殊通信確立コストを支払ってこの衛星も通信確立してもよい | When another of your satellites establishes a link in region [C][E], you may pay the special link cost to have this satellite establish a link too. |  |
+| P059 瑠璃遠隔通信装置 | 自分の他の衛星が地域[D][F]で通信確立したとき、特殊通信確立コストを支払ってこの衛星も通信確立してもよい | When another of your satellites establishes a link in region [D][F], you may pay the special link cost to have this satellite establish a link too. |  |
+| P060 北洋波形転送装置 | この衛星が地域[A][G]で通信確立したとき、特殊通信確立コストを支払ってもよい。そうした場合、隣接する[陸]区域を1つ選び追加で通信確立する | When this satellite establishes a link in region [A][G], you may pay the special link cost. If you do, choose 1 adjacent [Land] area and additionally establish a link there. |  |
+| P061 南露波形転送装置 | この衛星が地域[B][H]で通信確立したとき、特殊通信確立コストを支払ってもよい。そうした場合、隣接する[陸]区域を1つ選び追加で通信確立する | When this satellite establishes a link in region [B][H], you may pay the special link cost. If you do, choose 1 adjacent [Land] area and additionally establish a link there. |  |
+| P062 塵芥海洋アンテナ | この衛星が地域[E][G]で通信確立する際、隣接する[海]区域を通信確立対象区域に加える | When this satellite establishes a link in region [E][G], adjacent [Sea] areas are added to the target areas. |  |
+| P063 智利海洋アンテナ | この衛星が地域[F][H]で通信確立する際、隣接する[海]区域を通信確立対象区域に加える | When this satellite establishes a link in region [F][H], adjacent [Sea] areas are added to the target areas. |  |
+| P064 前方ビームアンテナ | この衛星が通信確立する際、進行方向に向かって前方の隣接する3区域を通信確立対象区域に加える | When this satellite establishes a link, the 3 adjacent areas ahead of its heading are added to the target areas. |  |
+| P065 後方ビームアンテナ | この衛星が通信確立する際、進行方向に向かって後方の隣接する3区域を通信確立対象区域に加える | When this satellite establishes a link, the 3 adjacent areas behind its heading are added to the target areas. |  |
+| P066 電波遮断装置 | この衛星は通信確立できない | This satellite cannot establish a link. |  |
 
 #### 5.3 SOFTWARE（P067〜P099）
 
@@ -335,13 +335,13 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 | P076 | グラウンドリンク | Ground Link | `ground_link` | 10 | 3 | 3 | `PROPOSAL_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P077 | オライオンリワード | Orion Reward | `orion_reward` | 7 | 3 | 2 | `ANYTIME` | `CONSTANT` | `ACTIVE_ONLY` |
 | P078 | アポロダウン | Apollo Down | `apollo_down` | 3 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P079 | ゼログラビティα | Zero Gravity Alpha | `zero_gravity_alpha` | 4 | 1 | 1 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
-| P080 | ゼログラビティβ | Zero Gravity Beta | `zero_gravity_beta` | 4 | 1 | 1 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
-| P081 | ホーマンブースター | Hohmann Booster | `hohmann_booster` | 4 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
+| P079 | ゼログラビティα | Zero-G Alpha | `zero_gravity_alpha` | 4 | 1 | 1 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
+| P080 | ゼログラビティβ | Zero-G Beta | `zero_gravity_beta` | 4 | 1 | 1 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
+| P081 | ホーマンブースター | Hohmann Burn | `hohmann_booster` | 4 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P082 | トライアドブースター | Triad Booster | `triad_booster` | 4 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P083 | アルベドリフィル | Albedo Refill | `albedo_refill` | 4 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P084 | ジオサーマルリフィル | Geothermal Refill | `geothermal_refill` | 4 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
-| P085 | ケスラー回避システム | Kessler Avoidance System | `kessler_avoidance_system` | 4 | 2 | 2 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
+| P085 | ケスラー回避システム | Kessler Evasion | `kessler_avoidance_system` | 4 | 2 | 2 | `ORBIT_PHASE` | `CONSTANT` | `ACTIVE_ONLY` |
 | P086 | データダウンリンク | Data Downlink | `data_downlink` | 4 | 2 | 3 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P087 | データローリング | Data Rolling | `data_rolling` | 4 | 2 | 3 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P088 | ハイゲンスダウン | Huygens Down | `huygens_down` | 5 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
@@ -357,41 +357,41 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 | P098 | バックリンク | Back Link | `back_link` | 9 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 | P099 | フライバイリンク | Flyby Link | `flyby_link` | 11 | 2 | 2 | `ORBIT_PHASE` | `ACTIVATED` | `ACTIVE_ONLY` |
 
-| 番号 | 効果文（印刷） | 英語文案 |
-| --- | --- | --- |
-| P067 チュリュモフ | 企画フェイズでプロジェクトカードを引く枚数が1枚増える。ただし、手札に残す枚数は変わらない | In the Proposal Phase, the number of Project cards you draw increases by 1. However, the number you keep in hand does not change. |
-| P068 シャノンエントロピー | 企画フェイズでプロジェクトカードを捨てる際、企画フェイズ中に引いたカード以外を捨てることができる | When discarding Project cards in the Proposal Phase, you may discard cards other than those drawn during the Proposal Phase. |
-| P069 ロスコスモス | 企画フェイズで4[マヤ]支払ってもよい。そうした場合、+1[予算] | In the Proposal Phase, you may pay 4 [Maya]. If you do, +1 [Budget]. |
-| P070 スピンオフ | 企画フェイズでプロジェクトカードを追加で1枚捨ててもよい。そうした場合、+7[マヤ] | In the Proposal Phase, you may additionally discard 1 Project card. If you do, +7 [Maya]. |
-| P071 チャンドラセカール | 企画フェイズのアクション選択ボーナスにおいて、引く枚数・手札に残す枚数それぞれ1枚増える | For the Proposal Phase Action Selection Bonus, both the number drawn and the number kept in hand increase by 1. |
-| P072 ランチェスター | 企画フェイズで4/7/10[マヤ]支払ってもよい。そうした場合、手札に残す枚数が1/2/3枚増える | In the Proposal Phase, you may pay 4/7/10 [Maya]. If you do, the number you keep in hand increases by 1/2/3. |
-| P073 テスラメモリー | 企画フェイズで手札に残す枚数が1枚増える | In the Proposal Phase, the number you keep in hand increases by 1. |
-| P074 ゼロデイデプロイ | 企画フェイズでプロジェクトカードを1枚捨ててもよい。そうした場合、プロジェクトカードを1枚選んで配備コストを支払って自分の好きな衛星に配備する | In the Proposal Phase, you may discard 1 Project card. If you do, choose 1 Project card, pay its deployment cost and deploy it to any of your satellites. |
-| P075 ファラデー | 企画フェイズでプロジェクトカードを引いたとき、引いた枚数1枚につき+1[マヤ] | When you draw Project cards in the Proposal Phase, +1 [Maya] for each card drawn. |
-| P076 グラウンドリンク | 企画フェイズでプロジェクトカードを2枚捨ててもよい。そうした場合、自分の衛星を1機選び、その衛星の隣接する[陸]区域のうち1箇所を通信確立コストを支払って、通信確立する。 | In the Proposal Phase, you may discard 2 Project cards. If you do, choose one of your satellites, pay the link cost, and establish a link with 1 of the [Land] areas adjacent to that satellite. |
-| P077 オライオンリワード | いつでも自分はプロジェクトカードを捨てたときにもらえる[マヤ]+2 | At any time, the [Maya] you receive when you discard a Project card is +2. |
-| P078 アポロダウン | 自分の衛星が着陸/着水したとき、プロジェクトカードを1枚引く | When any of your satellites lands or splashes down, draw 1 Project card. |
-| P079 ゼログラビティα | この衛星に[CREW][DEVICE][SOFTWARE]が全て配備されていれば、この衛星は[A][H]上空で[燃料]を消費しない | If [CREW], [DEVICE] and [SOFTWARE] are all deployed to this satellite, this satellite does not spend [Fuel] while above region [A][H]. |
-| P080 ゼログラビティβ | この衛星に[CREW][DEVICE][SOFTWARE]が全て配備されていれば、この衛星は[B][E]上空で[燃料]を消費しない | If [CREW], [DEVICE] and [SOFTWARE] are all deployed to this satellite, this satellite does not spend [Fuel] while above region [B][E]. |
-| P081 ホーマンブースター | この衛星が自分の通信確立済み区域の上空に突入したとき、2[マヤ]支払ってもよい。そうした場合、この衛星を進行方向に1区域進め、[燃料]を1消費する。ただし、ニアミス判定は行われず、着陸/着水判定は行われる。 | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made. |
-| P082 トライアドブースター | 循環フェイズで、この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、この衛星は1区域追加で循環してもよい。そうした場合、[燃料]を1消費し、移動した先の区域でニアミス判定は行われる | In the Orbit Phase, if [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, it may orbit 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to. |
-| P083 アルベドリフィル | この衛星が別地域から地域[A][C][H]の上空に突入したとき、[燃料]を2回復する。 | When this satellite enters the airspace above region [A][C][H] from a different region, recover 2 [Fuel]. |
-| P084 ジオサーマルリフィル | この衛星が別地域から地域[D][F][H]の上空に突入したとき、[燃料]を2回復する。 | When this satellite enters the airspace above region [D][F][H] from a different region, recover 2 [Fuel]. |
-| P085 ケスラー回避システム | この衛星は、他の衛星とニアミスしたとき消費する[燃料]は1少なくなる。すなわち、ニアミス時に[燃料]を1回復する | The [Fuel] this satellite spends when it near-misses another satellite is 1 less. That is, recover 1 [Fuel] on a near miss. |
-| P086 データダウンリンク | この衛星が自分の通信確立済み区域の上空に突入したとき、3[マヤ]支払ってもよい。そうした場合、プロジェクトカードを1枚引く | When this satellite enters the airspace above an area you have linked, you may pay 3 [Maya]. If you do, draw 1 Project card. |
-| P087 データローリング | 循環フェイズ開始時、プロジェクトカードを1枚引く。その後、手札からプロジェクトカードを1枚捨てる | At the start of the Orbit Phase, draw 1 Project card. Then discard 1 Project card from your hand. |
-| P088 ハイゲンスダウン | 自分の衛星が着陸/着水したとき、+8[マヤ] | When any of your satellites lands or splashes down, +8 [Maya]. |
-| P089 ランディングダウン | 自分の衛星が[陸]区域に着陸したとき、+15[マヤ] | When any of your satellites lands on a [Land] area, +15 [Maya]. |
-| P090 ギムバル制御 | この衛星が地域間を移動したとき、転回してもよい | When this satellite moves between regions, it may turn. |
-| P091 カスケードブースト | この衛星が地域間を移動したとき、この衛星を1区域追加で進めてもよい。そうした場合、[燃料]を1消費し、移動した先の区域でニアミス判定は行われる | When this satellite moves between regions, you may move it 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to. |
-| P092 スプラッシュダウン | 自分の衛星が[海]区域に着水したとき、+10[マヤ] | When any of your satellites splashes down on a [Sea] area, +10 [Maya]. |
-| P093 オービタル72 | この衛星が自分の通信確立済み区域の上空に突入したとき、+3[マヤ] | When this satellite enters the airspace above an area you have linked, +3 [Maya]. |
-| P094 デコンフリクト | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、この衛星はニアミスしない。その区域にある他の衛星が1機以下であれば、その衛星もニアミスしたとみなされない | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, this satellite does not near-miss. If there is 1 or fewer other satellite in that area, that satellite is also not considered to have near-missed. |
-| P095 フリップマニューバ | この衛星が自分の通信確立済み区域の上空に突入したとき、転回してもよい | When this satellite enters the airspace above an area you have linked, it may turn. |
-| P096 アルファリンク | この衛星が別地域から地域[A][C][F]の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星は通信確立する | When this satellite enters the airspace above region [A][C][F] from a different region, you may pay the special link cost. If you do, this satellite establishes a link. |
-| P097 ベータリンク | この衛星が別地域から地域[B][D][G]の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星は通信確立する | When this satellite enters the airspace above region [B][D][G] from a different region, you may pay the special link cost. If you do, this satellite establishes a link. |
-| P098 バックリンク | この衛星が自分の通信確立済み区域の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向後方の区域を通信確立する | When this satellite enters the airspace above an area you have linked, you may pay the special link cost. If you do, establish a link with the area behind this satellite's heading. |
-| P099 フライバイリンク | この衛星が地域間を移動したとき、特殊通信確立コスト支払って通信確立してもよい | When this satellite moves between regions, you may pay the special link cost to establish a link. |
+| 番号 | 効果文（印刷） | 英語文案 | カード面の英語の文 |
+| --- | --- | --- | --- |
+| P067 チュリュモフ | 企画フェイズでプロジェクトカードを引く枚数が1枚増える。ただし、手札に残す枚数は変わらない | In the Proposal Phase, the number of Project cards you draw increases by 1. However, the number you keep in hand does not change. |  |
+| P068 シャノンエントロピー | 企画フェイズでプロジェクトカードを捨てる際、企画フェイズ中に引いたカード以外を捨てることができる | When discarding Project cards in the Proposal Phase, you may discard cards other than those drawn during the Proposal Phase. |  |
+| P069 ロスコスモス | 企画フェイズで4[マヤ]支払ってもよい。そうした場合、+1[予算] | In the Proposal Phase, you may pay 4 [Maya]. If you do, +1 [Budget]. |  |
+| P070 スピンオフ | 企画フェイズでプロジェクトカードを追加で1枚捨ててもよい。そうした場合、+7[マヤ] | In the Proposal Phase, you may additionally discard 1 Project card. If you do, +7 [Maya]. |  |
+| P071 チャンドラセカール | 企画フェイズのアクション選択ボーナスにおいて、引く枚数・手札に残す枚数それぞれ1枚増える | For the Proposal Phase Action Selection Bonus, both the number drawn and the number kept in hand increase by 1. |  |
+| P072 ランチェスター | 企画フェイズで4/7/10[マヤ]支払ってもよい。そうした場合、手札に残す枚数が1/2/3枚増える | In the Proposal Phase, you may pay 4/7/10 [Maya]. If you do, the number you keep in hand increases by 1/2/3. |  |
+| P073 テスラメモリー | 企画フェイズで手札に残す枚数が1枚増える | In the Proposal Phase, the number you keep in hand increases by 1. |  |
+| P074 ゼロデイデプロイ | 企画フェイズでプロジェクトカードを1枚捨ててもよい。そうした場合、プロジェクトカードを1枚選んで配備コストを支払って自分の好きな衛星に配備する | In the Proposal Phase, you may discard 1 Project card. If you do, choose 1 Project card, pay its deployment cost and deploy it to any of your satellites. |  |
+| P075 ファラデー | 企画フェイズでプロジェクトカードを引いたとき、引いた枚数1枚につき+1[マヤ] | When you draw Project cards in the Proposal Phase, +1 [Maya] for each card drawn. |  |
+| P076 グラウンドリンク | 企画フェイズでプロジェクトカードを2枚捨ててもよい。そうした場合、自分の衛星を1機選び、その衛星の隣接する[陸]区域のうち1箇所を通信確立コストを支払って、通信確立する。 | In the Proposal Phase, you may discard 2 Project cards. If you do, choose one of your satellites, pay the link cost, and establish a link with 1 of the [Land] areas adjacent to that satellite. |  |
+| P077 オライオンリワード | いつでも自分はプロジェクトカードを捨てたときにもらえる[マヤ]+2 | At any time, the [Maya] you receive when you discard a Project card is +2. |  |
+| P078 アポロダウン | 自分の衛星が着陸/着水したとき、プロジェクトカードを1枚引く | When any of your satellites lands or splashes down, draw 1 Project card. |  |
+| P079 ゼログラビティα | この衛星に[CREW][DEVICE][SOFTWARE]が全て配備されていれば、この衛星は[A][H]上空で[燃料]を消費しない | If [CREW], [DEVICE] and [SOFTWARE] are all deployed to this satellite, this satellite does not spend [Fuel] while above region [A][H]. |  |
+| P080 ゼログラビティβ | この衛星に[CREW][DEVICE][SOFTWARE]が全て配備されていれば、この衛星は[B][E]上空で[燃料]を消費しない | If [CREW], [DEVICE] and [SOFTWARE] are all deployed to this satellite, this satellite does not spend [Fuel] while above region [B][E]. |  |
+| P081 ホーマンブースター | この衛星が自分の通信確立済み区域の上空に突入したとき、2[マヤ]支払ってもよい。そうした場合、この衛星を進行方向に1区域進め、[燃料]を1消費する。ただし、ニアミス判定は行われず、着陸/着水判定は行われる。 | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made. | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya] to move it forward 1 area and spend 1 [Fuel]… |
+| P082 トライアドブースター | 循環フェイズで、この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、この衛星は1区域追加で循環してもよい。そうした場合、[燃料]を1消費し、移動した先の区域でニアミス判定は行われる | In the Orbit Phase, if [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, it may orbit 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to. |  |
+| P083 アルベドリフィル | この衛星が別地域から地域[A][C][H]の上空に突入したとき、[燃料]を2回復する。 | When this satellite enters the airspace above region [A][C][H] from a different region, recover 2 [Fuel]. |  |
+| P084 ジオサーマルリフィル | この衛星が別地域から地域[D][F][H]の上空に突入したとき、[燃料]を2回復する。 | When this satellite enters the airspace above region [D][F][H] from a different region, recover 2 [Fuel]. |  |
+| P085 ケスラー回避システム | この衛星は、他の衛星とニアミスしたとき消費する[燃料]は1少なくなる。すなわち、ニアミス時に[燃料]を1回復する | The [Fuel] this satellite spends when it near-misses another satellite is 1 less. That is, recover 1 [Fuel] on a near miss. |  |
+| P086 データダウンリンク | この衛星が自分の通信確立済み区域の上空に突入したとき、3[マヤ]支払ってもよい。そうした場合、プロジェクトカードを1枚引く | When this satellite enters the airspace above an area you have linked, you may pay 3 [Maya]. If you do, draw 1 Project card. |  |
+| P087 データローリング | 循環フェイズ開始時、プロジェクトカードを1枚引く。その後、手札からプロジェクトカードを1枚捨てる | At the start of the Orbit Phase, draw 1 Project card. Then discard 1 Project card from your hand. |  |
+| P088 ハイゲンスダウン | 自分の衛星が着陸/着水したとき、+8[マヤ] | When any of your satellites lands or splashes down, +8 [Maya]. |  |
+| P089 ランディングダウン | 自分の衛星が[陸]区域に着陸したとき、+15[マヤ] | When any of your satellites lands on a [Land] area, +15 [Maya]. |  |
+| P090 ギムバル制御 | この衛星が地域間を移動したとき、転回してもよい | When this satellite moves between regions, it may turn. |  |
+| P091 カスケードブースト | この衛星が地域間を移動したとき、この衛星を1区域追加で進めてもよい。そうした場合、[燃料]を1消費し、移動した先の区域でニアミス判定は行われる | When this satellite moves between regions, you may move it 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to. |  |
+| P092 スプラッシュダウン | 自分の衛星が[海]区域に着水したとき、+10[マヤ] | When any of your satellites splashes down on a [Sea] area, +10 [Maya]. |  |
+| P093 オービタル72 | この衛星が自分の通信確立済み区域の上空に突入したとき、+3[マヤ] | When this satellite enters the airspace above an area you have linked, +3 [Maya]. |  |
+| P094 デコンフリクト | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、この衛星はニアミスしない。その区域にある他の衛星が1機以下であれば、その衛星もニアミスしたとみなされない | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, this satellite does not near-miss. If there is 1 or fewer other satellite in that area, that satellite is also not considered to have near-missed. |  |
+| P095 フリップマニューバ | この衛星が自分の通信確立済み区域の上空に突入したとき、転回してもよい | When this satellite enters the airspace above an area you have linked, it may turn. |  |
+| P096 アルファリンク | この衛星が別地域から地域[A][C][F]の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星は通信確立する | When this satellite enters the airspace above region [A][C][F] from a different region, you may pay the special link cost. If you do, this satellite establishes a link. |  |
+| P097 ベータリンク | この衛星が別地域から地域[B][D][G]の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星は通信確立する | When this satellite enters the airspace above region [B][D][G] from a different region, you may pay the special link cost. If you do, this satellite establishes a link. |  |
+| P098 バックリンク | この衛星が自分の通信確立済み区域の上空に突入したとき、特殊通信確立コストを支払ってもよい。そうした場合、この衛星の進行方向後方の区域を通信確立する | When this satellite enters the airspace above an area you have linked, you may pay the special link cost. If you do, establish a link with the area behind this satellite's heading. |  |
+| P099 フライバイリンク | この衛星が地域間を移動したとき、特殊通信確立コスト支払って通信確立してもよい | When this satellite moves between regions, you may pay the special link cost to establish a link. |  |
 
 ### 6. 衛星カード（40 面）
 
@@ -407,13 +407,13 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 
 色違いの 4 枚は、**画像の目視比較で効果・コスト・名声・アイコンがすべて同一**（枠線・初期燃料庫・シルエットの色だけが違う）。そのため 1 行で記す。
 
-| 番号 | 形状 | `name_id` | 打ち上げコスト | 名声 | 燃料庫 | タイミング | 効果タイプ | 稼働条件 | 効果文（印刷） | 英語文案 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R001B / G / R / Y | HAMMER | `hammer_moon` | 10 | 5 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、プロジェクトカードを1枚引く | When launched, draw 1 Project card. |
-| R002B / G / R / Y | RETRO | `retro_moon` | 20 | 5 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、[予算]+2 | When launched, +2 [Budget]. |
-| R003B / G / R / Y | SCALLOP | `scallop_moon` | 20 | 10 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、プロジェクトカードを3枚引く | When launched, draw 3 Project cards. |
-| R004B / G / R / Y | CONCORDE | `concorde_moon` | 30 | 10 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、[予算]+3 | When launched, +3 [Budget]. |
-| R005B / G / R / Y | STEALTH | `stealth_moon` | 30 | 15 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、手札からプロジェクトカードを2枚まで選んで配備コストを支払ってこの衛星に配備してもよい。配備したカードの配備時・打ち上げ時効果は発動する | When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered. |
+| 番号 | 形状 | `name_id` | 打ち上げコスト | 名声 | 燃料庫 | タイミング | 効果タイプ | 稼働条件 | 効果文（印刷） | 英語文案 | カード面の英語の文 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R001B / G / R / Y | HAMMER | `hammer_moon` | 10 | 5 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、プロジェクトカードを1枚引く | When launched, draw 1 Project card. |  |
+| R002B / G / R / Y | RETRO | `retro_moon` | 20 | 5 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、[予算]+2 | When launched, +2 [Budget]. |  |
+| R003B / G / R / Y | SCALLOP | `scallop_moon` | 20 | 10 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、プロジェクトカードを3枚引く | When launched, draw 3 Project cards. |  |
+| R004B / G / R / Y | CONCORDE | `concorde_moon` | 30 | 10 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、[予算]+3 | When launched, +3 [Budget]. |  |
+| R005B / G / R / Y | STEALTH | `stealth_moon` | 30 | 15 | 2 | `LAUNCHED` | `ON_LAUNCH` | `ANY` | 打ち上げ時、手札からプロジェクトカードを2枚まで選んで配備コストを支払ってこの衛星に配備してもよい。配備したカードの配備時・打ち上げ時効果は発動する | When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered. | When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite… |
 
 色と画像の対応: `B` = 青（BLUE）、`G` = 緑（GREEN）、`R` = 赤（RED）、`Y` = 黄（YELLOW）。2 つのアイコンは「打ち上げ」と「打ち上げ時」で、稼働条件アイコン（◎）は無い。
 
@@ -425,29 +425,29 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 
 **表裏の対応**: 画像からは直接読めない（表面と裏面は別ファイル）。**同じ色・同じ形状が表裏**と推定する（例: HAMMER・青の MOON 面 `R001B` の裏が PHOBOS・HAMMER の `R006`）。確認が必要（未確定事項 No.4）。
 
-| 番号 | プラン | 色 | 形状 | `name_id` | 打ち上げコスト | 名声 | タイミング | 効果タイプ | 効果文（印刷） | 英語文案 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 番号 | プラン | 色 | 形状 | `name_id` | 打ち上げコスト | 名声 | タイミング | 効果タイプ | 効果文（印刷） | 英語文案 | カード面の英語の文 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-| R006 | PHOBOS | BLUE | HAMMER | `hammer_phobos` | 15 | 5 | `LAUNCHED` | `CONSTANT` | 自分の全ての衛星の打ち上げコスト-3 | Launch cost of all your satellites -3. |
-| R007 | PHOBOS | BLUE | RETRO | `retro_phobos` | 20 | 10 | `DEPLOYED` | `CONSTANT` | 自分の全ての衛星への配備コスト-1 | Deployment cost for all your satellites -1. |
-| R008 | PHOBOS | BLUE | SCALLOP | `scallop_phobos` | 20 | 10 | `LINKED` | `CONSTANT` | 自分の全ての衛星の通信確立コスト-1 | Link cost of all your satellites -1. |
-| R009 | PHOBOS | BLUE | CONCORDE | `concorde_phobos` | 20 | 10 | `ANYTIME` | `CONSTANT` | プロジェクトカードを捨てたときに得られる[マヤ]+2 | The [Maya] you receive when you discard a Project card is +2. |
-| R010 | PHOBOS | BLUE | STEALTH | `stealth_phobos` | 25 | 10 | `BUDGET_PHASE` | `ACTIVATED` | 予算発行フェイズ開始時、[マヤ]+2 | At the start of the Budget Phase, +2 [Maya]. |
-| R011 | DEIMOS | GREEN | HAMMER | `hammer_deimos` | 15 | 5 | `PROPOSAL_PHASE` | `ACTIVATED` | 企画のアクション選択ボーナスは「6枚引いて3枚を手札に残す」になる | The Proposal Action Selection Bonus becomes "draw 6 cards and keep 3 in hand". |
-| R012 | DEIMOS | GREEN | RETRO | `retro_deimos` | 20 | 10 | `LAUNCHED` | `ACTIVATED` | 打ち上げのアクション選択ボーナスとして、[予算]+1 | As the Launch Action Selection Bonus, +1 [Budget]. |
-| R013 | DEIMOS | GREEN | SCALLOP | `scallop_deimos` | 20 | 10 | `DEPLOYED` | `ACTIVATED` | 配備のアクション選択ボーナスとして、プロジェクトカードをもう1枚追加で引く | As the Deploy Action Selection Bonus, draw 1 additional Project card. |
-| R014 | DEIMOS | GREEN | CONCORDE | `concorde_deimos` | 20 | 10 | `LINKED` | `ACTIVATED` | 通信確立のアクション選択ボーナスで選択できる区域は、進行方向上下に加え、隣接する全区域を含める | For the Establish Link Action Selection Bonus, the areas you can choose include all adjacent areas, in addition to the areas ahead of and behind the heading. |
-| R015 | DEIMOS | GREEN | STEALTH | `stealth_deimos` | 30 | 10 | `BUDGET_PHASE` | `ACTIVATED` | 予算発行のアクション選択ボーナスで得られる[マヤ]+3 | The [Maya] gained from the Budget Action Selection Bonus is +3. |
-| R016 | EUROPA | RED | HAMMER | `hammer_europa` | 15 | 5 | `PROPOSAL_PHASE` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で企画アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself. |
-| R017 | EUROPA | RED | RETRO | `retro_europa` | 20 | 10 | `DEPLOYED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で配備アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself. |
-| R018 | EUROPA | RED | SCALLOP | `scallop_europa` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で通信確立アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself. |
-| R019 | EUROPA | RED | CONCORDE | `concorde_europa` | 25 | 10 | `LAUNCHED_OR_TURNED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で打ち上げ/転回アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself. |
-| R020 | EUROPA | RED | STEALTH | `stealth_europa` | 25 | 10 | `BUDGET_PHASE` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で予算発行アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself. |
-| R021 | GANYMEDE | YELLOW | HAMMER | `hammer_ganymede` | 15 | 5 | `LINKED` | `ACTIVATED` | この衛星が地域[A][C][E][G]の通信確立する際、通信確立コスト-2 | When this satellite establishes a link in region [A][C][E][G], link cost -2. |
-| R022 | GANYMEDE | YELLOW | RETRO | `retro_ganymede` | 15 | 5 | `LINKED` | `ACTIVATED` | この衛星が地域[B][D][F][H]の通信確立する際、通信確立コスト-2 | When this satellite establishes a link in region [B][D][F][H], link cost -2. |
-| R023 | GANYMEDE | YELLOW | SCALLOP | `scallop_ganymede` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星が[陸]区域の通信確立する際、通信確立コスト-3 | When this satellite establishes a link on a [Land] area, link cost -3. |
-| R024 | GANYMEDE | YELLOW | CONCORDE | `concorde_ganymede` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星が[海]区域の通信確立する際、通信確立コスト-2 | When this satellite establishes a link on a [Sea] area, link cost -2. |
-| R025 | GANYMEDE | YELLOW | STEALTH | `stealth_ganymede` | 30 | 15 | `LINKED` | `ACTIVATED` | この衛星が通信確立する際、通信確立コスト-2 | When this satellite establishes a link, link cost -2. |
+| R006 | PHOBOS | BLUE | HAMMER | `hammer_phobos` | 15 | 5 | `LAUNCHED` | `CONSTANT` | 自分の全ての衛星の打ち上げコスト-3 | Launch cost of all your satellites -3. |  |
+| R007 | PHOBOS | BLUE | RETRO | `retro_phobos` | 20 | 10 | `DEPLOYED` | `CONSTANT` | 自分の全ての衛星への配備コスト-1 | Deployment cost for all your satellites -1. |  |
+| R008 | PHOBOS | BLUE | SCALLOP | `scallop_phobos` | 20 | 10 | `LINKED` | `CONSTANT` | 自分の全ての衛星の通信確立コスト-1 | Link cost of all your satellites -1. |  |
+| R009 | PHOBOS | BLUE | CONCORDE | `concorde_phobos` | 20 | 10 | `ANYTIME` | `CONSTANT` | プロジェクトカードを捨てたときに得られる[マヤ]+2 | The [Maya] you receive when you discard a Project card is +2. |  |
+| R010 | PHOBOS | BLUE | STEALTH | `stealth_phobos` | 25 | 10 | `BUDGET_PHASE` | `ACTIVATED` | 予算発行フェイズ開始時、[マヤ]+2 | At the start of the Budget Phase, +2 [Maya]. |  |
+| R011 | DEIMOS | GREEN | HAMMER | `hammer_deimos` | 15 | 5 | `PROPOSAL_PHASE` | `ACTIVATED` | 企画のアクション選択ボーナスは「6枚引いて3枚を手札に残す」になる | The Proposal Action Selection Bonus becomes "draw 6 cards and keep 3 in hand". |  |
+| R012 | DEIMOS | GREEN | RETRO | `retro_deimos` | 20 | 10 | `LAUNCHED` | `ACTIVATED` | 打ち上げのアクション選択ボーナスとして、[予算]+1 | As the Launch Action Selection Bonus, +1 [Budget]. |  |
+| R013 | DEIMOS | GREEN | SCALLOP | `scallop_deimos` | 20 | 10 | `DEPLOYED` | `ACTIVATED` | 配備のアクション選択ボーナスとして、プロジェクトカードをもう1枚追加で引く | As the Deploy Action Selection Bonus, draw 1 additional Project card. |  |
+| R014 | DEIMOS | GREEN | CONCORDE | `concorde_deimos` | 20 | 10 | `LINKED` | `ACTIVATED` | 通信確立のアクション選択ボーナスで選択できる区域は、進行方向上下に加え、隣接する全区域を含める | For the Establish Link Action Selection Bonus, the areas you can choose include all adjacent areas, in addition to the areas ahead of and behind the heading. | Establish Link Action Selection Bonus: all adjacent areas can also be chosen. |
+| R015 | DEIMOS | GREEN | STEALTH | `stealth_deimos` | 30 | 10 | `BUDGET_PHASE` | `ACTIVATED` | 予算発行のアクション選択ボーナスで得られる[マヤ]+3 | The [Maya] gained from the Budget Action Selection Bonus is +3. |  |
+| R016 | EUROPA | RED | HAMMER | `hammer_europa` | 15 | 5 | `PROPOSAL_PHASE` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で企画アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself. | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Proposal Action Selection Bonus without choosing it. |
+| R017 | EUROPA | RED | RETRO | `retro_europa` | 20 | 10 | `DEPLOYED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で配備アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself. | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Deploy Action Selection Bonus without choosing it. |
+| R018 | EUROPA | RED | SCALLOP | `scallop_europa` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で通信確立アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself. | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it. |
+| R019 | EUROPA | RED | CONCORDE | `concorde_europa` | 25 | 10 | `LAUNCHED_OR_TURNED` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で打ち上げ/転回アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself. | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it. |
+| R020 | EUROPA | RED | STEALTH | `stealth_europa` | 25 | 10 | `BUDGET_PHASE` | `ACTIVATED` | この衛星に[CREW][DEVICE][SOFTWARE]が配備されているならば、3[マヤ]支払えば自分で予算発行アクションを選択していなくてもアクション選択ボーナスを得られる | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself. | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Budget Action Selection Bonus without choosing it. |
+| R021 | GANYMEDE | YELLOW | HAMMER | `hammer_ganymede` | 15 | 5 | `LINKED` | `ACTIVATED` | この衛星が地域[A][C][E][G]の通信確立する際、通信確立コスト-2 | When this satellite establishes a link in region [A][C][E][G], link cost -2. |  |
+| R022 | GANYMEDE | YELLOW | RETRO | `retro_ganymede` | 15 | 5 | `LINKED` | `ACTIVATED` | この衛星が地域[B][D][F][H]の通信確立する際、通信確立コスト-2 | When this satellite establishes a link in region [B][D][F][H], link cost -2. |  |
+| R023 | GANYMEDE | YELLOW | SCALLOP | `scallop_ganymede` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星が[陸]区域の通信確立する際、通信確立コスト-3 | When this satellite establishes a link on a [Land] area, link cost -3. |  |
+| R024 | GANYMEDE | YELLOW | CONCORDE | `concorde_ganymede` | 20 | 10 | `LINKED` | `ACTIVATED` | この衛星が[海]区域の通信確立する際、通信確立コスト-2 | When this satellite establishes a link on a [Sea] area, link cost -2. |  |
+| R025 | GANYMEDE | YELLOW | STEALTH | `stealth_ganymede` | 30 | 15 | `LINKED` | `ACTIVATED` | この衛星が通信確立する際、通信確立コスト-2 | When this satellite establishes a link, link cost -2. |  |
 
 備考（衛星カード）:
 
@@ -578,7 +578,7 @@ PROJECT EDGEWORTH の全カード（プロジェクトカード 99 枚、衛星�
 
 ### 10. 英語文の用語集（案）
 
-→ 016 で変更予定（I-25）: 英語名は 016 §2 の案で意訳する。省略した効果文には文末に「…」を付ける（016 §3.2）。用語（Action Selection Bonus、deployment cost など）は下の用語集のとおり。
+→ 016 で変更済み（I-25 PR 2。2026-12-05）: 英語名は 016 §2 の案で意訳した。省略した効果文には文末に「…」を付けている（016 §3.2）。用語（Action Selection Bonus、deployment cost など）は下の用語集のとおり。
 
 英語文案で使った用語の対応。BGA の翻訳（原文は英語）の用語統一に使う。確認は作者確認事項 7（アルファ申請まで）。
 

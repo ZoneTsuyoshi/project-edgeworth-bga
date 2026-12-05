@@ -222,7 +222,7 @@ final class EffectsWiringTest extends MachineTestCase
         self::assertSame(0, $this->rows('held_notif'));
         self::assertNull($this->globals->windowSnapshot());
         $all = array_values(array_filter($this->walker->noticesNamed('effectUsed'), static fn($n): bool => $n->to === null));
-        self::assertSame('Procurement Officer', $all[0]->args['source_name']);
+        self::assertSame('Supply Officer', $all[0]->args['source_name']);
         self::assertTrue($all[0]->args['early']);
         $after = (new PublicView($this->machine->ctx))->build(102)['playerData'][101];
         self::assertSame($hand + 1, $after['handCount']);
@@ -510,7 +510,7 @@ final class EffectsWiringTest extends MachineTestCase
         sort($expected);
         self::assertSame($expected, $cells);
         $used = array_values(array_filter($this->walker->noticesNamed('effectUsed'), static fn($n): bool => $n->to === null));
-        self::assertSame(['Forward Wide-Area Transmitter', true], [$used[0]->args['source_name'], $used[0]->args['mark_used']]);
+        self::assertSame(['Fore Broadcaster', true], [$used[0]->args['source_name'], $used[0]->args['mark_used']]);
         self::assertCount(2, $this->walker->noticesNamed('linkEstablished'));
         $staged = $this->walker->noticesNamed('linkStaged');
         self::assertCount(1, $staged);

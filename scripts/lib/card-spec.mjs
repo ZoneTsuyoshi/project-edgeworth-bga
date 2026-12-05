@@ -51,8 +51,8 @@ export function readCardSpec(file) {
         timing: code(c[7]), effectKind: code(c[8]), activeCondition: code(c[9]),
       });
     }
-    for (const c of rows(sec, /^P\d{3} /, 3)) {
-      projectTexts.set(c[0].slice(0, 4), { ja: c[1], en: c[2] });
+    for (const c of rows(sec, /^P\d{3} /, 4)) {
+      projectTexts.set(c[0].slice(0, 4), { ja: c[1], en: c[2], face: c[3] });
     }
   }
   for (const p of projects) {
@@ -62,12 +62,13 @@ export function readCardSpec(file) {
     if (!t) throw new Error(`${p.id}: 効果文がありません`);
     p.textJa = t.ja;
     p.textEn = t.en;
+    p.faceEn = t.face; // 空 = 短縮なし（全文と同じ）
   }
 
   // --- 衛星カード（6.1 MOON 面、6.2 色別プランの面） ---
   const satellites = [];
   const colorOfSuffix = { B: 'BLUE', G: 'GREEN', R: 'RED', Y: 'YELLOW' };
-  for (const c of rows(section(lines, '#### 6.1 '), /^R00\d[A-Z]( \/ [A-Z])+$/, 11)) {
+  for (const c of rows(section(lines, '#### 6.1 '), /^R00\d[A-Z]( \/ [A-Z])+$/, 12)) {
     const base = c[0].slice(0, 4);
     const suffixes = [c[0].slice(4, 5), ...c[0].split(' / ').slice(1)];
     for (const s of suffixes) {
@@ -75,16 +76,16 @@ export function readCardSpec(file) {
         id: `${base}${s}`, plan: 'MOON', color: colorOfSuffix[s], shape: c[1], nameId: code(c[2]),
         launchCost: Number(c[3]), fame: Number(c[4]), fuelSlots: Number(c[5]),
         timing: code(c[6]), effectKind: code(c[7]), activeCondition: code(c[8]),
-        textJa: c[9], textEn: c[10],
+        textJa: c[9], textEn: c[10], faceEn: c[11],
       });
     }
   }
-  for (const c of rows(section(lines, '#### 6.2 '), /^R0\d\d$/, 11)) {
+  for (const c of rows(section(lines, '#### 6.2 '), /^R0\d\d$/, 12)) {
     satellites.push({
       id: c[0], plan: c[1], color: c[2], shape: c[3], nameId: code(c[4]),
       launchCost: Number(c[5]), fame: Number(c[6]), fuelSlots: 2,
       timing: code(c[7]), effectKind: code(c[8]), activeCondition: 'ACTIVE_ONLY',
-      textJa: c[9], textEn: c[10],
+      textJa: c[9], textEn: c[10], faceEn: c[11],
     });
   }
 

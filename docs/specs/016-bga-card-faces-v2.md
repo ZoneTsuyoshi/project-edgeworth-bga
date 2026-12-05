@@ -146,7 +146,7 @@
 | P032 | IT投資官 | IT Investment Officer（21） | IT Investor（11） | 0.73 → 1.00 |  |
 | P034 | 加速ブースター | Acceleration Booster（20） | Speed Booster（13） | 0.72 → 1.00 |  |
 | P036 | 軽量化フレーム | Lightweight Frame（17） | Light Frame（11） | 0.81 → 1.00 |  |
-| P037 | 姿勢制御装置 | Attitude Controller（19） | Attitude Control（16） | 0.82 → 約 0.9 | 制御の意味を残す（メインエージェントのレビューで Attitude Unit から変更。縮小率は実装 PR で測る） |
+| P037 | 姿勢制御装置 | Attitude Controller（19） | Attitude Control（16） | 0.82 → 0.95 | 制御の意味を残す（メインエージェントのレビューで Attitude Unit から変更。縮小率は実装 PR 2 で測定、0.95） |
 | P038 | 燃料交換管 | Fuel Transfer Pipe（18） | Fuel Swap Pipe（14） | 0.84 → 0.99 |  |
 | P040 | 射出補助装置 | Launch Assist Unit（18） | Launch Assist（13） | 0.81 → 1.00 |  |
 | P041 | 打ち上げ契約装置 | Launch Contract Unit（20） | Launch Contract（15） | 0.71 → 0.91 |  |
@@ -162,8 +162,8 @@
 | P054 | 取舵アンテナ | Port Antenna（12） | Left Antenna（12） | 1.00 → 1.00 | 対の揃え（基準は満たしている） |
 | P056 | 前方広域送信機 | Forward Wide-Area Transmitter（29） | Fore Broadcaster（16） | 0.48 → 0.88 |  |
 | P057 | 後方広域送信機 | Rear Wide-Area Transmitter（26） | Aft Broadcaster（15） | 0.55 → 0.96 |  |
-| P058 | 真紅遠隔通信装置 | Crimson Remote Comm Unit（24） | Crimson Uplink（14） | 0.53 → 約 0.9 | 遠隔通信の意味を残す（レビューで Crimson Remote から変更。Remote 1 語はリモコンに読める。縮小率は実装 PR で測る） |
-| P059 | 瑠璃遠隔通信装置 | Lapis Remote Comm Unit（22） | Lapis Uplink（12） | 0.59 → 約 1.0 | P058 と対（レビューで変更。縮小率は実装 PR で測る） |
+| P058 | 真紅遠隔通信装置 | Crimson Remote Comm Unit（24） | Crimson Uplink（14） | 0.53 → 0.99 | 遠隔通信の意味を残す（レビューで Crimson Remote から変更。Remote 1 語はリモコンに読める。縮小率は実装 PR 2 で測定、0.99） |
+| P059 | 瑠璃遠隔通信装置 | Lapis Remote Comm Unit（22） | Lapis Uplink（12） | 0.59 → 1.00 | P058 と対（レビューで変更。縮小率は実装 PR 2 で測定、1.00） |
 | P060 | 北洋波形転送装置 | North Sea Waveform Relay（24） | N. Sea Relay（12） | 0.57 → 1.00 |  |
 | P061 | 南露波形転送装置 | South Russia Waveform Relay（27） | S. Russia Relay（15） | 0.51 → 0.99 |  |
 | P062 | 塵芥海洋アンテナ | Dust Ocean Antenna（18） | Dust Ocean Dish（15） | 0.74 → 0.91 |  |
@@ -348,3 +348,14 @@ PR 1 と PR 2 は独立している（面と文字は別）。PR 1 の一覧で�
 - [ ] `check:ui`（9 番・10 番・ツールチップ。疑似翻訳を含む）の違反 0。`npm run lint`・`npm run test:js`・PHP のテストが通る。`npx -y markdownlint-cli2 "docs/**/*.md"` がエラーなし。
 - [ ] Studio で `&dummyTranslations` を付け、名前・面の文・欄の全文が «» で表示される（翻訳の対象になっている）。
 - [ ] 日本語訳の入力は、翻訳画面が使えるようになってから（作業 20。この仕様書の承認・実装の範囲外）。
+
+## 実装メモ（PR 2。I-25。2026-12-05）
+
+- **英語名・短縮の文**: 002 の 5.1〜5.3 の名前 46 件を §2.3 の案に変え、効果文の表（5.1〜5.3・6.1・6.2）に「カード面の英語の文」の列を足した（13 文・16 面）。`scripts/lib/card-spec.mjs` が列を読み（`faceEn`）、`card-strings.mjs` の `faceText` が翻訳の対象の文に加わり、`card-info.js` の `get faceText()`・`CardTextMarks.php`・`build/translations-ja.csv`（303 行。日本語は 002 の全文）を生成する。`ProjectCards.php`・テスト・ルールブックの例（p20 の P056、p16-17 と `docs/publishing/rulebook-en.md` の P052）の旧名も直した。
+- **表示**: `card-face-text.js` の `faceTextOf`（`faceText ?? text`）、`card-text.js` の `showFullText`（`faceText !== text`）。衛星の測定の層に `pe-face-<group>` を付けた（FaceItem に `group` を足した）。
+- **測定**: `npm run measure:faces`（`tools/preview/measure-faces.mjs`）。`check:ui` の 10 番は同じ測定を使う。名前は `white-space: nowrap` の 1 行、効果文は折り返しを許す。
+- **測定の結果**（Chrome headless の書体）: 名前（プロジェクト 99）の最小は 0.85（P019 Fleet Commander。原本の名前で、意訳の対象外）、効果文（プロジェクト・衛星・アクション）の最小は 0.82（P024）。衛星の最小は 0.85（R018）で、R005 は 0.90（誤り修正前の 0.47 から）。案の最小は P056 の 0.87（案の表は 0.88。0.01 の差）。基準未満は 0 件で、案は直していない。P037 は 0.95、P058 は 0.99、P059 は 1.00。
+- **`<wbr>`**（§3.5）: 「/」の後（文字と文字の間だけ）に `<wbr>` を足して全面を測ったが、縮小率は 168 面すべて変わらなかった（R019 は 0.90 のまま）。**足さない**ことにした。
+- 名前が基準ぎりぎりのもの（P019 の 0.85、P056 の 0.87、P011 の 0.88、P063 の 0.89）は、BGA の書体で測り直す（作者の作業 25 の確認と合わせる）。
+- **ツールチップ（narrow）**: 全文を欄に出すカードが増え、390 px で手札の P001 などのツールチップが高さに収まらなくなった（`check:ui` 7 番で検出）。画像を左・文を右に置く形の画像の幅に 110・96 px を足し（`Tips.js`）、160 px 以下では見出しと値を横に並べる（`.pe-tip-dense`）ことで収めた。疑似翻訳でも収まる。
+- 検査: `check:ui` 全体は 553 ページで違反 0（768 px の 4 見本が一度「描画が終わらない」になったが、単独で再実行して 0）。PHP の単体 769・結合 314 のテストが通る。

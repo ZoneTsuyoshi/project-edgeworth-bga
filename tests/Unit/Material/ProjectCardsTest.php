@@ -53,7 +53,7 @@ final class ProjectCardsTest extends TestCase
     {
         $p001 = ProjectCards::get('P001');
         self::assertSame('航空技師', $p001->nameJa);
-        self::assertSame('Aviation Engineer', $p001->nameEn);
+        self::assertSame('Air Engineer', $p001->nameEn);
         self::assertSame('aviation_engineer', $p001->nameId);
         self::assertSame([5, 2, 2], [$p001->cost, $p001->fame, $p001->fuelSlots]);
         self::assertSame(EffectTiming::PlanningPhase, $p001->timing);

@@ -13,6 +13,7 @@
  *   8 卓の上の文字のコントラスト比が 4.5:1 以上（背景の基準色 #0a1122 との比。カードの画像・面の上の文字は対象外）
  *   9 カードの面に重ねた文字（.pe-face-text）が枠に収まる（scrollWidth <= clientWidth、scrollHeight <= clientHeight。1 px の誤差を許す）。手札・ロケット・ツールチップ・トレイ。
  *     疑似翻訳（?pseudo=1。文が約 1.4 倍の長さ）でも調べる（この番号だけ。015 §9）
+ *   10 文字の縮小率の下限（英語の面。全 168 面を 1 回だけ測る。名前は 1 行で 0.85 以上、効果文は 0.8 以上。016 §5.1。測り方は measure-faces.mjs）。日本語・疑似翻訳には掛けない
  *   0 ページ内の JavaScript の例外
  * 使い方:
  *   npm run check:ui
@@ -24,6 +25,7 @@
  */
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { belowLimit, measureFaces } from './measure-faces.mjs';
 import { ROOT, checkTip, findChrome, launchChrome, parseArgs, sleep, startServer } from './chrome-driver.mjs';
 
 const WIDTHS = { 360: 780, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1440: 900, 1920: 1080, 2560: 1440 };
@@ -159,6 +161,9 @@ const COLLECT_TIP = String.raw`(() => {
     for (const e of tip.querySelectorAll('.pe-ft')) {
         if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) out.push({ check: 9, selector: '#pe-tip div.pe-ft.pe-ft-' + [...e.classList].find((c) => c.startsWith('pe-ft-') && c !== 'pe-ft-pending')?.slice(6), value: 'scroll ' + e.scrollWidth + 'x' + e.scrollHeight + ' client ' + e.clientWidth + 'x' + e.clientHeight + ' "' + e.textContent.trim().slice(0, 16) + '"' });
     }
+    // 016 §3.4: 欄の全文は、面の文と違うときだけ（同じ文を繰り返さない）
+    const face = tip.querySelector('.pe-ft-effect'), full = tip.querySelector('.pe-tip-effect');
+    if (face && full && face.textContent.trim() === full.textContent.trim()) out.push({ check: 7, selector: '#pe-tip .pe-tip-effect', value: '面の文と同じ文を欄に繰り返している' });
     for (const e of [tip, ...tip.querySelectorAll('*')]) {
         if (e.hasAttribute('title')) out.push({ check: 4, selector: '#pe-tip', value: 'title' });
         const hasText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
@@ -299,8 +304,25 @@ async function main() {
         pages++;
         await close();
     };
+    /** 10 番: 英語の面の文字の縮小率の下限（状態に依らないので、全面の見本を 1 回だけ開いて測る） */
+    const runFits = async () => {
+        const { page, close } = await browser.open();
+        const view = { width: 1440, height: 900, touch: false };
+        try {
+            await openPage(page, base, view, 'demo=faces&count=1', 'none');
+            const bad = belowLimit(await measureFaces(page));
+            record('faces-fit', 1440, bad.map((r) => ({ check: 10, selector: `${r.key} ${r.kind}`, value: `縮小率 ${r.fit.toFixed(2)} "${r.text.slice(0, 24)}"` })));
+        } catch (error) {
+            record('faces-fit', 1440, [{ check: 0, selector: 'faces-fit', value: String(error instanceof Error ? error.message : error).slice(0, 120) }]);
+        }
+        pages++;
+        await close();
+    };
     /** @type {(() => Promise<void>)[]} */
     const queue = (args['only-tips'] === true ? [] : jobs).map((job) => () => runJob(job));
+    if (args['only-tips'] !== true && typeof args.states !== 'string') {
+        queue.push(runFits);
+    }
     /** ツールチップは、ページを同時に開くとホバー・タップが落ちることがあるので、1 つずつ動かす */
     /** @type {(() => Promise<void>)[]} */
     const tipQueue = [];
@@ -333,7 +355,7 @@ async function main() {
         server.close();
     }
 
-    const NAMES = ['ページ内の例外', '横のはみ出し', 'fixed / sticky', '押せる要素の大きさ', 'title 属性', '文字の大きさ', '入れ子のスクロール', 'ツールチップ', 'コントラスト比', 'カードの文字の収まり'];
+    const NAMES = ['ページ内の例外', '横のはみ出し', 'fixed / sticky', '押せる要素の大きさ', 'title 属性', '文字の大きさ', '入れ子のスクロール', 'ツールチップ', 'コントラスト比', 'カードの文字の収まり', '文字の縮小率の下限'];
     const unique = new Map();
     for (const v of found) {
         const key = `${v.check}\t${v.selector}`;
@@ -349,7 +371,7 @@ async function main() {
         console.log(`[${v.check} ${NAMES[v.check]}] ${v.selector} | ${shownValues} | ${shown}`);
     }
     console.log('---');
-    for (let c = 0; c <= 9; c++) {
+    for (let c = 0; c <= 10; c++) {
         const n = found.filter((v) => v.check === c).length;
         console.log(`${c} ${NAMES[c]}: ${n} 件（要素の種類 ${[...unique.keys()].filter((k) => k.startsWith(`${c}\t`)).length}）`);
     }
