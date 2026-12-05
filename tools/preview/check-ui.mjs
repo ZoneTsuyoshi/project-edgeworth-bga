@@ -11,6 +11,8 @@
  *   6 実際にスクロールする入れ子の要素は narrow の盤面（#pe-board-viewport）だけ
  *   7 ツールチップが画面内にあり、対象を覆わず、中身が切れていない（1366 × 768・1440 × 900 のホバー、390 × 844 のタップ、844 × 390 のタップ）
  *   8 卓の上の文字のコントラスト比が 4.5:1 以上（背景の基準色 #0a1122 との比。カードの画像・面の上の文字は対象外）
+ *   9 カードの面に重ねた文字（.pe-face-text）が枠に収まる（scrollWidth <= clientWidth、scrollHeight <= clientHeight。1 px の誤差を許す）。手札・ロケット・ツールチップ・トレイ。
+ *     疑似翻訳（?pseudo=1。文が約 1.4 倍の長さ）でも調べる（この番号だけ。015 §9）
  *   0 ページ内の JavaScript の例外
  * 使い方:
  *   npm run check:ui
@@ -35,8 +37,13 @@ const EXTRAS = [
     ['planning-marks', 'marks=1', 'planning'],
     ['none-marks', 'marks=1'],
 ];
+/** 疑似翻訳（?pseudo=1。文が約 1.4 倍）で、カードの文字の収まり（9 番）だけを調べる見本と幅（015 §9） */
+const PSEUDO_STATES = ['none', 'planning', 'deploy-main', 'link-main', 'draft', 'proposal', 'effects-use', 'effects-order', 'effects-cards-tray'];
+const PSEUDO_WIDTHS = [390, 1440];
 /** 例外（理由つき。最小に）。[検査の番号, セレクタの正規表現, 理由] */
-const EXCEPTIONS = /** @type {[number, RegExp, string][]} */ ([]);
+const EXCEPTIONS = /** @type {[number, RegExp, string][]} */ ([
+    [5, /\.pe-ft\b/, 'カードの面に重ねた文字（.pe-face-text）は、紙のカードと同じ縮尺で読む文字（手札 104〜150 px では 12 px 未満）。全文は 300 px のツールチップの画像（12 px 相当）で読める（015 §9、Q8）'],
+]);
 
 /** ページの中で動かす検査。違反の配列 { check, selector, value } を返す */
 const COLLECT = String.raw`(() => {
@@ -130,6 +137,11 @@ const COLLECT = String.raw`(() => {
         const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
         if (ratio < 4.5) add(8, e, ratio.toFixed(2) + ':1 "' + e.textContent.trim().slice(0, 16) + '"');
     }
+    // 9
+    for (const e of document.querySelectorAll('#pe-root .pe-ft')) {
+        if (!visible(e)) continue;
+        if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) add(9, e, 'scroll ' + e.scrollWidth + 'x' + e.scrollHeight + ' client ' + e.clientWidth + 'x' + e.clientHeight + ' "' + e.textContent.trim().slice(0, 16) + '"');
+    }
     // 6
     for (const e of root.querySelectorAll('*')) {
         const cs = getComputedStyle(e);
@@ -144,6 +156,9 @@ const COLLECT_TIP = String.raw`(() => {
     const tip = document.getElementById('pe-tip');
     if (!tip || tip.hidden) return [];
     const out = [];
+    for (const e of tip.querySelectorAll('.pe-ft')) {
+        if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) out.push({ check: 9, selector: '#pe-tip div.pe-ft.pe-ft-' + [...e.classList].find((c) => c.startsWith('pe-ft-') && c !== 'pe-ft-pending')?.slice(6), value: 'scroll ' + e.scrollWidth + 'x' + e.scrollHeight + ' client ' + e.clientWidth + 'x' + e.clientHeight + ' "' + e.textContent.trim().slice(0, 16) + '"' });
+    }
     for (const e of [tip, ...tip.querySelectorAll('*')]) {
         if (e.hasAttribute('title')) out.push({ check: 4, selector: '#pe-tip', value: 'title' });
         const hasText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
@@ -215,6 +230,11 @@ async function main() {
             for (const [name, query, state] of EXTRAS) {
                 jobs.push({ name, view, query, state: state ?? 'none' });
             }
+            if (PSEUDO_WIDTHS.includes(width)) {
+                for (const state of PSEUDO_STATES) {
+                    jobs.push({ name: `${state}-pseudo`, view, query: 'pseudo=1', state, only: [0, 9] });
+                }
+            }
         }
     }
     /** @type {{ name: string, width: number, check: number, selector: string, value: string }[]} */
@@ -235,7 +255,8 @@ async function main() {
         const { page, close } = await browser.open();
         try {
             await openPage(page, base, job.view, job.query, job.state);
-            record(job.name, job.view.width, await page.eval(COLLECT));
+            const list = /** @type {{ check: number, selector: string, value: string }[]} */ (await page.eval(COLLECT));
+            record(job.name, job.view.width, job.only === undefined ? list : list.filter((v) => job.only?.includes(v.check)));
             const log = String(await page.eval(`(document.getElementById('pv-log')?.textContent ?? '')`));
             for (const line of log.split('\n').filter((l) => l.startsWith('ERROR'))) {
                 record(job.name, job.view.width, [{ check: 0, selector: 'page', value: line.slice(0, 120) }]);
@@ -246,11 +267,11 @@ async function main() {
         pages++;
         await close();
     };
-    const runTips = async (/** @type {{ width: number, height: number, touch: boolean }} */ view, /** @type {string} */ name, /** @type {string} */ sel, /** @type {string} */ state = 'none') => {
+    const runTips = async (/** @type {{ width: number, height: number, touch: boolean }} */ view, /** @type {string} */ name, /** @type {string} */ sel, /** @type {string} */ state = 'none', /** @type {string} */ query = '') => {
         const { page, close } = await browser.open();
         const label = `tip-${name}`;
         try {
-            await openPage(page, base, view, '', state);
+            await openPage(page, base, view, query, state);
             const r = await page.rectOf(sel);
             if (r === null) {
                 record(label, view.width, [{ check: 7, selector: sel, value: '対象が見つからない' }]);
@@ -287,6 +308,12 @@ async function main() {
             for (const [name, sel] of TIP_TARGETS) {
                 tipQueue.push(() => runTips(view, `${view.width}x${view.height}-${name}`, sel));
             }
+            // 疑似翻訳: ツールチップの画像の文字の収まり（9 番）
+            if (view.width === 1440 || view.width === 390) {
+                for (const [name, sel] of TIP_TARGETS.slice(0, 3)) {
+                    tipQueue.push(() => runTips(view, `${view.width}x${view.height}-${name}-pseudo`, sel, 'none', 'pseudo=1'));
+                }
+            }
         }
     }
     const WORKERS = 4;
@@ -305,7 +332,7 @@ async function main() {
         server.close();
     }
 
-    const NAMES = ['ページ内の例外', '横のはみ出し', 'fixed / sticky', '押せる要素の大きさ', 'title 属性', '文字の大きさ', '入れ子のスクロール', 'ツールチップ', 'コントラスト比'];
+    const NAMES = ['ページ内の例外', '横のはみ出し', 'fixed / sticky', '押せる要素の大きさ', 'title 属性', '文字の大きさ', '入れ子のスクロール', 'ツールチップ', 'コントラスト比', 'カードの文字の収まり'];
     const unique = new Map();
     for (const v of found) {
         const key = `${v.check}\t${v.selector}`;
@@ -321,7 +348,7 @@ async function main() {
         console.log(`[${v.check} ${NAMES[v.check]}] ${v.selector} | ${shownValues} | ${shown}`);
     }
     console.log('---');
-    for (let c = 0; c <= 8; c++) {
+    for (let c = 0; c <= 9; c++) {
         const n = found.filter((v) => v.check === c).length;
         console.log(`${c} ${NAMES[c]}: ${n} 件（要素の種類 ${[...unique.keys()].filter((k) => k.startsWith(`${c}\t`)).length}）`);
     }

@@ -5,7 +5,6 @@
  */
 import { actionKey, projectKey } from './sprite-layout.js';
 import { createCard, createCardBack } from './CardView.js';
-import { cardInfo } from './card-text.js';
 import { el } from '../ui/dom.js';
 import { refuse } from '../ui/refuse.js';
 import { tipLine } from '../ui/Tips.js';
@@ -125,8 +124,8 @@ export class HandView {
                 card.classList.add('pe-planned');
                 card.append(el('span', { class: 'pe-plan-badge' }, [plan]));
             }
-            // 手札のカードの下に英語名のキャプション（2 行まで。カードの券面は日本語の印刷なので、ログのカード名と照らせるようにする。014 §2.3）
-            this.root.append(el('div', { class: 'pe-card-slot' }, [card, el('span', { class: 'pe-card-name' }, [cardInfo(projectKey(id))?.name ?? projectKey(id)])]));
+            // 名前はカードの上に翻訳できる文字で出るので、キャプションは付けない（015 §7）
+            this.root.append(el('div', { class: 'pe-card-slot' }, [card]));
         }
     }
 

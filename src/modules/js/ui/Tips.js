@@ -9,13 +9,15 @@
  * タッチ = 選べない要素はタップ、選べる / 選択中は長押し 400 ms（8 px を超えて動いたら取り消す）。
  * タッチ端末では、選択中のカードの左上に 32 × 32 px の情報の印（ⓘ）を出し、押すと開く（選択は変えない）。
  * 消し方: マウスが離れる、外側を押す、スクロール、Esc、`hide()`（状態の切り替え）、対象が DOM から消えたとき。
- * 位置と大きさ: `placeTip`（tip-placement.js）が決める。画像と文を横に並べる → 幅を最大 640 px まで広げる → 画像を縮める（最小 96 px）の順で、
+ * 位置と大きさ: `placeTip`（tip-placement.js）が決める。画像と文を横に並べる → 幅を最大 640 px まで広げる → 画像を縮める（最小 220 px）の順で、
+ * 例外が 2 つ: narrow で低くて収まらないときは画像を左・文を右に置いて 130 px まで縮め、横向きのスマホで対象の横も狭いときは最後の手段として 150 px まで縮める（015 §13）。
  * 見える領域に必ず収める。タッチで開いたときだけ、最後の手段として中のスクロールを許す。
  * 要素は `document.body` 直下（BGA の CSS zoom / transform の祖先を避ける。012 §10 教訓 4）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { applySprite, cardSprite } from '../cards/sprite-layout.js';
 import { cardTextHtml } from '../cards/card-text.js';
+import { createFaceText } from '../cards/card-face-text.js';
 import { el } from './dom.js';
 import { placeTip } from './tip-placement.js';
 
@@ -29,13 +31,14 @@ const MOVE_THRESHOLD_PX = 8;
 /** 幅の既定の上限と、収まらないときに広げる上限（px） */
 const WIDTH_DEFAULT = 520;
 const WIDTH_WIDE = 640;
-/** これより狭い見える幅は narrow（画像 130 px + 右に文。幅は画面 − 16 px） */
+/** これより狭い見える幅は narrow（画像の下に文を置く。幅は画面 − 16 px） */
 const NARROW_VIEW = 480;
-/** 画像の幅の既定（縦長 / 横長）と最小、narrow の既定（px） */
-const IMG_PORTRAIT = 220;
-const IMG_LANDSCAPE = 300;
-const IMG_MIN = 96;
-const IMG_NARROW = 130;
+/** 画像の幅の既定（縦長 / 横長）と最小（px。015 §6: 効果文を画像に重ねるので 300 × 419 / 360 × 258。narrow は画像を文の上に置き、幅は min(画面幅 − 16, 既定)） */
+const IMG_PORTRAIT = 300;
+const IMG_LANDSCAPE = 360;
+const IMG_MIN = 220;
+/** narrow のツールチップの余白（左右の padding 10 + 枠 1 を両側）。画像の幅の上限を出すのに使う */
+const TIP_CHROME_X = 22;
 
 /**
  * 選べる / 選択中の要素を表すクラスの一覧（ここ 1 か所）。014 §6.1 の `pe-can`・`pe-can-sell`・`pe-picked`。
@@ -356,6 +359,11 @@ export class Tips {
       this.imageNode = image;
       this.currentKey = key;
       this.applyImage(image, key);
+      // 拡大した画像にも、名前・効果文の文字を重ねる（015 §6）
+      const faceText = createFaceText(this.env, key);
+      if (faceText !== null) {
+        image.append(faceText);
+      }
       return { kind: 'card', content: el('div', { class: 'pe-tip-card' }, [image, body]), key };
     }
     if (attr === 'text' && entry?.text !== undefined) {
@@ -433,22 +441,30 @@ export class Tips {
     const viewW = view.width;
     const narrow = viewW < NARROW_VIEW;
     const maxW = Math.max(120, viewW - 16);
-    /** @type {{ w: number | null, img: number }[]} */
+    /** @type {{ w: number | null, img: number, stack?: boolean, compact?: boolean }[]} */
     const attempts = [];
-    const imgDefault = narrow ? IMG_NARROW : (landscape ? IMG_LANDSCAPE : IMG_PORTRAIT);
+    const imgBase = landscape ? IMG_LANDSCAPE : IMG_PORTRAIT;
+    // narrow は画像を文の上に置く（幅は画面幅 − 16 に収まる範囲）
+    const imgDefault = narrow ? Math.min(imgBase, maxW - TIP_CHROME_X) : imgBase;
     if (narrow) {
-      for (const img of [IMG_NARROW, 110, IMG_MIN]) {
-        attempts.push({ w: maxW, img });
+      for (const f of [1, 0.85, 0.7]) {
+        attempts.push({ w: maxW, img: Math.max(Math.min(IMG_MIN, imgDefault), Math.round(imgDefault * f)), stack: true });
+      }
+      // 低くて収まらないとき（対象の上下が狭い）: 画像を左、文を右に置く
+      for (const img of [IMG_MIN, 190, 160, 130]) {
+        attempts.push({ w: maxW, img: Math.min(img, imgDefault), compact: true });
       }
     } else if (kind === 'card') {
       attempts.push({ w: Math.min(WIDTH_DEFAULT, maxW), img: imgDefault }, { w: Math.min(WIDTH_WIDE, maxW), img: imgDefault });
-      for (const f of [0.8, 0.65, 0.5, 0.4, 0]) {
+      for (const f of [0.85, 0.75, 0.65, 0]) {
         attempts.push({ w: Math.min(WIDTH_WIDE, maxW), img: f === 0 ? IMG_MIN : Math.max(IMG_MIN, Math.round(imgDefault * f)) });
       }
       // 横向きのスマホなど、低くて横に余裕がある画面: 幅を狭めて対象の横（右・左）に置く
       for (const w of [440, 360]) {
         attempts.push({ w: Math.min(w, maxW), img: Math.max(IMG_MIN, Math.round(imgDefault * 0.65)) }, { w: Math.min(w, maxW), img: IMG_MIN });
       }
+      // 最後の手段（横向きのスマホで、対象の横も狭い）: 画像を 220 px 未満に縮める（015 の実装メモ）
+      attempts.push({ w: Math.min(360, maxW), img: 180 }, { w: Math.min(360, maxW), img: 150 });
     } else {
       attempts.push({ w: null, img: imgDefault }, { w: Math.min(WIDTH_WIDE, maxW), img: imgDefault });
     }
@@ -484,11 +500,13 @@ export class Tips {
   }
 
   /**
-   * @param {{ w: number | null, img: number }} shape
+   * @param {{ w: number | null, img: number, stack?: boolean, compact?: boolean }} shape
    * @param {number} maxW
    */
   applyShape(shape, maxW) {
     const { root } = this;
+    root.classList.toggle('pe-tip-narrow', shape.stack === true);
+    root.classList.toggle('pe-tip-compact', shape.compact === true);
     root.style.setProperty('--pe-tip-img', `${shape.img}px`);
     root.style.left = '0';
     root.style.top = '0';

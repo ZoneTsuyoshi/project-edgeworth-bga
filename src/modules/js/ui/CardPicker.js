@@ -1,7 +1,7 @@
 /**
  * 手札などのカードを並べて選ぶ部品（企画の残すカード、効果の問いの CARDS、売却の同梱など。仕様書 012 §4.4）。
  * 選択は複数（max 枚まで）か単一（max = 1 のとき、選び直すと入れ替わる）。選べないカードは暗くして（pe-off）、押したときに理由を出す（014 §6.3）。
- * カードの行は手札と同じ大きさ + 英語名のキャプション（トレイ。014 §5）。`small` は効果の窓の小さな一覧。
+ * カードの行は手札と同じ大きさ（トレイ。014 §5。名前はカードの上に出るのでキャプションは無い。015 §7）。`small` は効果の窓などの小さな一覧（カードの幅 72〜84 px。カード上の名前が読めないので、英語名のキャプションを付ける。015 §7、§13）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { createCard } from '../cards/CardView.js';
@@ -25,6 +25,7 @@ export class CardPicker {
         this.disabled = opts.disabled ?? new Set();
         this.onChange = opts.onChange ?? (() => {});
         this.interactive = opts.interactive !== false;
+        this.small = opts.small === true;
         this.root = el('div', { class: `pe-picker${opts.small === true ? '' : ' pe-picker-hand'}`, role: 'group' });
         this.render();
     }
@@ -95,7 +96,7 @@ export class CardPicker {
                 const reason = off && this.disabled instanceof Map ? this.disabled.get(id) : undefined;
                 return reason === undefined || reason === '' ? null : tipLine(reason, null, 'pe-tip-reason');
             });
-            this.root.append(el('div', { class: 'pe-picker-slot' }, [card, el('span', { class: 'pe-picker-name' }, [cardInfo(key)?.name ?? key])]));
+            this.root.append(el('div', { class: 'pe-picker-slot' }, [card, ...(this.small ? [el('span', { class: 'pe-picker-name' }, [cardInfo(key)?.name ?? key])] : [])]));
         }
     }
 

@@ -1,6 +1,6 @@
 /**
  * 衛星 1 機の表示（仕様書 014 §4.1。012 §4.2〜§4.5 の詳細表示を唯一の表示にした）。
- * 紙どおりのロケット: 1 枚目は衛星カード上部の窪み（RB p.7 ①）に重ね、2 枚目以降はその上へ下側約 55 % が見える向きで重ね、燃料コマを燃料庫の位置に置く。
+ * 紙どおりのロケット: 1 枚目は衛星カード上部の窪み（RB p.7 ①）に重ね、2 枚目以降はその上へ下側約 55 % が見える向きで重ねる。燃料はキャプションの `n/m` で示す（燃料コマは置かない。015 §8）。
  * 待機中の衛星コマは衛星カードの格納庫の枠に置く。下に 2 行ぶんのキャプション（名前・燃料・状態）。
  * 起動効果の使用済みは歯車に × を重ね、カードを少し暗くする（008 §4）。歯車と × は画像に焼かない。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
@@ -8,7 +8,6 @@
 import { createCard } from './CardView.js';
 import { applySprite, COLOR_LETTERS, pieceSprite, projectKey } from './sprite-layout.js';
 import { cardInfo, chipInfo, GEAR_PATH } from './card-text.js';
-import { fuelSlotOrder, projectFuelSlots, SATELLITE_FUEL_SLOTS } from './fuel-slots.js';
 import { SATELLITE_ROTATION } from '../board/geometry.js';
 import { directionLabel } from '../board/Highlights.js';
 import { el } from '../ui/dom.js';
@@ -16,9 +15,6 @@ import { refuse } from '../ui/refuse.js';
 import { tipLine, tipText } from '../ui/Tips.js';
 import { pickClass } from './pick-state.js';
 import { format, satelliteLabel } from '../states/logic/common.js';
-
-/** 衛星カードの燃料庫の数（002 §6。初期燃料庫 1 + 燃料庫 1） */
-const SATELLITE_FUEL_COUNT = 2;
 
 /**
  * @typedef {object} SatelliteData
@@ -66,14 +62,13 @@ export function satelliteName(sat) {
  * 燃料の表示値。c = 消費、C = 容量。R = C - c。燃料切れは c > C（008 §7）。
  * @param {number} fuelUsed
  * @param {number} capacity
- * @returns {{ remaining: number, outOfFuel: boolean, markerIndex: number }} markerIndex はスロットの添字（燃料切れは capacity = 枠の外）
+ * @returns {{ remaining: number, outOfFuel: boolean }}
  */
 export function fuelGauge(fuelUsed, capacity) {
   const outOfFuel = fuelUsed > capacity;
   return {
     remaining: Math.max(0, capacity - fuelUsed),
     outOfFuel,
-    markerIndex: outOfFuel ? capacity : Math.min(fuelUsed, Math.max(0, capacity - 1)),
   };
 }
 
@@ -380,7 +375,7 @@ export class SatelliteView {
         return card;
     }
 
-    /** ロケット（紙どおり）。配備カードを下側約 55 % が見える向きで重ね、燃料コマを燃料庫の位置に置く */
+    /** ロケット（紙どおり）。配備カードを下側約 55 % が見える向きで重ねる */
     renderDetail() {
         const wrap = el('div', { class: 'pe-sat-paper' });
         const cards = this.sat.cards;
@@ -388,28 +383,15 @@ export class SatelliteView {
         cards.forEach((c, i) => {
             stack.append(this.renderPaperCard(c, i));
         });
-        const satCard = this.renderSatelliteCard();
-        SATELLITE_FUEL_SLOTS.slice(0, SATELLITE_FUEL_COUNT).forEach((slot) => {
-            satCard.append(el('span', {
-                class: 'pe-fuel-slot',
-                style: { left: `${slot.x * 100}%`, top: `${slot.y * 100}%`, width: `${slot.w * 100}%`, height: `${slot.h * 100}%` },
-            }));
-        });
-        // 燃料コマを、下から数えた c 番目のスロットに置く（c が容量を超えたら枠の外）
-        try {
-            this.placePaperMarker(stack, satCard);
-        } catch {
-            // 燃料コマが置けなくても、カードの重なりは出す（キャプションの燃料で分かる）
-        }
         if (cards.length > 0) {
             wrap.append(stack);
         }
-        wrap.append(satCard);
+        wrap.append(this.renderSatelliteCard());
         return wrap;
     }
 
     /**
-     * ロケットの配備カード 1 枚。飾り（燃料庫・歯車・拡大表示）の組み立てで例外が出ても、カードそのものは必ず出す
+     * ロケットの配備カード 1 枚。飾り（歯車・拡大表示）の組み立てで例外が出ても、カードそのものは必ず出す
      * （例外が出ると render() の途中で止まる。作者報告 2026-10-20）。
      * @param {{ id: number, activation: number }} c
      * @param {number} level 0 始まりの段
@@ -421,12 +403,6 @@ export class SatelliteView {
         node.style.setProperty('--pe-paper-level', String(level));
         try {
             const info = chipInfo(key);
-            projectFuelSlots(info?.fuelSlots ?? 0).forEach((slot) => {
-                node.append(el('span', {
-                    class: 'pe-fuel-slot',
-                    style: { left: `${slot.x * 100}%`, top: `${slot.y * 100}%`, width: `${slot.w * 100}%`, height: `${slot.h * 100}%` },
-                }));
-            });
             // 紙のカードに歯車は印刷済み。使用済みのときだけ × を効果タイプの歯車の位置に重ねる
             if (info?.activated && c.activation === 1) {
                 node.append(el('span', { class: 'pe-paper-used', role: 'img', 'aria-label': _('Used this round') }, [svgIcon('M5 5l14 14M19 5L5 19', 'pe-paper-used-x')]));
@@ -436,26 +412,6 @@ export class SatelliteView {
             // 飾りが付かなくても、カードの絵は出す
         }
         return node;
-    }
-
-    /**
-     * @param {HTMLElement} stack
-     * @param {HTMLElement} satCard
-     */
-    placePaperMarker(stack, satCard) {
-        const slots = fuelSlotOrder(SATELLITE_FUEL_COUNT, this.sat.cards.map((c) => chipInfo(projectKey(c.id))?.fuelSlots ?? 0));
-        const g = fuelGauge(this.sat.fuelUsed, slots.length);
-        const target = g.outOfFuel ? null : slots[g.markerIndex];
-        if (target === undefined || target === null) {
-            return;
-        }
-        const host = target.source === 'satellite' ? satCard : /** @type {HTMLElement} */ (stack.children[target.source]);
-        const rects = target.source === 'satellite' ? SATELLITE_FUEL_SLOTS : projectFuelSlots(chipInfo(projectKey(this.sat.cards[target.source].id))?.fuelSlots ?? 0);
-        const r = rects[target.index];
-        if (host === undefined || r === undefined) {
-            return;
-        }
-        host.append(this.createFuelPiece('pe-fuel-piece pe-fuel-on-paper', { left: `${(r.x + r.w / 2) * 100}%`, top: `${(r.y + r.h / 2) * 100}%` }));
     }
 
     /**
