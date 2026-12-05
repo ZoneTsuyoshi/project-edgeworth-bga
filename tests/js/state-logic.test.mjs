@@ -23,6 +23,9 @@ import { fameBreakdown, mergePublicFame, missionFrames, missionSlot, parsePublic
 
 const funds = (maya, price = 3, sellable = 5) => ({ maya, price, sellable });
 
+// カード名は描画時に `_()` で訳される（BGA が与える）。テストでは恒等関数にする
+globalThis._ ??= (/** @type {string} */ text) => text;
+
 test('_private は BGA が平らにした形でも、プレイヤー ID がキーの形でも読める', () => {
   assert.deepEqual(privateOf({ _private: { hand: [1] } }, 7), { hand: [1] });
   assert.deepEqual(privateOf({ _private: { 7: { hand: [1] }, 8: { hand: [2] } } }, 7), { hand: [1] });

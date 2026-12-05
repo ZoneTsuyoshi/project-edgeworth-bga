@@ -9,6 +9,7 @@ import { cardInfo } from './card-text.js';
 import { el } from '../ui/dom.js';
 import { refuse } from '../ui/refuse.js';
 import { tipLine } from '../ui/Tips.js';
+import { stepLabels } from '../ui/RoundTrack.js';
 
 /**
  * 選択できるカードの集まり。クリックで選択を切り替える（単一 / 複数）。
@@ -255,12 +256,13 @@ export class ActionRow {
 }
 
 /**
- * アクションカードの英語名（`I Budget` 形）。
+ * アクションカードのキャプション（`IV Link` 形）。ラウンドトラックと同じ短い名前（翻訳の対象）を使う。
+ * カード名（`IV Establish Link`）より短く、narrow の幅 64 px でも 2 行以内に収まる。
  * @param {number} no 1〜5
  * @returns {string}
  */
 function actionCaption(no) {
-    const info = /** @type {Record<string, any> | null} */ (cardInfo(actionKey(no)));
-    // 短い表記（narrow の幅 64 px でも 2 行以内: `IV Link`、`III Launch / Turn`）
-    return info === null ? String(no) : `${info.numeral} ${String(info.name).replace(/^Establish /, '')}`;
+    const label = stepLabels()[no];
+    // `Launch/Turn` が単語の途中で折れないよう、スラッシュの後ろでだけ折り返せるようにする（幅ゼロの空白）
+    return label === undefined ? String(no) : `${label.numeral} ${label.name.replaceAll('/', '/​')}`;
 }

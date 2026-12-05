@@ -26,7 +26,7 @@
     </rule>
     <!-- カードの効果文（印刷どおりの 1 文）は 1 行に置く。行長の検査から除外する -->
     <rule ref="Generic.Files.LineLength">
-        <exclude-pattern>src/modules/php/Material/CardTexts\.php</exclude-pattern>
+        <exclude-pattern>src/modules/php/Material/CardText(s|Marks)\.php</exclude-pattern>
     </rule>
 
     <!-- BGA の debug_ で始まるデバッグ用メソッドは Studio のデバッグメニューに出る仕様（仕様書 004 §6.1） -->

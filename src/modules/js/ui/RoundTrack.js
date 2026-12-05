@@ -10,7 +10,7 @@ import { tipCard, tipText } from './Tips.js';
 import { roundTrackState } from './round-track.js';
 
 /** @returns {Record<number, { numeral: string, name: string }>} 段の番号 → ローマ数字と名前 */
-function stepLabels() {
+export function stepLabels() {
   return {
     0: { numeral: '', name: _('Planning') },
     1: { numeral: 'I', name: _('Budget') },

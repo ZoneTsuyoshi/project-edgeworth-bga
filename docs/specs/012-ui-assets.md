@@ -533,6 +533,8 @@ BGA 標準のパネル（名前・色・時計）に、次のカウンターを�
 - `gameinfos.jsonc` の `language_dependency` は 004 で `false`（UI は翻訳機構、カード券面は画像）と決めたが、**カードの効果文が日本語の画像のままでよいか**は、英語パネルが常に出ることを前提にする。BGA の方針との関係は確認が要る（未確定事項 No.10）。
 - 翻訳の運用: 日本語の効果文は 002 の `text_ja`。BGA の翻訳画面で日本語訳として入力する作業は作者（または実装タスク）が行う。画像の日本語文と BGA の翻訳の二重管理になるが、画像は変更しない。
 
+- カードの文の翻訳の仕組み（N-13）: `scripts/build-card-info.mjs` が 002 から `card-info.js` を生成し、名前・効果文・褒賞の比較の説明・アクションの文を、ゲッターの中の `_('…')`（文字列のリテラル）で出す。参照のたび（= 描画時）に訳され、複数行の文は 1 行ずつ訳す。`[Maya]` などの印は訳でも残す。衛星の形・プラン・ミッションの名前（ラテン文字の固有名）は訳さない。通知の `i18n` に入れるカード名のため、同じ文を `clienttranslate()` で並べた `Material/CardTextMarks.php` も生成する（`check:card-info` が 002 との一致を検査）。日本語訳は `npm run build:translations-ja` の表（`build/translations-ja.csv`）を見ながら BGA の翻訳画面に入れる（一括取り込みは公式文書に記載なし）。
+
 → BGA にカード画像の差し替えを相談する（文面: [publishing/card-images-consultation.md](../publishing/card-images-consultation.md)。2026-11-28。返事待ち）
 
 ### 9. BGA のメタ画像（Banner・Display ほか）
