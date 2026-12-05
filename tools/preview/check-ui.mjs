@@ -171,6 +171,7 @@ const COLLECT_TIP = String.raw`(() => {
 const TIP_TARGETS = [
     ['hand', '#pe-me .pe-hand-card'],
     ['paper', '#pe-me .pe-paper-card'],
+    ['action', '#pe-me .pe-action-card'],
     ['sat', '#pe-me .pe-sat-card'],
     ['reward', '.pe-reward-card'],
     ['counter', '.player-board .pe-counter-maya'],

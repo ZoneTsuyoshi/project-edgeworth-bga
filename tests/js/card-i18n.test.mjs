@@ -54,10 +54,10 @@ test('カード名の参照（cardInfo・nameOfNameId・ツールチップの HT
   withTranslation(() => {
     assert.equal(cardInfo('P003')?.name, '[JA]Lonesome Rabbit');
     assert.equal(nameOfNameId('lanchester'), '[JA]Lanchester');
-    assert.match(cardTextHtml('A003', () => ''), /\[JA\]Launch \/ Turn/);
-    // 文字を重ねるカード（P・R・T）は、名前・効果文・比較の説明がツールチップの本文に出ない（015 §6）
-    for (const key of ['P003', 'R001B', 'T001']) {
-      assert.doesNotMatch(cardTextHtml(key, () => ''), /Lonesome Rabbit|pe-tip-name|pe-tip-effect|\[JA\]If your/);
+    assert.equal(cardInfo('A003')?.name, '[JA]Launch / Turn');
+    // 文字を重ねるカード（P・R・T・A）は、名前・効果文・比較の説明がツールチップの本文に出ない（015 §6）
+    for (const key of ['P003', 'R001B', 'T001', 'A003']) {
+      assert.doesNotMatch(cardTextHtml(key, () => ''), /Lonesome Rabbit|pe-tip-name|pe-tip-effect|\[JA\]If your|Launch/);
     }
     assert.match(cardTextHtml('T001', () => ''), /Fame by rank/);
   });
