@@ -364,7 +364,9 @@ export class Tips {
       if (faceText !== null) {
         image.append(faceText);
       }
-      return { kind: 'card', content: el('div', { class: 'pe-tip-card' }, [image, body]), key };
+      // 欄に出す項目が無いカード（アクション）は、画像だけにする（空の欄を残さない）
+      const solo = extra === null && body.innerHTML.trim() === '';
+      return { kind: 'card', content: el('div', { class: `pe-tip-card${solo ? ' pe-tip-solo' : ''}` }, solo ? [image] : [image, body]), key };
     }
     if (attr === 'text' && entry?.text !== undefined) {
       const text = typeof entry.text === 'function' ? entry.text() : entry.text;
@@ -510,7 +512,7 @@ export class Tips {
     root.style.setProperty('--pe-tip-img', `${shape.img}px`);
     root.style.left = '0';
     root.style.top = '0';
-    if (shape.w === null) {
+    if (shape.w === null || root.querySelector('.pe-tip-solo') !== null) {
       root.style.width = 'max-content';
       root.style.maxWidth = `${Math.min(WIDTH_DEFAULT, maxW)}px`;
     } else {

@@ -111,7 +111,7 @@ BGA の Game art の文書は、画像の加工について次のように注意
   - 作者の型の切り出しと色の合わせだけで、絵の描き変え・補完ではない（§1）。
   - 継ぎ目の確認（24 面）: 置き換えた範囲の上辺・下辺の外と内の行の差の平均は最大 0.887（上辺のメダルの縁。置き換える前の原本の同じ行でも 0.887、最大 143 で同じ。下辺は 0.05 以下）、背景の隣り合う行の差は 0.758。つまり継ぎ目は原本と同じで、色合わせ・貼り付けによる差は無い。一覧の目視でも、24 面とも継ぎ目は見えず、T005・T006・T009〜T012・T014 の文中のアイコンは消えた。
 
-#### 2.4 アクションカード（A001〜A005。PR 1 に含める）
+#### 2.4 アクションカード（A001〜A005。面の生成は PR 1、スプライトの差し替えと文字の重ねは PR 3）
 
 - 作者のファイルは `data/ai/action/action001.ai`〜`action005.ai`（ページは 69 × 94 mm。裏面 `action_rev*.ai` は日本語の文字が無いので対象外。`action_base.ai` はデータ結合の元）。
 - **配置は印刷版のまま、日本語の文字だけを抜く**（メインエージェントの提案。作者が一覧で確かめる。Q2）。ローマ数字（I〜V）と BONUS はラテン文字なので残す。右上のアイコンは図形なので残る。
@@ -126,7 +126,8 @@ BGA の Game art の文書は、画像の加工について次のように注意
 
 - **文中のアイコン（A001 のメインの文の予算アイコンとマヤ、ボーナスのマヤ、A003 のボーナスのマヤ）**: 面の地が斜めのグラデーションのベクターで（`-dFILTERIMAGE` で何も変わらない）、型も無い。消すには背景を補う必要があり、こちらでは消せない（§1）。**作者に、アイコンを消した .ai を別名で置いてもらう**（作業 24: `data/ai/action/action001_noicon.ai`・`action003_noicon.ai`）。
   - 生成の道具は、`scripts/data/bga-card-sources.json` の対応に任意の `override` を持てる（例: `"A001": { "ai": "action/action001.ai", "override": "action/action001_noicon.ai" }`）。差し替えのファイルがあればそれを、無ければ元のファイルを使い、警告を出す。差し替えのファイルも対応の照合（印刷版との比較）にかける。`--map` で作り直しても `override` は引き継ぐ。
-  - 差し替えのファイルが置かれるまで、A001・A003 の面には文中のアイコンが残る。PR 2 でスプライトを差し替える前に、作者のファイルが必要。
+  - 作者のファイル（`action001_noicon.ai`・`action003_noicon.ai`）は 2026-12-05 に届いた。印刷版との突き合わせで A001・A003 に一致し、文中のアイコンは面に残らない（ローマ数字・右上のアイコン・BONUS は残る）。PR 3 でスプライトを面に差し替えた。
+- **文字の見た目（PR 3 で決定）**: 名前 = 白・太字・最大 6.4 %・行の高さ 1.1・領域の中で縦横とも中央（印刷版の名前は帯の中央寄り）。メインの文・ボーナスの文 = 白・太字・最大 4.8 %・行の高さ 1.4・左揃え・領域の上寄せ（印刷版は左揃え）。色は面の暗い地（オリーブ・茶など）の上で白。CSS は `.pe-ft-aname`・`.pe-ft-amain`・`.pe-ft-abonus`。
 - 一覧に `sheet-action.png` を出す。実装は PR 1（§10）。
 
 #### 2.5 変えないもの
@@ -194,7 +195,7 @@ BGA の Game art の文書は、画像の加工について次のように注意
 
 | 文字 | 最大の大きさ（カードの幅に対する割合） | 行の高さ | 揃え |
 | --- | --- | --- | --- |
-| 名前（プロジェクト・褒賞） | 約 7 % | 1.1 | 左揃え（褒賞は中央）、1 行（収まらなければ縮める） |
+| 名前（プロジェクト・褒賞・アクション。アクションは 6.4 %・中央） | 約 7 % | 1.1 | 左揃え（褒賞は中央）、1 行（収まらなければ縮める） |
 | 効果文（プロジェクト・衛星） | 約 5.5 % | 1.25 | 左揃え、領域の中で上寄せ |
 | 比較の説明（褒賞） | 約 4.5 % | 1.25 | 中央、1〜2 行 |
 
@@ -217,7 +218,7 @@ BGA の Game art の文書は、画像の加工について次のように注意
 ### 7. キャプション（[014 §2.3](014-ui-redesign.md) の変更）
 
 - 手札（`HandView`）・トレイ（`CardPicker`。ドラフト・企画・一覧）のカードの下の英語名のキャプション（`pe-card-name`・`pe-picker-name`）は、カードの上に名前が出るので**やめる**。
-- アクションカードのキャプション（`I Budget` 形）は、面に名前が重なるのでやめるかどうかを PR 2 で決める（面にローマ数字は残る）。
+- **アクションカードのキャプション（`I Budget` 形）は残す（PR 3 で決定）**。自分のアクションカードは幅が約 84 px で、面の上の名前（最大でも約 5 px）は読めないため。小さな一覧のキャプションを残したのと同じ理由（§13）。面にはローマ数字と文字が残るが、キャプションがラウンドトラックと同じ短い名前で選択の手がかりになる。
 - キャプションの高さ（2 行ぶんの確保）がレイアウトの計算に入っていれば除く（`layout-math.js`・CSS。PR 2 で確かめる）。手札・トレイの行が低くなる。
 
 ### 8. ロケット（積んだ衛星）の表示（[014 §4.1](014-ui-redesign.md) の変更）
@@ -245,7 +246,7 @@ BGA の Game art の文書は、画像の加工について次のように注意
 | 1 | 生成の道具・168 面（P・R・T・A。`build/`。Git 管理外）・一覧画像・`card-regions.js`・スプライトの道具の準備（`build:sprites -- --faces`、効果アイコンの帯のシートの削除）。**コミットするスプライト（`src/img/`・`sprites.js` の面）の差し替えは PR 2（文字の重ねと同時）**。理由: 差し替えると、画面に文字を重ねる PR 2 が入るまで、Studio のカードに名前と効果文が無くなる期間ができるため。**画面は変えない** | `scripts/build-bga-cards.mjs`（新規）、`scripts/lib/bga-cards/`（新規。Ghostscript の呼び出し、対応表、各カードの種類の合成、領域、一覧）、`scripts/data/`（`card-art-crop.json`・`bga-card-sources.json`・`bga-card-text-extents.json`）、`scripts/build-sprites.mjs`・`scripts/lib/sprite-layout.mjs`・`scripts/check-sprites.mjs`・`scripts/build-background.mjs`（`--faces`、寸法の検査、`PE_DATA_DIR`、効果アイコンの帯のシートの削除）、`package.json`、`src/img/pe_cards_effects.webp`（削除）、`src/modules/js/cards/sprites.js`（`effects` の削除のみ）・`card-regions.js`（生成）、`tests/js/bga-cards.test.mjs`、`docs/specs/015` ほか |
 | 2 | 画面での重ね、ツールチップ、キャプション、ロケットの燃料、**コミットするスプライトの差し替え**（`npm run build:sprites -- --faces`）。文中のアイコンが面に残る面（衛星以外。§2.3・§2.4）の扱い | `cards/CardView.js`、`cards/card-face-text.js`・`card-fit.js`（新規）、`cards/card-text.js`、`cards/SatelliteView.js`、`cards/fuel-slots.js`（削除）、`cards/HandView.js`、`ui/CardPicker.js`、`ui/Tips.js`、`ui/layout-math.js`（必要なら）、`src/projectedgeworth.css`、`src/img/`・`cards/sprites.js`（再生成）、`tools/preview/`（`?demo=faces`、`?pseudo=1`）、`tools/preview/check-ui.mjs`、`tests/js/card-fit.test.mjs`（新規）、`docs/development/ui-conventions.md`、014・012 の注記を「変更済み」に |
 
-アクションカードは PR 1 に含めたので、PR 3 は無い。
+PR 3: アクションカードのスプライトの差し替えと文字の重ね（`FACE_ACTIONS` の廃止）・キャプションの決定・撮影と検査の追加。
 
 各 PR で `npm run lint`・`npm run test:js` を通す。PR 2 は `preview:shots` と `check:ui` も通す。サーバー（PHP）は変えない。
 
@@ -265,20 +266,21 @@ BGA の Game art の文書は、画像の加工について次のように注意
 - [Game art（Text on game art）](https://doc.studio.boardgamearena.com/framework-documentation/front-end/game-art/)、[UX ガイドライン](https://doc.studio.boardgamearena.com/framework-documentation/guidelines/)（B.1、C.1）、[bga-autofit](https://doc.studio.boardgamearena.com/framework-documentation/front-end/libs/bga-autofit/)、[Translations](https://en.doc.boardgamearena.com/Translations)。
 - 実装時に、最新の文面を再確認する（CLAUDE.md の方針）。
 
-### 13. 実装メモ（PR 2。2026-12-05）
+### 13. 実装メモ（PR 2・PR 3。2026-12-05）
 
-PR 2 で決めた細部。
+PR 2・PR 3 で決めた細部。
 
-- **文字の層**: `cards/card-face-text.js`（`createFaceText`）。`CardView.createCard` が P・R・T のカードに `.pe-face-text`（層。`container-type: inline-size`）を足し、`.pe-card-faced`（`::before` のフォールバックをやめる）を付ける。ツールチップの拡大の画像（`.pe-tip-img`）にも同じ層を重ねる。ミッション・裏面・アクションには足さない。
+- **文字の層**: `cards/card-face-text.js`（`createFaceText`）。`CardView.createCard` が P・R・T のカードに `.pe-face-text`（層。`container-type: inline-size`）を足し、`.pe-card-faced`（`::before` のフォールバックをやめる）を付ける。ツールチップの拡大の画像（`.pe-tip-img`）にも同じ層を重ねる。ミッション・裏面には足さない（アクションは PR 3 から足す）。
 - **大きさ（最終値。層の幅に対する % = `cqw`）**: 名前（P）7 %・行の高さ 1.1・太字・黒・左揃え・1 行（まず縮めて 1 行に収め、疑似翻訳のような長さで収まらないときは 2 行まで折り返す。`nowrap` にすると疑似翻訳の長い名前が縮小の下限 0.4 でも収まらなかった）、効果文（P）5.5 %・1.25・白・左揃え・上寄せ、衛星の効果文 4.2 %（紙の文字の実寸が P と揃う）、褒賞の名前 7 %（1.1・太字・中央）、褒賞の比較の説明 4.5 %（1.25・中央）。文中のアイコンは 1.2 em（文字に追従）。書体は BGA の既定。
 - **褒賞の文字の色**: 金色 **`#aa7e20` = (170, 126, 32)**。印刷版 T001 の名前の範囲で、文字の画素（R > 120 かつ B < 90）の中央値を測った。
 - **収め方（案 A）**: 縮小率は 0.4 〜 1（下限 0.4）。画面外の層で、枠を 0.97 倍に縮めて二分探索（`card-fit.js`、各 8 回）。測るのは `document.fonts.ready` の後で、フォントの読み込み（`loadingdone`）では、読み込まれたフォントが文字の層の font-family に含まれるときだけ、100 ms にまとめて 1 回測り直す。キャッシュは (カードのキー、領域、文) ごと（文が違えば言語が違う）。測る前は `visibility: hidden`（`.pe-ft-pending`）。
   - **幅ごとの縮小率**: 小さく表示すると文字の送り幅の丸めで行の折り返しが変わり、基準の幅 1000 px だけで測ると、手札（104 px）で枠からはみ出した（疑似翻訳の `check:ui` で分かった）。そこで 1000・300・150・100 px の 4 つの幅で測り、大きい幅から順に累積の最小を取って 3 つ（`--pe-fit-l`・`-m`・`-s`）にし、層の幅の container query で使い分ける（260 px 以上 = 大、125〜259 px = 中、125 px 未満 = 小）。
   - どのカードも、疑似翻訳（約 1.4 倍）を含めて、`check:ui` の 9 番で違反 0（調整が要ったカード・領域は無い。縮小率の下限・領域・行の高さは暫定のまま）。
-- **ツールチップ**: 画像 300 × 419（衛星 360 × 258）。narrow（見える幅 480 px 未満）は画像を文の上に置く（幅は `min(画面幅 − 16, 300)`）。低くて収まらないときは、画像を左・文を右にして 220 → 190 → 160 → 130 px に縮める。横向きのスマホ（844 × 390）で対象の横も狭いときの最後の手段として、画像を 180・150 px に縮める（アクションカードは文が長く、220 px では収まらなかったため）。欄に残すのは、種別・タイミング・効果タイプ・稼働条件・燃料庫の数（P・R）、褒賞の名声の並び。アクション・ミッションは今のまま。
+- **ツールチップ**: 画像 300 × 419（衛星 360 × 258）。narrow（見える幅 480 px 未満）は画像を文の上に置く（幅は `min(画面幅 − 16, 300)`）。低くて収まらないときは、画像を左・文を右にして 220 → 190 → 160 → 130 px に縮める。横向きのスマホ（844 × 390）で対象の横も狭いときの最後の手段として、画像を 180・150 px に縮める（アクションカードは文が長く、220 px では収まらなかったため）。欄に残すのは、種別・タイミング・効果タイプ・稼働条件・燃料庫の数（P・R）、褒賞の名声の並び。ミッションは今のまま。アクションは PR 3 から欄に残る項目が無く、画像だけのツールチップ（`.pe-tip-solo`）。
 - **キャプション**: 手札・トレイ（`CardPicker`・効果の窓の並べ替え）のプロジェクトカードの名前のキャプションをやめた。アクションカードのキャプション（`I Budget` 形）は残す。**小さな一覧**（`CardPicker` の `small` = ProposalState の P070・P072 の欄と、効果の窓の順番の並べ替え。カードの幅 72〜84 px）は、カード上の名前が約 5 px で読めないので、英語名のキャプション（`pe-picker-name`）を残す。キャプションの高さの確保が `layout-math.js` には無かった（CSS の `.pe-card-name` の `max-height` だけ。アクション用に残る）。
 - **ロケット**: `fuel-slots.js`・`placePaperMarker`・`.pe-fuel-slot`・`.pe-fuel-on-paper`・`.pe-fuel-piece` を削除した。燃料はキャプションの `n/m` だけ。
-- **アクションカード（作者のファイルは 2026-12-05 に届いた。面にするのは次の PR）**: この PR では A001〜A005 のスプライトは印刷版のまま。`build-sprites.mjs` の `FACE_ACTIONS`（既定 false。`--face-actions` でも切り替わる）と、`card-face-text.js` の `FACE_ACTIONS`（false）で切り替える。作者の `action001_noicon.ai`・`action003_noicon.ai`（2026-12-05 に配置済み。印刷版との突き合わせで A001・A003 に一致）を使い、(1) `npm run build:bga-cards`、(2) 両方の `FACE_ACTIONS` を true にして `npm run build:sprites -- --faces`、(3) 一覧で配置と文字の色（名前・メイン・ボーナスの暫定の色は白）を確かめ、(4) ツールチップの欄の名前・文は `faceGroup` で自動的に外れる（アクションのキャプションはこのとき決める）。
+- **アクションカード（PR 3。2026-12-05）**: `FACE_ACTIONS`（`build-sprites.mjs`・`card-face-text.js`）をやめ、A001〜A005 も常に面から作り、`faceGroup` が `'action'` を返す。作者の `action001_noicon.ai`・`action003_noicon.ai` で `npm run build:bga-cards`（警告なし。`card-regions.js` は変わらない）→ `npm run build:sprites -- --faces`（`pe_cards_misc.webp` と zoom の misc だけが変わり、`sprites.js` は座標が同じで変わらない）。文字の見た目は §2.4。ツールチップの欄は名前・文が外れ、残る項目は無い（画像だけのツールチップ）。キャプションは §7 のとおり残す。`?demo=faces` は A も並べる。
+- **生成の道具の並行描画（PR 3 で修正）**: 面は並行して作る（`pool.mjs`。同じプロセスで最大 8 面）。同じ .ai を同じ設定で描く面（褒賞の 24 面がどれも描く型 `reward_base.ai`）が、キャッシュの空いているときに同じ一時ファイルへ同時に書き、名前の変更や読み込みに失敗していた（全 168 面の生成が褒賞の最初で止まる。キャッシュができた 2 回目は通る）。`scripts/lib/bga-cards/gs.mjs` で、描いている途中の描画を共有し、一時ファイルの名前を呼び出しごとに分けて直した。キャッシュを空にした褒賞 8 面の生成で、直す前は 3 回とも失敗、直した後は 3 回とも成功。
 - **確認の道具**: `tools/preview` の `?demo=faces`（`&from=&count=` で一部）と `?pseudo=1`、`check:ui` の 9 番（`EXCEPTIONS` に 5 番の `.pe-ft` の例外）、`preview:shots` の既定に全面の見本・疑似翻訳・ツールチップ（手札・ロケットの配備カード・衛星・褒賞）。
 
 ## エッジケース
@@ -326,4 +328,5 @@ PR 2 で決めた細部。
 - [x] `npm run check:ui` の違反が 0（新しい 9 番を含む）。
 - [ ] `npm run lint`・`npm run test:js` が通る。`npx -y markdownlint-cli2 "docs/**/*.md"` がエラーなし。
 - [x] BGA の返信の内容を確認し、この仕様書に反映した（作業 23。作者から共有されたのは、差し替えと重ねで進めるという判断まで。2026-12-05）。
-- [ ] アクションカードの面（A001〜A005）が文字なしでそろい、作者が一覧で配置を確認した（PR 1）。
+- [x] アクションカードの面（A001〜A005）が文字なしでそろい、スプライトに差し替えて文字を重ねた（PR 3）。
+- [ ] 作者が一覧でアクションカードの配置を確認した（作者の作業 22）。

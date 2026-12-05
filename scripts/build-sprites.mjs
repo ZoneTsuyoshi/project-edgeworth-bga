@@ -1,7 +1,6 @@
 // data/ の原本から BGA 用の webp スプライトと配置情報を生成する（仕様書 012 第 7 節）。
-// 使い方: npm run build:sprites [-- --out <dir>] [--manifest <path>] [--js <path>] [--quality <n>] [--flat-zoom] [--verify-determinism] [--faces] [--face-actions]
-// --faces: プロジェクト・衛星・褒賞の面を data/cards/ の印刷版ではなく build/bga-cards/（npm run build:bga-cards の文字なしの面。仕様書 015）から読む。
-// アクションカード（A001〜A005）は、作者の差し替えのファイル（action001_noicon.ai・action003_noicon.ai。作者の作業 24）が届くまで印刷版のまま。届いたら FACE_ACTIONS を true にするか、--face-actions を付ける。
+// 使い方: npm run build:sprites [-- --out <dir>] [--manifest <path>] [--js <path>] [--quality <n>] [--flat-zoom] [--verify-determinism] [--faces]
+// --faces: プロジェクト・衛星・褒賞・アクションの面を data/cards/ の印刷版ではなく build/bga-cards/（npm run build:bga-cards の文字なしの面。仕様書 015）から読む。
 // 原本の場所は PE_DATA_DIR か <repo>/data。
 // 出力: src/img/pe_*.webp（背景 pe_background.webp は scripts/build-background.mjs。ここからも呼ぶ）、src/img/zoom/pe_zoom_*.webp、build/sprites/manifest.json、src/modules/js/cards/sprites.js（src/ 配下はコミットする。build/ だけ .gitignore 対象）。
 // data/ は読み取りのみ。
@@ -23,8 +22,6 @@ import { BUILD_DIR as FACES_DIR, dataDir } from './lib/bga-cards/paths.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = dataDir();
 const DEFAULT_QUALITY = 80;
-/** --faces のとき、アクションカード（A001〜A005）も文字なしの面から作るか（作者の作業 24 のファイルが届いたら true にする。015 §2.4） */
-const FACE_ACTIONS = false;
 
 function parseArgs(argv) {
   const opts = {
@@ -35,7 +32,6 @@ function parseArgs(argv) {
     zoomDir: DEFAULT_ZOOM_DIR,
     verifyDeterminism: false,
     faces: false,
-    faceActions: FACE_ACTIONS,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -46,7 +42,6 @@ function parseArgs(argv) {
     else if (a === '--flat-zoom') opts.zoomDir = '';
     else if (a === '--verify-determinism') opts.verifyDeterminism = true;
     else if (a === '--faces') opts.faces = true;
-    else if (a === '--face-actions') opts.faceActions = true;
     else throw new Error(`不明なオプション: ${a}`);
   }
   if (!Number.isInteger(opts.quality) || opts.quality < 1 || opts.quality > 100) {
@@ -57,8 +52,8 @@ function parseArgs(argv) {
 
 // ---- 入力の検査（012 §7.5） ----
 
-/** 文字なしの面（build/bga-cards/）に切り替えるキー: プロジェクト・衛星・褒賞（015）と、faceActions のときアクション。ミッション・裏面は今までどおり原本 */
-const isFaceKey = (key, faceActions) => /^(P\d{3}|R\d{3}[BGRY]?|T\d{3})$/.test(key) || (faceActions && /^A\d{3}$/.test(key));
+/** 文字なしの面（build/bga-cards/）に切り替えるキー: プロジェクト・衛星・褒賞・アクション（015）。ミッション・裏面は今までどおり原本 */
+const isFaceKey = (key) => /^(P\d{3}|R\d{3}[BGRY]?|T\d{3}|A\d{3})$/.test(key);
 
 /** キーの種類ごとの寸法の許容範囲（原本の実測。012 §1）。--faces の面は 1000 x 1397（衛星は 1397 x 1000） */
 function expectedRange(key, useFace) {
@@ -68,10 +63,10 @@ function expectedRange(key, useFace) {
   return { w: [715, 716], h: [998, 999] };
 }
 
-async function readInputs(keys, faces, faceActions) {
+async function readInputs(keys, faces) {
   const inputs = new Map();
   for (const key of keys) {
-    const useFace = faces && isFaceKey(key, faceActions);
+    const useFace = faces && isFaceKey(key);
     const file = useFace ? path.join(FACES_DIR, `${key}.png`) : path.join(DATA, cardSource(key));
     let meta;
     try {
@@ -165,9 +160,9 @@ async function buildPieces(outDir) {
   return { sheet: { file, w: size.w, h: size.h }, items };
 }
 
-export async function buildAll({ out, manifest, js, quality, zoomDir, faces = false, faceActions = FACE_ACTIONS }) {
+export async function buildAll({ out, manifest, js, quality, zoomDir, faces = false }) {
   const keys = [...PROJECT_KEYS, ...MISC_KEYS, ...REWARD_KEYS, ...ROCKET_KEYS, ...TILE_KEYS];
-  const inputs = await readInputs(keys, faces, faceActions);
+  const inputs = await readInputs(keys, faces);
   await readPieceInputs(pieceCells());
 
   const sheets = {};

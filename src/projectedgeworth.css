@@ -928,6 +928,22 @@ body {
     --pe-ft-size: 4.5;
 }
 
+/* アクション（015 §2.4）: 名前は暗い帯の上の白の太字（ローマ数字の右。領域の中で縦に中央・横は中央）、メインの文・ボーナスは白の太字で左揃え（印刷版に合わせる） */
+.pe-ft-aname {
+    --pe-ft-size: 6.4;
+
+    justify-content: center;
+    text-align: center;
+}
+
+.pe-ft-amain,
+.pe-ft-abonus {
+    --pe-ft-size: 4.8;
+    --pe-ft-lh: 1.4;
+
+    font-weight: bold;
+}
+
 /* 衛星カード（88 × 63 mm）は、紙の文字の実寸が P と揃う大きさ */
 .pe-face-satellite .pe-ft-effect {
     --pe-ft-size: 4.2;

@@ -5,7 +5,7 @@
  * 見本の steps: click（css。nth 番目）/ clickText（ステータスバーのボタンの文字）/ cellClick（区域）/ notify（[通知名, args]）/ wait。
  * クエリ: ?sample=three-players-advanced|two-players-standard-6col、?theme=dark（BGA 風の枠だけが変わる）、?layout=narrow|wide（narrow = パネルをゲームの上へ。
  *   指定が無ければ幅 980 px 未満で narrow）、?touch=1、?spectator=1、?fame=1、?tools=1（開発用のボタン）、?demo=select|dpad|move、
- *   ?demo=faces（P・R・T の全 163 面を 300 px と 150 px で並べる。&from=0&count=30 で一部だけ。015 §9）、?pseudo=1（`_()` の代用品が文を約 1.4 倍の長さにする。ドイツ語などの長い訳の確認用）、
+ *   ?demo=faces（P・R・T・A の全 168 面を 300 px と 150 px で並べる。&from=0&count=30 で一部だけ。015 §9）、?pseudo=1（`_()` の代用品が文を約 1.4 倍の長さにする。ドイツ語などの長い訳の確認用）、
  *   ?state=<samples/states/ の見本名>（状態の操作 UI。BGA の statusBar / actions / dialogs / gameArea は代用品。steps で操作を再生する。?nosteps=1 で再生しない）
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -204,7 +204,7 @@ async function facesDemo() {
     const { createCard } = await import('../../src/modules/js/cards/CardView.js');
     const from = Number(params.get('from') ?? 0);
     const count = Number(params.get('count') ?? 1000);
-    const keys = Object.keys(SPRITES.cards).filter((k) => /^(P|R|T)\d/.test(k)).slice(from, from + count);
+    const keys = Object.keys(SPRITES.cards).filter((k) => /^(P|R|T|A)\d/.test(k)).slice(from, from + count);
     const area = /** @type {HTMLElement} */ (document.getElementById('game_play_area'));
     area.replaceChildren();
     const grid = document.createElement('div');

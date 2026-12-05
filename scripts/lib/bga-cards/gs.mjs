@@ -2,7 +2,7 @@
 // 文字を消した描画は -dFILTERTEXT（文字のレイヤーを消すだけ。絵は描き変えない。仕様書 015 §1）。
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, stat } from 'node:fs/promises';
+import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
@@ -26,6 +26,15 @@ async function ensureGs() {
 }
 
 /**
+ * 描いている途中の描画（出力のパス → 完了の Promise）。面は並行して作るので（pool.mjs）、同じ .ai を同じ設定で描く面
+ * （褒賞の 24 面がどれも描く型 reward_base.ai など）が、キャッシュの空いているときに同じ一時ファイルへ同時に書かないよう、1 回の描画を共有する。
+ * @type {Map<string, Promise<string>>}
+ */
+const inflight = new Map();
+/** 一時ファイルの名前を呼び出しごとに分ける連番 */
+let tmpSeq = 0;
+
+/**
  * .ai を PNG に描いてキャッシュのパスを返す。
  * @param {string} aiPath 絶対パス
  * @param {{dpi: number, noText?: boolean}} opt
@@ -35,6 +44,22 @@ export async function renderAi(aiPath, { dpi, noText = false }) {
   const st = await stat(aiPath);
   const hash = createHash('sha1').update(`${path.basename(aiPath)}|${st.size}|${Math.round(st.mtimeMs)}|${dpi}|${noText}`).digest('hex').slice(0, 10);
   const out = path.join(CACHE_DIR, `${path.basename(aiPath, '.ai')}_${dpi}${noText ? '_nt' : ''}_${hash}.png`);
+  let job = inflight.get(out);
+  if (job === undefined) {
+    job = renderOnce(aiPath, out, dpi, noText).finally(() => inflight.delete(out));
+    inflight.set(out, job);
+  }
+  return job;
+}
+
+/**
+ * キャッシュに無ければ描く。一時ファイルに書いてから名前を変える（読む側が書きかけの PNG を見ない）。
+ * @param {string} aiPath
+ * @param {string} out
+ * @param {number} dpi
+ * @param {boolean} noText
+ */
+async function renderOnce(aiPath, out, dpi, noText) {
   try {
     await stat(out);
     return out;
@@ -42,12 +67,11 @@ export async function renderAi(aiPath, { dpi, noText = false }) {
     // 無ければ描く
   }
   await mkdir(CACHE_DIR, { recursive: true });
-  const tmp = `${out}.tmp-${process.pid}.png`;
+  const tmp = `${out}.tmp-${process.pid}-${++tmpSeq}.png`;
   const args = ['-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=png16m', `-r${dpi}`, '-dUseCropBox'];
   if (noText) args.push('-dFILTERTEXT');
   args.push(`-sOutputFile=${tmp}`, aiPath);
   await execFileP('gs', args, { maxBuffer: 1 << 26 });
-  const { rename } = await import('node:fs/promises');
   await rename(tmp, out);
   return out;
 }

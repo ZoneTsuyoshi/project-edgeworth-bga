@@ -1,5 +1,5 @@
 /**
- * カードの面に重ねる、翻訳できる文字の層（仕様書 015 §5）。プロジェクト（P）・衛星（R）・褒賞（T）の名前・効果文・比較の説明を、
+ * カードの面に重ねる、翻訳できる文字の層（仕様書 015 §5）。プロジェクト（P）・衛星（R）・褒賞（T）・アクション（A）の名前・効果文・比較の説明を、
  * 文字なしの面（BGA 用に作り直した画像）の上に HTML の文字として置く。位置は card-regions.js の %、文は card-info.js のゲッター（翻訳済み）。
  * 大きさは `cqw`（層の幅 = カードの幅に比例）で最大を指定し、枠に収まる縮小率 `--pe-fit` を (カード・領域・文) ごとに 1 回だけ測って配る
  * （画面外の要素で二分探索。card-fit.js）。測るのは `document.fonts.ready` の後で、フォントが読み込まれたら測り直す。
@@ -11,12 +11,6 @@ import { cardRegions } from './card-regions.js';
 import { cardInfo, effectTextHtml } from './card-text.js';
 import { searchFit, shrinkRegion } from './card-fit.js';
 import { el } from '../ui/dom.js';
-
-/**
- * アクションカード（A001〜A005）の面を文字の層にするか。作者の差し替えのファイル（作者の作業 24）が届いて面に作り直したら、
- * scripts/build-sprites.mjs の FACE_ACTIONS と一緒に true にする（それまでは印刷版の画像のまま。015 §2.4）。
- */
-export const FACE_ACTIONS = false;
 
 /** 測る幅（px。大きい順）。累積の最小を取る: 大（260 px 以上）= 1000・300、中（125〜259 px）= + 150、小（125 px 未満）= + 100 */
 const FIT_WIDTHS = [1000, 300, 150, 100];
@@ -46,7 +40,7 @@ export function faceGroup(key) {
   if (/^T\d{3}$/.test(key)) {
     return 'reward';
   }
-  return FACE_ACTIONS && /^A\d{3}$/.test(key) ? 'action' : null;
+  return /^A\d{3}$/.test(key) ? 'action' : null;
 }
 
 /**
@@ -272,7 +266,7 @@ function scheduleFlush() {
 }
 
 /**
- * カードの面に重ねる文字の層。重ねないカード（ミッション・裏面・アクション（印刷版のまま））は null。
+ * カードの面に重ねる文字の層。重ねないカード（ミッション・裏面）は null。
  * @param {import('./CardView.js').Env} env
  * @param {string} key P001・R001B・T001 など
  * @returns {HTMLElement | null}

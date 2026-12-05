@@ -43,8 +43,11 @@ const EXTRA_SHOTS = [
     { name: 'w1440-planning-marks', width: 1440, state: 'planning', query: 'marks=1' },
     { name: 'w390-planning-marks', width: 390, state: 'planning', query: 'marks=1' },
     { name: 'w1440-none-marks', width: 1440, state: 'none', query: 'marks=1' },
-    // カード面の文字の層（015 §9）: 全 163 面の見本（?demo=faces。P 99・T 24・R 40 を 40 面ずつ）と、疑似翻訳（文が約 1.4 倍の長さ）
+    // カード面の文字の層（015 §9）: 全 168 面の見本（?demo=faces。P 99・T 24・R 40・A 5。40 面ずつ 5 枚と、残りの A）と、疑似翻訳（文が約 1.4 倍の長さ）
     ...[0, 40, 80, 120, 160].map((from, i) => ({ name: `w1440-faces-${i + 1}`, width: 1440, state: 'none', query: `demo=faces&from=${from}&count=40` })),
+    // アクション A001〜A005（キーの並びの 99 番目から 5 面）
+    { name: 'w1440-faces-actions', width: 1440, state: 'none', query: 'demo=faces&from=99&count=5' },
+    { name: 'w1440-faces-actions-pseudo', width: 1440, state: 'none', query: 'demo=faces&pseudo=1&from=99&count=5' },
     { name: 'w1440-faces-pseudo-1', width: 1440, state: 'none', query: 'demo=faces&pseudo=1&from=0&count=40' },
     { name: 'w1440-faces-pseudo-3', width: 1440, state: 'none', query: 'demo=faces&pseudo=1&from=80&count=40' },
     { name: 'w1440-planning-pseudo', width: 1440, state: 'planning', query: 'pseudo=1' },
@@ -56,6 +59,7 @@ const EXTRA_SHOTS = [
 const TIP_TARGETS = [
     ['hand', '#pe-me .pe-hand-card'],
     ['paper', '#pe-me .pe-paper-card'],
+    ['action', '#pe-me .pe-action-card'],
     ['sat', '#pe-me .pe-sat-card'],
     ['reward', '.pe-reward-card'],
     ['counter', '.player-board .pe-counter-maya'],
@@ -88,6 +92,7 @@ const TIP_SHOTS = [
     ...tipHoverShots(1366, 768, 'theme=dark', '-dark'),
     { name: 'tip-w390-tap-hand', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-hand-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-hand-card' }] },
     { name: 'tip-w390-tap-paper', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-paper-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-paper-card' }] },
+    { name: 'tip-w390-tap-action', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-action-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-action-card' }] },
     { name: 'tip-w390-tap-sat', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-sat-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-sat-card' }] },
     { name: 'tip-w390-tap-reward', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '.pe-reward-card' }, { wait: 300 }, { checkTip: '.pe-reward-card' }] },
     { name: 'tip-w1440-hand-pseudo', width: 1440, height: 900, state: 'none', query: 'pseudo=1', fullPage: false, steps: [{ hover: '#pe-me .pe-hand-card' }, { wait: 1100 }, { checkTip: '#pe-me .pe-hand-card' }] },
