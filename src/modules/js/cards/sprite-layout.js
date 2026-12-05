@@ -8,7 +8,7 @@ import { SPRITES } from './sprites.js';
 
 /**
  * @typedef {{ file: string, size: string, position: string }} SpriteCss
- * @typedef {'base' | 'zoom' | 'effects'} CardTier
+ * @typedef {'base' | 'zoom'} CardTier
  */
 
 /**
@@ -44,7 +44,7 @@ export function percentCss(cols, rows, col, row) {
 /**
  * カード（プロジェクト・衛星・アクション・ミッション・褒賞）のスプライト指定。
  * @param {string} key P001・PREV・A001・M001・T001・R001B・R006 など
- * @param {CardTier} [tier] 通常は 'base'。拡大は 'zoom'。プロジェクトカードの効果アイコンの帯は 'effects'
+ * @param {CardTier} [tier] 通常は 'base'。拡大は 'zoom'
  * @returns {SpriteCss | null} キーが無いとき null
  */
 export function cardSprite(key, tier = 'base') {

@@ -6,10 +6,11 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { dataDir } from './lib/bga-cards/paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BACKGROUND_FILE = 'pe_background.webp';
-const SOURCE = path.join(ROOT, 'data/cards/projects/PREV@4x.png');
+const SOURCE = path.join(dataDir(), 'cards/projects/PREV@4x.png');
 const CROP = { left: 24, top: 16, height: 230 }; // 角の透過を避けて内側から、文字の無い上部 230 px
 const LINE_COLOR = { r: 0x4a, g: 0xa3, b: 0xc8 };
 

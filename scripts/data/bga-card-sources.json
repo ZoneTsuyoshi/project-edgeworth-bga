@@ -1,0 +1,558 @@
+{
+  "comment": "カードのキーと .ai の対応。npm run build:bga-cards -- --map が、描画と data/cards/ の印刷版の見た目の差が最小のものを選んで作る（曖昧・重複・不足はエラー）。rotate は衛星の原本のページを仕上がりの向きにする時計回りの度数。決定はリポジトリ側に持つ。",
+  "version": 1,
+  "project": {
+    "P001": {
+      "ai": "project/crew001000.ai"
+    },
+    "P002": {
+      "ai": "project/crew002000.ai"
+    },
+    "P003": {
+      "ai": "project/crew003000.ai"
+    },
+    "P004": {
+      "ai": "project/crew004000.ai"
+    },
+    "P005": {
+      "ai": "project/crew005000.ai"
+    },
+    "P006": {
+      "ai": "project/crew006000.ai"
+    },
+    "P007": {
+      "ai": "project/crew007000.ai"
+    },
+    "P008": {
+      "ai": "project/crew008000.ai"
+    },
+    "P009": {
+      "ai": "project/crew009000.ai"
+    },
+    "P010": {
+      "ai": "project/crew010000.ai"
+    },
+    "P011": {
+      "ai": "project/crew011000.ai"
+    },
+    "P012": {
+      "ai": "project/crew012000.ai"
+    },
+    "P013": {
+      "ai": "project/crew013000.ai"
+    },
+    "P014": {
+      "ai": "project/crew014000.ai"
+    },
+    "P015": {
+      "ai": "project/crew015000.ai"
+    },
+    "P016": {
+      "ai": "project/crew016000.ai"
+    },
+    "P017": {
+      "ai": "project/crew017000.ai"
+    },
+    "P018": {
+      "ai": "project/crew018000.ai"
+    },
+    "P019": {
+      "ai": "project/crew019000.ai"
+    },
+    "P020": {
+      "ai": "project/crew020000.ai"
+    },
+    "P021": {
+      "ai": "project/crew021000.ai"
+    },
+    "P022": {
+      "ai": "project/crew022000.ai"
+    },
+    "P023": {
+      "ai": "project/crew023000.ai"
+    },
+    "P024": {
+      "ai": "project/crew024000.ai"
+    },
+    "P025": {
+      "ai": "project/crew025000.ai"
+    },
+    "P026": {
+      "ai": "project/crew026000.ai"
+    },
+    "P027": {
+      "ai": "project/crew027000.ai"
+    },
+    "P028": {
+      "ai": "project/crew028000.ai"
+    },
+    "P029": {
+      "ai": "project/crew029000.ai"
+    },
+    "P030": {
+      "ai": "project/crew030000.ai"
+    },
+    "P031": {
+      "ai": "project/crew031000.ai"
+    },
+    "P032": {
+      "ai": "project/crew032000.ai"
+    },
+    "P033": {
+      "ai": "project/crew033000.ai"
+    },
+    "P034": {
+      "ai": "project/device001000.ai"
+    },
+    "P035": {
+      "ai": "project/device002000.ai"
+    },
+    "P036": {
+      "ai": "project/device003000.ai"
+    },
+    "P037": {
+      "ai": "project/device004000.ai"
+    },
+    "P038": {
+      "ai": "project/device005000.ai"
+    },
+    "P039": {
+      "ai": "project/device006000.ai"
+    },
+    "P040": {
+      "ai": "project/device007000.ai"
+    },
+    "P041": {
+      "ai": "project/device008000.ai"
+    },
+    "P042": {
+      "ai": "project/device009000.ai"
+    },
+    "P043": {
+      "ai": "project/device010000.ai"
+    },
+    "P044": {
+      "ai": "project/device011000.ai"
+    },
+    "P045": {
+      "ai": "project/device012000.ai"
+    },
+    "P046": {
+      "ai": "project/device013000.ai"
+    },
+    "P047": {
+      "ai": "project/device014000.ai"
+    },
+    "P048": {
+      "ai": "project/device016000.ai"
+    },
+    "P049": {
+      "ai": "project/device015000.ai"
+    },
+    "P050": {
+      "ai": "project/device017000.ai"
+    },
+    "P051": {
+      "ai": "project/device018000.ai"
+    },
+    "P052": {
+      "ai": "project/device019000.ai"
+    },
+    "P053": {
+      "ai": "project/device020000.ai"
+    },
+    "P054": {
+      "ai": "project/device021000.ai"
+    },
+    "P055": {
+      "ai": "project/device022000.ai"
+    },
+    "P056": {
+      "ai": "project/device024000.ai"
+    },
+    "P057": {
+      "ai": "project/device023000.ai"
+    },
+    "P058": {
+      "ai": "project/device025000.ai"
+    },
+    "P059": {
+      "ai": "project/device026000.ai"
+    },
+    "P060": {
+      "ai": "project/device027000.ai"
+    },
+    "P061": {
+      "ai": "project/device028000.ai"
+    },
+    "P062": {
+      "ai": "project/device029000.ai"
+    },
+    "P063": {
+      "ai": "project/device030000.ai"
+    },
+    "P064": {
+      "ai": "project/device031000.ai"
+    },
+    "P065": {
+      "ai": "project/device032000.ai"
+    },
+    "P066": {
+      "ai": "project/device033000.ai"
+    },
+    "P067": {
+      "ai": "project/software001000.ai"
+    },
+    "P068": {
+      "ai": "project/software002000.ai"
+    },
+    "P069": {
+      "ai": "project/software003000.ai"
+    },
+    "P070": {
+      "ai": "project/software004000.ai"
+    },
+    "P071": {
+      "ai": "project/software005000.ai"
+    },
+    "P072": {
+      "ai": "project/software006000.ai"
+    },
+    "P073": {
+      "ai": "project/software007000.ai"
+    },
+    "P074": {
+      "ai": "project/software008000.ai"
+    },
+    "P075": {
+      "ai": "project/software009000.ai"
+    },
+    "P076": {
+      "ai": "project/software010000.ai"
+    },
+    "P077": {
+      "ai": "project/software011000.ai"
+    },
+    "P078": {
+      "ai": "project/software012000.ai"
+    },
+    "P079": {
+      "ai": "project/software013000.ai"
+    },
+    "P080": {
+      "ai": "project/software014000.ai"
+    },
+    "P081": {
+      "ai": "project/software015000.ai"
+    },
+    "P082": {
+      "ai": "project/software016000.ai"
+    },
+    "P083": {
+      "ai": "project/software017000.ai"
+    },
+    "P084": {
+      "ai": "project/software018000.ai"
+    },
+    "P085": {
+      "ai": "project/software019000.ai"
+    },
+    "P086": {
+      "ai": "project/software020000.ai"
+    },
+    "P087": {
+      "ai": "project/software021000.ai"
+    },
+    "P088": {
+      "ai": "project/software022000.ai"
+    },
+    "P089": {
+      "ai": "project/software023000.ai"
+    },
+    "P090": {
+      "ai": "project/software024000.ai"
+    },
+    "P091": {
+      "ai": "project/software025000.ai"
+    },
+    "P092": {
+      "ai": "project/software026000.ai"
+    },
+    "P093": {
+      "ai": "project/software027000.ai"
+    },
+    "P094": {
+      "ai": "project/software028000.ai"
+    },
+    "P095": {
+      "ai": "project/software029000.ai"
+    },
+    "P096": {
+      "ai": "project/software030000.ai"
+    },
+    "P097": {
+      "ai": "project/software031000.ai"
+    },
+    "P098": {
+      "ai": "project/software032000.ai"
+    },
+    "P099": {
+      "ai": "project/software033000.ai"
+    }
+  },
+  "reward": {
+    "T001": {
+      "ai": "reward/reward001000.ai"
+    },
+    "T002": {
+      "ai": "reward/reward002000.ai"
+    },
+    "T003": {
+      "ai": "reward/reward003000.ai"
+    },
+    "T004": {
+      "ai": "reward/reward004000.ai"
+    },
+    "T005": {
+      "ai": "reward/reward005000.ai"
+    },
+    "T006": {
+      "ai": "reward/reward006000.ai"
+    },
+    "T007": {
+      "ai": "reward/reward007000.ai"
+    },
+    "T008": {
+      "ai": "reward/reward008000.ai"
+    },
+    "T009": {
+      "ai": "reward/reward009000.ai"
+    },
+    "T010": {
+      "ai": "reward/reward010000.ai"
+    },
+    "T011": {
+      "ai": "reward/reward011000.ai"
+    },
+    "T012": {
+      "ai": "reward/reward012000.ai"
+    },
+    "T013": {
+      "ai": "reward/reward013000.ai"
+    },
+    "T014": {
+      "ai": "reward/reward014000.ai"
+    },
+    "T015": {
+      "ai": "reward/reward015000.ai"
+    },
+    "T016": {
+      "ai": "reward/reward016000.ai"
+    },
+    "T017": {
+      "ai": "reward/reward017000.ai"
+    },
+    "T018": {
+      "ai": "reward/reward018000.ai"
+    },
+    "T019": {
+      "ai": "reward/reward019000.ai"
+    },
+    "T020": {
+      "ai": "reward/reward020000.ai"
+    },
+    "T021": {
+      "ai": "reward/reward021000.ai"
+    },
+    "T022": {
+      "ai": "reward/reward022000.ai"
+    },
+    "T023": {
+      "ai": "reward/reward023000.ai"
+    },
+    "T024": {
+      "ai": "reward/reward024000.ai"
+    }
+  },
+  "action": {
+    "A001": {
+      "ai": "action/action001.ai",
+      "override": "action/action001_noicon.ai"
+    },
+    "A002": {
+      "ai": "action/action002.ai"
+    },
+    "A003": {
+      "ai": "action/action003.ai",
+      "override": "action/action003_noicon.ai"
+    },
+    "A004": {
+      "ai": "action/action004.ai"
+    },
+    "A005": {
+      "ai": "action/action005.ai"
+    }
+  },
+  "rocket": {
+    "R001B": {
+      "ai": "rocket/moon001000.ai",
+      "rotate": 270
+    },
+    "R001G": {
+      "ai": "rocket/moon006000.ai",
+      "rotate": 270
+    },
+    "R001R": {
+      "ai": "rocket/moon011000.ai",
+      "rotate": 270
+    },
+    "R001Y": {
+      "ai": "rocket/moon016000.ai",
+      "rotate": 270
+    },
+    "R002B": {
+      "ai": "rocket/moon002000.ai",
+      "rotate": 270
+    },
+    "R002G": {
+      "ai": "rocket/moon007000.ai",
+      "rotate": 270
+    },
+    "R002R": {
+      "ai": "rocket/moon012000.ai",
+      "rotate": 270
+    },
+    "R002Y": {
+      "ai": "rocket/moon017000.ai",
+      "rotate": 270
+    },
+    "R003B": {
+      "ai": "rocket/moon003000.ai",
+      "rotate": 270
+    },
+    "R003G": {
+      "ai": "rocket/moon008000.ai",
+      "rotate": 270
+    },
+    "R003R": {
+      "ai": "rocket/moon013000.ai",
+      "rotate": 270
+    },
+    "R003Y": {
+      "ai": "rocket/moon018000.ai",
+      "rotate": 270
+    },
+    "R004B": {
+      "ai": "rocket/moon004000.ai",
+      "rotate": 270
+    },
+    "R004G": {
+      "ai": "rocket/moon009000.ai",
+      "rotate": 270
+    },
+    "R004R": {
+      "ai": "rocket/moon014000.ai",
+      "rotate": 270
+    },
+    "R004Y": {
+      "ai": "rocket/moon019000.ai",
+      "rotate": 270
+    },
+    "R005B": {
+      "ai": "rocket/moon005000.ai",
+      "rotate": 270
+    },
+    "R005G": {
+      "ai": "rocket/moon010000.ai",
+      "rotate": 270
+    },
+    "R005R": {
+      "ai": "rocket/moon015000.ai",
+      "rotate": 270
+    },
+    "R005Y": {
+      "ai": "rocket/moon020000.ai",
+      "rotate": 270
+    },
+    "R006": {
+      "ai": "rocket/blue001000.ai",
+      "rotate": 90
+    },
+    "R007": {
+      "ai": "rocket/blue002000.ai",
+      "rotate": 90
+    },
+    "R008": {
+      "ai": "rocket/blue003000.ai",
+      "rotate": 90
+    },
+    "R009": {
+      "ai": "rocket/blue004000.ai",
+      "rotate": 90
+    },
+    "R010": {
+      "ai": "rocket/blue005000.ai",
+      "rotate": 90
+    },
+    "R011": {
+      "ai": "rocket/green001000.ai",
+      "rotate": 90
+    },
+    "R012": {
+      "ai": "rocket/green002000.ai",
+      "rotate": 90
+    },
+    "R013": {
+      "ai": "rocket/green003000.ai",
+      "rotate": 90
+    },
+    "R014": {
+      "ai": "rocket/green004000.ai",
+      "rotate": 90
+    },
+    "R015": {
+      "ai": "rocket/green005000.ai",
+      "rotate": 90
+    },
+    "R016": {
+      "ai": "rocket/red001000.ai",
+      "rotate": 90
+    },
+    "R017": {
+      "ai": "rocket/red002000.ai",
+      "rotate": 90
+    },
+    "R018": {
+      "ai": "rocket/red003000.ai",
+      "rotate": 90
+    },
+    "R019": {
+      "ai": "rocket/red004000.ai",
+      "rotate": 90
+    },
+    "R020": {
+      "ai": "rocket/red005000.ai",
+      "rotate": 90
+    },
+    "R021": {
+      "ai": "rocket/yellow001000.ai",
+      "rotate": 90
+    },
+    "R022": {
+      "ai": "rocket/yellow002000.ai",
+      "rotate": 90
+    },
+    "R023": {
+      "ai": "rocket/yellow003000.ai",
+      "rotate": 90
+    },
+    "R024": {
+      "ai": "rocket/yellow004000.ai",
+      "rotate": 90
+    },
+    "R025": {
+      "ai": "rocket/yellow005000.ai",
+      "rotate": 90
+    }
+  }
+}

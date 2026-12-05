@@ -1,5 +1,7 @@
 // data/ の原本から BGA 用の webp スプライトと配置情報を生成する（仕様書 012 第 7 節）。
-// 使い方: npm run build:sprites [-- --out <dir>] [--manifest <path>] [--js <path>] [--quality <n>] [--flat-zoom] [--verify-determinism]
+// 使い方: npm run build:sprites [-- --out <dir>] [--manifest <path>] [--js <path>] [--quality <n>] [--flat-zoom] [--verify-determinism] [--faces]
+// --faces: プロジェクト・衛星・褒賞・アクションの面を data/cards/ の印刷版ではなく build/bga-cards/（npm run build:bga-cards の文字なしの面。仕様書 015）から読む。
+// 原本の場所は PE_DATA_DIR か <repo>/data。
 // 出力: src/img/pe_*.webp（背景 pe_background.webp は scripts/build-background.mjs。ここからも呼ぶ）、src/img/zoom/pe_zoom_*.webp、build/sprites/manifest.json、src/modules/js/cards/sprites.js（src/ 配下はコミットする。build/ だけ .gitignore 対象）。
 // data/ は読み取りのみ。
 import { createHash } from 'node:crypto';
@@ -9,15 +11,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
-  SHEETS, PIECES_STEM, EFFECT_STRIP, DEFAULT_ZOOM_DIR,
+  SHEETS, PIECES_STEM, DEFAULT_ZOOM_DIR,
   cardSource, cardPosition, sheetFile, sheetSize, pieceCells, piecesSize,
   PROJECT_KEYS, MISC_KEYS, REWARD_KEYS, ROCKET_KEYS, TILE_KEYS,
 } from './lib/sprite-layout.mjs';
 import { checkSprites } from './check-sprites.mjs';
 import { BACKGROUND_FILE, buildBackground } from './build-background.mjs';
+import { BUILD_DIR as FACES_DIR, dataDir } from './lib/bga-cards/paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA = path.join(ROOT, 'data');
+const DATA = dataDir();
 const DEFAULT_QUALITY = 80;
 
 function parseArgs(argv) {
@@ -28,6 +31,7 @@ function parseArgs(argv) {
     quality: DEFAULT_QUALITY,
     zoomDir: DEFAULT_ZOOM_DIR,
     verifyDeterminism: false,
+    faces: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -37,6 +41,7 @@ function parseArgs(argv) {
     else if (a === '--quality') opts.quality = Number(argv[++i]);
     else if (a === '--flat-zoom') opts.zoomDir = '';
     else if (a === '--verify-determinism') opts.verifyDeterminism = true;
+    else if (a === '--faces') opts.faces = true;
     else throw new Error(`不明なオプション: ${a}`);
   }
   if (!Number.isInteger(opts.quality) || opts.quality < 1 || opts.quality > 100) {
@@ -47,27 +52,34 @@ function parseArgs(argv) {
 
 // ---- 入力の検査（012 §7.5） ----
 
-/** キーの種類ごとの寸法の許容範囲（原本の実測。012 §1） */
-function expectedRange(key) {
+/** 文字なしの面（build/bga-cards/）に切り替えるキー: プロジェクト・衛星・褒賞・アクション（015）。ミッション・裏面は今までどおり原本 */
+const isFaceKey = (key) => /^(P\d{3}|R\d{3}[BGRY]?|T\d{3}|A\d{3})$/.test(key);
+
+/** キーの種類ごとの寸法の許容範囲（原本の実測。012 §1）。--faces の面は 1000 x 1397（衛星は 1397 x 1000） */
+function expectedRange(key, faces) {
+  if (faces && isFaceKey(key)) return ROCKET_KEYS.includes(key) ? { w: [1397, 1397], h: [1000, 1000] } : { w: [1000, 1000], h: [1397, 1397] };
   if (TILE_KEYS.includes(key)) return { w: [435, 436], h: [502, 503] };
   if (ROCKET_KEYS.includes(key)) return { w: [998, 999], h: [715, 715] };
   return { w: [715, 716], h: [998, 999] };
 }
 
-async function readInputs(keys) {
+async function readInputs(keys, faces) {
   const inputs = new Map();
   for (const key of keys) {
-    const file = path.join(DATA, cardSource(key));
+    const useFace = faces && isFaceKey(key);
+    const file = useFace ? path.join(FACES_DIR, `${key}.png`) : path.join(DATA, cardSource(key));
     let meta;
     try {
       meta = await sharp(file).metadata();
     } catch {
-      throw new Error(`原本がありません、または読めません: data/${cardSource(key)}（${key}）`);
+      throw new Error(useFace
+        ? `文字なしの面がありません: ${path.relative(ROOT, file)}（${key}）。先に npm run build:bga-cards を実行してください`
+        : `原本がありません、または読めません: data/${cardSource(key)}（${key}）`);
     }
-    if (meta.channels !== 4 || !meta.hasAlpha) throw new Error(`${cardSource(key)} が RGBA ではありません`);
-    const r = expectedRange(key);
+    if (meta.channels !== 4 || !meta.hasAlpha) throw new Error(`${path.relative(ROOT, file)} が RGBA ではありません`);
+    const r = expectedRange(key, faces);
     if (meta.width < r.w[0] || meta.width > r.w[1] || meta.height < r.h[0] || meta.height > r.h[1]) {
-      throw new Error(`${cardSource(key)} の寸法が範囲外です: ${meta.width}x${meta.height}（想定 ${r.w.join('〜')} x ${r.h.join('〜')}）`);
+      throw new Error(`${path.relative(ROOT, file)} の寸法が範囲外です: ${meta.width}x${meta.height}（想定 ${r.w.join('〜')} x ${r.h.join('〜')}）`);
     }
     inputs.set(key, file);
   }
@@ -95,33 +107,10 @@ async function readPieceInputs(cells) {
 const canvas = (w, h) => ({ create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } });
 const rawOf = (data, info) => ({ input: data, raw: { width: info.width, height: info.height, channels: 4 } });
 
-/** 効果アイコンの帯の左右と下の外周 2 px に明るい画素がないこと（枠の縦線・下線が欠けていないこと）を確かめる。上端と上 24 px の右側は文章欄の枠線が入るので見ない */
-function ringIsClear(data, w, h) {
-  const bright = (x, y) => {
-    const o = (y * w + x) * 4;
-    return data[o + 3] > 200 && Math.max(data[o], data[o + 1], data[o + 2]) > 140;
-  };
-  for (let t = 0; t < 2; t++) {
-    for (let x = 0; x < w; x++) if (bright(x, h - 1 - t)) return false;
-    for (let y = 24; y < h; y++) if (bright(t, y) || bright(w - 1 - t, y)) return false;
-  }
-  return true;
-}
-
 async function renderCell(sheet, key, file) {
   const { w, h } = sheet.cell;
   if (sheet.mode === 'fill') {
     return sharp(file).resize(w, h, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
-  }
-  if (sheet.mode === 'strip') {
-    const adj = EFFECT_STRIP.adjust[key] ?? { dx: 0, dy: 0 };
-    const c = { ...EFFECT_STRIP.crop, left: EFFECT_STRIP.crop.left + adj.dx, top: EFFECT_STRIP.crop.top + adj.dy };
-    const cropped = await sharp(file).extract(c).raw().toBuffer({ resolveWithObject: true });
-    if (!ringIsClear(cropped.data, cropped.info.width, cropped.info.height)) {
-      throw new Error(`効果アイコンの帯の切り出し範囲が ${key} の枠からはみ出しています（EFFECT_STRIP.adjust に補正を足してください）`);
-    }
-    return sharp(cropped.data, { raw: { width: c.width, height: c.height, channels: 4 } })
-      .resize(w, h, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
   }
   // paste: 実寸のまま中央寄せ（寸法が 1 px ずれる原本があるため切り出しはしない）
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -171,9 +160,9 @@ async function buildPieces(outDir) {
   return { sheet: { file, w: size.w, h: size.h }, items };
 }
 
-export async function buildAll({ out, manifest, js, quality, zoomDir }) {
+export async function buildAll({ out, manifest, js, quality, zoomDir, faces = false }) {
   const keys = [...PROJECT_KEYS, ...MISC_KEYS, ...REWARD_KEYS, ...ROCKET_KEYS, ...TILE_KEYS];
-  const inputs = await readInputs(keys);
+  const inputs = await readInputs(keys, faces);
   await readPieceInputs(pieceCells());
 
   const sheets = {};
@@ -183,7 +172,6 @@ export async function buildAll({ out, manifest, js, quality, zoomDir }) {
   for (const key of keys) {
     if (TILE_KEYS.includes(key)) continue;
     cards[key] = { base: cardPosition(key, 'base'), zoom: cardPosition(key, 'zoom') };
-    if (PROJECT_KEYS.includes(key)) cards[key].effects = cardPosition(key, 'effects');
   }
   const tiles = Object.fromEntries(TILE_KEYS.map((k) => [k, cardPosition(k, 'base')]));
   const pieces = await buildPieces(out);
@@ -194,7 +182,6 @@ export async function buildAll({ out, manifest, js, quality, zoomDir }) {
     version: 1,
     zoomDir,
     options: { quality },
-    effects: { crop: EFFECT_STRIP.crop, cell: EFFECT_STRIP.cell, adjust: EFFECT_STRIP.adjust },
     sheets,
     cards,
     tiles,
@@ -206,7 +193,7 @@ export async function buildAll({ out, manifest, js, quality, zoomDir }) {
     await mkdir(path.dirname(js), { recursive: true });
     await writeFile(js, [
       '// 自動生成: scripts/build-sprites.mjs（npm run build:sprites）。編集しない。原本を変えたら手元で生成してコミットする。',
-      '// 位置の読み方: カード = SPRITES.cards[key].base / .zoom / .effects の { sheet, col, row } と SPRITES.sheets[sheet] の cols・rows・cell・file。',
+      '// 位置の読み方: カード = SPRITES.cards[key].base / .zoom の { sheet, col, row } と SPRITES.sheets[sheet] の cols・rows・cell・file。',
       `export const SPRITES = ${JSON.stringify(doc, null, 2)};`,
       '',
     ].join('\n'));
