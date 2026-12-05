@@ -17,11 +17,11 @@ final class ProjectCards
     /** @var array<string, array{string, string, string, string, int, int, int, string, string, string}> */
     private const ROWS = [
         'P001' => [
-            '航空技師', 'Aviation Engineer', 'aviation_engineer',
+            '航空技師', 'Air Engineer', 'aviation_engineer',
             'CREW', 5, 2, 2, 'PLANNING_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P002' => [
-            '航空指揮官', 'Aviation Commander', 'aviation_commander',
+            '航空指揮官', 'Air Commander', 'aviation_commander',
             'CREW', 5, 2, 2, 'PLANNING_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P003' => [
@@ -33,19 +33,19 @@ final class ProjectCards
             'CREW', 3, 1, 2, 'BUDGET_PHASE', 'ACTIVATED', 'ANY',
         ],
         'P005' => [
-            '調達担当官', 'Procurement Officer', 'procurement_officer',
+            '調達担当官', 'Supply Officer', 'procurement_officer',
             'CREW', 5, 2, 2, 'BUDGET_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P006' => [
-            '予算折衝官', 'Budget Negotiator', 'budget_negotiator',
+            '予算折衝官', 'Budget Broker', 'budget_negotiator',
             'CREW', 7, 2, 2, 'BUDGET_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P007' => [
-            '折衝術士', 'Master Negotiator', 'master_negotiator',
+            '折衝術士', 'Ace Negotiator', 'master_negotiator',
             'CREW', 9, 2, 4, 'BUDGET_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P008' => [
-            '統合運用士', 'Integrated Operator', 'integrated_operator',
+            '統合運用士', 'Unified Operator', 'integrated_operator',
             'CREW', 10, 2, 2, 'BUDGET_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P009' => [
@@ -57,15 +57,15 @@ final class ProjectCards
             'CREW', 4, 1, 1, 'DEPLOYED', 'CONSTANT', 'ANY',
         ],
         'P011' => [
-            '双配備技師', 'Twin Deploy Technician', 'twin_deploy_technician',
+            '双配備技師', 'Twin Deploy Tech', 'twin_deploy_technician',
             'CREW', 4, 1, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P012' => [
-            'ドッキング整備技師', 'Docking Mechanic', 'docking_mechanic',
+            'ドッキング整備技師', 'Dock Mechanic', 'docking_mechanic',
             'CREW', 4, 2, 2, 'DEPLOYED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P013' => [
-            'クルー指揮官', 'Crew Commander', 'crew_commander',
+            'クルー指揮官', 'Crew Chief', 'crew_commander',
             'CREW', 7, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P014' => [
@@ -81,7 +81,7 @@ final class ProjectCards
             'CREW', 7, 2, 2, 'DEPLOYED', 'CONSTANT', 'ANY',
         ],
         'P017' => [
-            '主任機器士', 'Chief Device Officer', 'chief_device_officer',
+            '主任機器士', 'Device Chief', 'chief_device_officer',
             'CREW', 7, 3, 2, 'DEPLOYED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P018' => [
@@ -105,7 +105,7 @@ final class ProjectCards
             'CREW', 8, 3, 2, 'DEPLOYED', 'ON_DEPLOY', 'ANY',
         ],
         'P023' => [
-            '統合プランナー', 'Integrated Planner', 'integrated_planner',
+            '統合プランナー', 'Unified Planner', 'integrated_planner',
             'CREW', 9, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ANY',
         ],
         'P024' => [
@@ -121,11 +121,11 @@ final class ProjectCards
             'CREW', 10, 6, 4, 'DEPLOYED', 'ON_DEPLOY', 'ANY',
         ],
         'P027' => [
-            '人事プランナー', 'Personnel Planner', 'personnel_planner',
+            '人事プランナー', 'HR Planner', 'personnel_planner',
             'CREW', 11, 2, 3, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P028' => [
-            '機器プランナー', 'Equipment Planner', 'equipment_planner',
+            '機器プランナー', 'Device Planner', 'equipment_planner',
             'CREW', 11, 2, 3, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P029' => [
@@ -133,15 +133,15 @@ final class ProjectCards
             'CREW', 11, 2, 3, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P030' => [
-            '人材育成官', 'Talent Development Officer', 'talent_development_officer',
+            '人材育成官', 'Talent Developer', 'talent_development_officer',
             'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P031' => [
-            '機器投資官', 'Equipment Investment Officer', 'equipment_investment_officer',
+            '機器投資官', 'Device Investor', 'equipment_investment_officer',
             'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P032' => [
-            'IT投資官', 'IT Investment Officer', 'it_investment_officer',
+            'IT投資官', 'IT Investor', 'it_investment_officer',
             'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P033' => [
@@ -149,7 +149,7 @@ final class ProjectCards
             'CREW', 8, 6, 3, 'DEPLOYED', 'CONSTANT', 'ANY',
         ],
         'P034' => [
-            '加速ブースター', 'Acceleration Booster', 'acceleration_booster',
+            '加速ブースター', 'Speed Booster', 'acceleration_booster',
             'DEVICE', 5, 2, 2, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
         ],
         'P035' => [
@@ -157,15 +157,15 @@ final class ProjectCards
             'DEVICE', 7, 0, 2, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
         ],
         'P036' => [
-            '軽量化フレーム', 'Lightweight Frame', 'lightweight_frame',
+            '軽量化フレーム', 'Light Frame', 'lightweight_frame',
             'DEVICE', 7, 2, 2, 'LAUNCHED', 'ACTIVATED', 'ANY',
         ],
         'P037' => [
-            '姿勢制御装置', 'Attitude Controller', 'attitude_controller',
+            '姿勢制御装置', 'Attitude Control', 'attitude_controller',
             'DEVICE', 7, 3, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P038' => [
-            '燃料交換管', 'Fuel Transfer Pipe', 'fuel_transfer_pipe',
+            '燃料交換管', 'Fuel Swap Pipe', 'fuel_transfer_pipe',
             'DEVICE', 7, 3, 3, 'LAUNCHED', 'ACTIVATED', 'ANY',
         ],
         'P039' => [
@@ -173,27 +173,27 @@ final class ProjectCards
             'DEVICE', 9, 2, 3, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
         ],
         'P040' => [
-            '射出補助装置', 'Launch Assist Unit', 'launch_assist_unit',
+            '射出補助装置', 'Launch Assist', 'launch_assist_unit',
             'DEVICE', 9, 2, 3, 'LAUNCHED', 'CONSTANT', 'ANY',
         ],
         'P041' => [
-            '打ち上げ契約装置', 'Launch Contract Unit', 'launch_contract_unit',
+            '打ち上げ契約装置', 'Launch Contract', 'launch_contract_unit',
             'DEVICE', 12, 1, 3, 'LAUNCHED', 'ACTIVATED', 'ANY',
         ],
         'P042' => [
-            'ダンスドッグロボット', 'Dancing Dog Robot', 'dancing_dog_robot',
+            'ダンスドッグロボット', 'Dancing Dog', 'dancing_dog_robot',
             'DEVICE', 15, 2, 3, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
         ],
         'P043' => [
-            '回生推進機', 'Regenerative Thruster', 'regenerative_thruster',
+            '回生推進機', 'Regen Thruster', 'regenerative_thruster',
             'DEVICE', 5, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P044' => [
-            '編隊同期装置', 'Formation Sync Unit', 'formation_sync_unit',
+            '編隊同期装置', 'Formation Sync', 'formation_sync_unit',
             'DEVICE', 6, 3, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P045' => [
-            '軌道整備ドッグ', 'Orbital Repair Dock', 'orbital_repair_dock',
+            '軌道整備ドッグ', 'Orbital Dock', 'orbital_repair_dock',
             'DEVICE', 7, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P046' => [
@@ -205,7 +205,7 @@ final class ProjectCards
             'DEVICE', 9, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P048' => [
-            '可変軌道装置', 'Variable Orbit Unit', 'variable_orbit_unit',
+            '可変軌道装置', 'Flex Orbit Unit', 'variable_orbit_unit',
             'DEVICE', 5, 2, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P049' => [
@@ -213,23 +213,23 @@ final class ProjectCards
             'DEVICE', 6, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P050' => [
-            '欧阿中継ネットワーク', 'Euro-Africa Relay Network', 'euro_africa_relay_network',
+            '欧阿中継ネットワーク', 'Eurafrica Relay', 'euro_africa_relay_network',
             'DEVICE', 6, 1, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P051' => [
-            '米亜中継ネットワーク', 'Americas-Asia Relay Network', 'americas_asia_relay_network',
+            '米亜中継ネットワーク', 'Amerasia Relay', 'americas_asia_relay_network',
             'DEVICE', 6, 1, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P052' => [
-            '大陸アンテナ', 'Continental Antenna', 'continental_antenna',
+            '大陸アンテナ', 'Land Antenna', 'continental_antenna',
             'DEVICE', 7, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P053' => [
-            '面舵アンテナ', 'Starboard Antenna', 'starboard_antenna',
+            '面舵アンテナ', 'Right Antenna', 'starboard_antenna',
             'DEVICE', 7, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P054' => [
-            '取舵アンテナ', 'Port Antenna', 'port_antenna',
+            '取舵アンテナ', 'Left Antenna', 'port_antenna',
             'DEVICE', 7, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P055' => [
@@ -237,43 +237,43 @@ final class ProjectCards
             'DEVICE', 7, 2, 3, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P056' => [
-            '前方広域送信機', 'Forward Wide-Area Transmitter', 'forward_wide_area_transmitter',
+            '前方広域送信機', 'Fore Broadcaster', 'forward_wide_area_transmitter',
             'DEVICE', 8, 2, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P057' => [
-            '後方広域送信機', 'Rear Wide-Area Transmitter', 'rear_wide_area_transmitter',
+            '後方広域送信機', 'Aft Broadcaster', 'rear_wide_area_transmitter',
             'DEVICE', 8, 2, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P058' => [
-            '真紅遠隔通信装置', 'Crimson Remote Comm Unit', 'crimson_remote_comm_unit',
+            '真紅遠隔通信装置', 'Crimson Uplink', 'crimson_remote_comm_unit',
             'DEVICE', 8, 1, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P059' => [
-            '瑠璃遠隔通信装置', 'Lapis Remote Comm Unit', 'lapis_remote_comm_unit',
+            '瑠璃遠隔通信装置', 'Lapis Uplink', 'lapis_remote_comm_unit',
             'DEVICE', 8, 1, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P060' => [
-            '北洋波形転送装置', 'North Sea Waveform Relay', 'north_sea_waveform_relay',
+            '北洋波形転送装置', 'N. Sea Relay', 'north_sea_waveform_relay',
             'DEVICE', 8, 2, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P061' => [
-            '南露波形転送装置', 'South Russia Waveform Relay', 'south_russia_waveform_relay',
+            '南露波形転送装置', 'S. Russia Relay', 'south_russia_waveform_relay',
             'DEVICE', 8, 2, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P062' => [
-            '塵芥海洋アンテナ', 'Dust Ocean Antenna', 'dust_ocean_antenna',
+            '塵芥海洋アンテナ', 'Dust Ocean Dish', 'dust_ocean_antenna',
             'DEVICE', 6, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P063' => [
-            '智利海洋アンテナ', 'Chile Ocean Antenna', 'chile_ocean_antenna',
+            '智利海洋アンテナ', 'Chile Ocean Dish', 'chile_ocean_antenna',
             'DEVICE', 6, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P064' => [
-            '前方ビームアンテナ', 'Forward Beam Antenna', 'forward_beam_antenna',
+            '前方ビームアンテナ', 'Fore Beam', 'forward_beam_antenna',
             'DEVICE', 10, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P065' => [
-            '後方ビームアンテナ', 'Rear Beam Antenna', 'rear_beam_antenna',
+            '後方ビームアンテナ', 'Aft Beam', 'rear_beam_antenna',
             'DEVICE', 10, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P066' => [
@@ -329,15 +329,15 @@ final class ProjectCards
             'SOFTWARE', 3, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P079' => [
-            'ゼログラビティα', 'Zero Gravity Alpha', 'zero_gravity_alpha',
+            'ゼログラビティα', 'Zero-G Alpha', 'zero_gravity_alpha',
             'SOFTWARE', 4, 1, 1, 'ORBIT_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P080' => [
-            'ゼログラビティβ', 'Zero Gravity Beta', 'zero_gravity_beta',
+            'ゼログラビティβ', 'Zero-G Beta', 'zero_gravity_beta',
             'SOFTWARE', 4, 1, 1, 'ORBIT_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P081' => [
-            'ホーマンブースター', 'Hohmann Booster', 'hohmann_booster',
+            'ホーマンブースター', 'Hohmann Burn', 'hohmann_booster',
             'SOFTWARE', 4, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P082' => [
@@ -353,7 +353,7 @@ final class ProjectCards
             'SOFTWARE', 4, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P085' => [
-            'ケスラー回避システム', 'Kessler Avoidance System', 'kessler_avoidance_system',
+            'ケスラー回避システム', 'Kessler Evasion', 'kessler_avoidance_system',
             'SOFTWARE', 4, 2, 2, 'ORBIT_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P086' => [

@@ -24,7 +24,7 @@
 6. **表記。**
    - アクション名は BGA と同じ `I Budget` / `II Deploy` / `III Launch / Turn` / `IV Establish Link` / `V Proposal`。
    - カードの種別は印刷どおり大文字の `CREW` / `DEVICE` / `SOFTWARE`。衛星のプラン名・形状名も印刷どおり（`MOON`、`HAMMER` など）。
-   - カード名は仕様書 002 の英語名。原本がカード番号を添えている箇所は番号も書く（例: `Continental Antenna (P052)`）。
+   - カード名は仕様書 002 の英語名。原本がカード番号を添えている箇所は番号も書く（例: `Land Antenna (P052)`）。
    - 例に出るプレイヤー名は Teresa (blue) / Lily (yellow) / Jessie (green) / Luna (red)。
    - `Maya`・`Budget` は大文字始まり、`fame` は文中では小文字。
    - カードの種類は `Project card` / `Mission card` / `Reward card`（card は小文字）。`Action Card` だけ C も大文字。`satellite card`・`region board`・`launch base` は小文字。見出しの札の中は各語の頭を大文字にしてよい。

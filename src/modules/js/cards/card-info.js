@@ -4,7 +4,7 @@ export const CARD_INFO = {
  "projects": {
   "P001": {
    "nameId": "aviation_engineer",
-   get name() { return _('Aviation Engineer'); },
+   get name() { return _('Air Engineer'); },
    "type": "CREW",
    "cost": 5,
    "fame": 2,
@@ -12,11 +12,12 @@ export const CARD_INFO = {
    "timing": "PLANNING_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds.'); }
+   get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds.'); },
+   get faceText() { return _('In the "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. …'); }
   },
   "P002": {
    "nameId": "aviation_commander",
-   get name() { return _('Aviation Commander'); },
+   get name() { return _('Air Commander'); },
    "type": "CREW",
    "cost": 5,
    "fame": 2,
@@ -24,7 +25,8 @@ export const CARD_INFO = {
    "timing": "PLANNING_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds.'); }
+   get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds.'); },
+   get faceText() { return _('In the "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. …'); }
   },
   "P003": {
    "nameId": "lonesome_rabbit",
@@ -52,7 +54,7 @@ export const CARD_INFO = {
   },
   "P005": {
    "nameId": "procurement_officer",
-   get name() { return _('Procurement Officer'); },
+   get name() { return _('Supply Officer'); },
    "type": "CREW",
    "cost": 5,
    "fame": 2,
@@ -64,7 +66,7 @@ export const CARD_INFO = {
   },
   "P006": {
    "nameId": "budget_negotiator",
-   get name() { return _('Budget Negotiator'); },
+   get name() { return _('Budget Broker'); },
    "type": "CREW",
    "cost": 7,
    "fame": 2,
@@ -76,7 +78,7 @@ export const CARD_INFO = {
   },
   "P007": {
    "nameId": "master_negotiator",
-   get name() { return _('Master Negotiator'); },
+   get name() { return _('Ace Negotiator'); },
    "type": "CREW",
    "cost": 9,
    "fame": 2,
@@ -88,7 +90,7 @@ export const CARD_INFO = {
   },
   "P008": {
    "nameId": "integrated_operator",
-   get name() { return _('Integrated Operator'); },
+   get name() { return _('Unified Operator'); },
    "type": "CREW",
    "cost": 10,
    "fame": 2,
@@ -124,7 +126,7 @@ export const CARD_INFO = {
   },
   "P011": {
    "nameId": "twin_deploy_technician",
-   get name() { return _('Twin Deploy Technician'); },
+   get name() { return _('Twin Deploy Tech'); },
    "type": "CREW",
    "cost": 4,
    "fame": 1,
@@ -136,7 +138,7 @@ export const CARD_INFO = {
   },
   "P012": {
    "nameId": "docking_mechanic",
-   get name() { return _('Docking Mechanic'); },
+   get name() { return _('Dock Mechanic'); },
    "type": "CREW",
    "cost": 4,
    "fame": 2,
@@ -148,7 +150,7 @@ export const CARD_INFO = {
   },
   "P013": {
    "nameId": "crew_commander",
-   get name() { return _('Crew Commander'); },
+   get name() { return _('Crew Chief'); },
    "type": "CREW",
    "cost": 7,
    "fame": 2,
@@ -196,7 +198,7 @@ export const CARD_INFO = {
   },
   "P017": {
    "nameId": "chief_device_officer",
-   get name() { return _('Chief Device Officer'); },
+   get name() { return _('Device Chief'); },
    "type": "CREW",
    "cost": 7,
    "fame": 3,
@@ -268,7 +270,7 @@ export const CARD_INFO = {
   },
   "P023": {
    "nameId": "integrated_planner",
-   get name() { return _('Integrated Planner'); },
+   get name() { return _('Unified Planner'); },
    "type": "CREW",
    "cost": 9,
    "fame": 2,
@@ -316,7 +318,7 @@ export const CARD_INFO = {
   },
   "P027": {
    "nameId": "personnel_planner",
-   get name() { return _('Personnel Planner'); },
+   get name() { return _('HR Planner'); },
    "type": "CREW",
    "cost": 11,
    "fame": 2,
@@ -328,7 +330,7 @@ export const CARD_INFO = {
   },
   "P028": {
    "nameId": "equipment_planner",
-   get name() { return _('Equipment Planner'); },
+   get name() { return _('Device Planner'); },
    "type": "CREW",
    "cost": 11,
    "fame": 2,
@@ -352,7 +354,7 @@ export const CARD_INFO = {
   },
   "P030": {
    "nameId": "talent_development_officer",
-   get name() { return _('Talent Development Officer'); },
+   get name() { return _('Talent Developer'); },
    "type": "CREW",
    "cost": 12,
    "fame": 2,
@@ -364,7 +366,7 @@ export const CARD_INFO = {
   },
   "P031": {
    "nameId": "equipment_investment_officer",
-   get name() { return _('Equipment Investment Officer'); },
+   get name() { return _('Device Investor'); },
    "type": "CREW",
    "cost": 12,
    "fame": 2,
@@ -376,7 +378,7 @@ export const CARD_INFO = {
   },
   "P032": {
    "nameId": "it_investment_officer",
-   get name() { return _('IT Investment Officer'); },
+   get name() { return _('IT Investor'); },
    "type": "CREW",
    "cost": 12,
    "fame": 2,
@@ -400,7 +402,7 @@ export const CARD_INFO = {
   },
   "P034": {
    "nameId": "acceleration_booster",
-   get name() { return _('Acceleration Booster'); },
+   get name() { return _('Speed Booster'); },
    "type": "DEVICE",
    "cost": 5,
    "fame": 2,
@@ -408,7 +410,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made.'); }
+   get text() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made.'); },
+   get faceText() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss checks on the way…'); }
   },
   "P035": {
    "nameId": "gamble_system",
@@ -420,11 +423,12 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card\'s "On Deploy" and "On Launch" effects are triggered.'); }
+   get text() { return _('When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card\'s "On Deploy" and "On Launch" effects are triggered.'); },
+   get faceText() { return _('When this satellite is launched, discard this card. Instead, deploy the top Project deck card to this satellite for free. …'); }
   },
   "P036": {
    "nameId": "lightweight_frame",
-   get name() { return _('Lightweight Frame'); },
+   get name() { return _('Light Frame'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 2,
@@ -436,7 +440,7 @@ export const CARD_INFO = {
   },
   "P037": {
    "nameId": "attitude_controller",
-   get name() { return _('Attitude Controller'); },
+   get name() { return _('Attitude Control'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 3,
@@ -448,7 +452,7 @@ export const CARD_INFO = {
   },
   "P038": {
    "nameId": "fuel_transfer_pipe",
-   get name() { return _('Fuel Transfer Pipe'); },
+   get name() { return _('Fuel Swap Pipe'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 3,
@@ -456,7 +460,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ACTIVATED",
    "active": "ANY",
-   get text() { return _("When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot."); }
+   get text() { return _("When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot."); },
+   get faceText() { return _('When you launch a satellite, you may reduce [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much fuel…'); }
   },
   "P039": {
    "nameId": "sensor_array",
@@ -472,7 +477,7 @@ export const CARD_INFO = {
   },
   "P040": {
    "nameId": "launch_assist_unit",
-   get name() { return _('Launch Assist Unit'); },
+   get name() { return _('Launch Assist'); },
    "type": "DEVICE",
    "cost": 9,
    "fame": 2,
@@ -484,7 +489,7 @@ export const CARD_INFO = {
   },
   "P041": {
    "nameId": "launch_contract_unit",
-   get name() { return _('Launch Contract Unit'); },
+   get name() { return _('Launch Contract'); },
    "type": "DEVICE",
    "cost": 12,
    "fame": 1,
@@ -496,7 +501,7 @@ export const CARD_INFO = {
   },
   "P042": {
    "nameId": "dancing_dog_robot",
-   get name() { return _('Dancing Dog Robot'); },
+   get name() { return _('Dancing Dog'); },
    "type": "DEVICE",
    "cost": 15,
    "fame": 2,
@@ -508,7 +513,7 @@ export const CARD_INFO = {
   },
   "P043": {
    "nameId": "regenerative_thruster",
-   get name() { return _('Regenerative Thruster'); },
+   get name() { return _('Regen Thruster'); },
    "type": "DEVICE",
    "cost": 5,
    "fame": 2,
@@ -520,7 +525,7 @@ export const CARD_INFO = {
   },
   "P044": {
    "nameId": "formation_sync_unit",
-   get name() { return _('Formation Sync Unit'); },
+   get name() { return _('Formation Sync'); },
    "type": "DEVICE",
    "cost": 6,
    "fame": 3,
@@ -532,7 +537,7 @@ export const CARD_INFO = {
   },
   "P045": {
    "nameId": "orbital_repair_dock",
-   get name() { return _('Orbital Repair Dock'); },
+   get name() { return _('Orbital Dock'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 2,
@@ -568,7 +573,7 @@ export const CARD_INFO = {
   },
   "P048": {
    "nameId": "variable_orbit_unit",
-   get name() { return _('Variable Orbit Unit'); },
+   get name() { return _('Flex Orbit Unit'); },
    "type": "DEVICE",
    "cost": 5,
    "fame": 2,
@@ -592,7 +597,7 @@ export const CARD_INFO = {
   },
   "P050": {
    "nameId": "euro_africa_relay_network",
-   get name() { return _('Euro-Africa Relay Network'); },
+   get name() { return _('Eurafrica Relay'); },
    "type": "DEVICE",
    "cost": 6,
    "fame": 1,
@@ -604,7 +609,7 @@ export const CARD_INFO = {
   },
   "P051": {
    "nameId": "americas_asia_relay_network",
-   get name() { return _('Americas-Asia Relay Network'); },
+   get name() { return _('Amerasia Relay'); },
    "type": "DEVICE",
    "cost": 6,
    "fame": 1,
@@ -616,7 +621,7 @@ export const CARD_INFO = {
   },
   "P052": {
    "nameId": "continental_antenna",
-   get name() { return _('Continental Antenna'); },
+   get name() { return _('Land Antenna'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 2,
@@ -628,7 +633,7 @@ export const CARD_INFO = {
   },
   "P053": {
    "nameId": "starboard_antenna",
-   get name() { return _('Starboard Antenna'); },
+   get name() { return _('Right Antenna'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 2,
@@ -640,7 +645,7 @@ export const CARD_INFO = {
   },
   "P054": {
    "nameId": "port_antenna",
-   get name() { return _('Port Antenna'); },
+   get name() { return _('Left Antenna'); },
    "type": "DEVICE",
    "cost": 7,
    "fame": 2,
@@ -664,7 +669,7 @@ export const CARD_INFO = {
   },
   "P056": {
    "nameId": "forward_wide_area_transmitter",
-   get name() { return _('Forward Wide-Area Transmitter'); },
+   get name() { return _('Fore Broadcaster'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 2,
@@ -676,7 +681,7 @@ export const CARD_INFO = {
   },
   "P057": {
    "nameId": "rear_wide_area_transmitter",
-   get name() { return _('Rear Wide-Area Transmitter'); },
+   get name() { return _('Aft Broadcaster'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 2,
@@ -688,7 +693,7 @@ export const CARD_INFO = {
   },
   "P058": {
    "nameId": "crimson_remote_comm_unit",
-   get name() { return _('Crimson Remote Comm Unit'); },
+   get name() { return _('Crimson Uplink'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 1,
@@ -700,7 +705,7 @@ export const CARD_INFO = {
   },
   "P059": {
    "nameId": "lapis_remote_comm_unit",
-   get name() { return _('Lapis Remote Comm Unit'); },
+   get name() { return _('Lapis Uplink'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 1,
@@ -712,7 +717,7 @@ export const CARD_INFO = {
   },
   "P060": {
    "nameId": "north_sea_waveform_relay",
-   get name() { return _('North Sea Waveform Relay'); },
+   get name() { return _('N. Sea Relay'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 2,
@@ -724,7 +729,7 @@ export const CARD_INFO = {
   },
   "P061": {
    "nameId": "south_russia_waveform_relay",
-   get name() { return _('South Russia Waveform Relay'); },
+   get name() { return _('S. Russia Relay'); },
    "type": "DEVICE",
    "cost": 8,
    "fame": 2,
@@ -736,7 +741,7 @@ export const CARD_INFO = {
   },
   "P062": {
    "nameId": "dust_ocean_antenna",
-   get name() { return _('Dust Ocean Antenna'); },
+   get name() { return _('Dust Ocean Dish'); },
    "type": "DEVICE",
    "cost": 6,
    "fame": 2,
@@ -748,7 +753,7 @@ export const CARD_INFO = {
   },
   "P063": {
    "nameId": "chile_ocean_antenna",
-   get name() { return _('Chile Ocean Antenna'); },
+   get name() { return _('Chile Ocean Dish'); },
    "type": "DEVICE",
    "cost": 6,
    "fame": 2,
@@ -760,7 +765,7 @@ export const CARD_INFO = {
   },
   "P064": {
    "nameId": "forward_beam_antenna",
-   get name() { return _('Forward Beam Antenna'); },
+   get name() { return _('Fore Beam'); },
    "type": "DEVICE",
    "cost": 10,
    "fame": 2,
@@ -772,7 +777,7 @@ export const CARD_INFO = {
   },
   "P065": {
    "nameId": "rear_beam_antenna",
-   get name() { return _('Rear Beam Antenna'); },
+   get name() { return _('Aft Beam'); },
    "type": "DEVICE",
    "cost": 10,
    "fame": 2,
@@ -940,7 +945,7 @@ export const CARD_INFO = {
   },
   "P079": {
    "nameId": "zero_gravity_alpha",
-   get name() { return _('Zero Gravity Alpha'); },
+   get name() { return _('Zero-G Alpha'); },
    "type": "SOFTWARE",
    "cost": 4,
    "fame": 1,
@@ -952,7 +957,7 @@ export const CARD_INFO = {
   },
   "P080": {
    "nameId": "zero_gravity_beta",
-   get name() { return _('Zero Gravity Beta'); },
+   get name() { return _('Zero-G Beta'); },
    "type": "SOFTWARE",
    "cost": 4,
    "fame": 1,
@@ -964,7 +969,7 @@ export const CARD_INFO = {
   },
   "P081": {
    "nameId": "hohmann_booster",
-   get name() { return _('Hohmann Booster'); },
+   get name() { return _('Hohmann Burn'); },
    "type": "SOFTWARE",
    "cost": 4,
    "fame": 2,
@@ -972,7 +977,8 @@ export const CARD_INFO = {
    "timing": "ORBIT_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made.'); }
+   get text() { return _('When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made.'); },
+   get faceText() { return _('When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya] to move it forward 1 area and spend 1 [Fuel]…'); }
   },
   "P082": {
    "nameId": "triad_booster",
@@ -1012,7 +1018,7 @@ export const CARD_INFO = {
   },
   "P085": {
    "nameId": "kessler_avoidance_system",
-   get name() { return _('Kessler Avoidance System'); },
+   get name() { return _('Kessler Evasion'); },
    "type": "SOFTWARE",
    "cost": 4,
    "fame": 2,
@@ -1411,7 +1417,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); }
+   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
+   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
   },
   "R005G": {
    "nameId": "stealth_moon",
@@ -1424,7 +1431,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); }
+   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
+   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
   },
   "R005R": {
    "nameId": "stealth_moon",
@@ -1437,7 +1445,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); }
+   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
+   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
   },
   "R005Y": {
    "nameId": "stealth_moon",
@@ -1450,7 +1459,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
-   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); }
+   get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
+   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
   },
   "R006": {
    "nameId": "hammer_phobos",
@@ -1567,7 +1577,8 @@ export const CARD_INFO = {
    "timing": "LINKED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('For the Establish Link Action Selection Bonus, the areas you can choose include all adjacent areas, in addition to the areas ahead of and behind the heading.'); }
+   get text() { return _('For the Establish Link Action Selection Bonus, the areas you can choose include all adjacent areas, in addition to the areas ahead of and behind the heading.'); },
+   get faceText() { return _('Establish Link Action Selection Bonus: all adjacent areas can also be chosen.'); }
   },
   "R015": {
    "nameId": "stealth_deimos",
@@ -1593,7 +1604,8 @@ export const CARD_INFO = {
    "timing": "PROPOSAL_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself.'); }
+   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself.'); },
+   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Proposal Action Selection Bonus without choosing it.'); }
   },
   "R017": {
    "nameId": "retro_europa",
@@ -1606,7 +1618,8 @@ export const CARD_INFO = {
    "timing": "DEPLOYED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself.'); }
+   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself.'); },
+   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Deploy Action Selection Bonus without choosing it.'); }
   },
   "R018": {
    "nameId": "scallop_europa",
@@ -1619,7 +1632,8 @@ export const CARD_INFO = {
    "timing": "LINKED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself.'); }
+   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself.'); },
+   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it.'); }
   },
   "R019": {
    "nameId": "concorde_europa",
@@ -1632,7 +1646,8 @@ export const CARD_INFO = {
    "timing": "LAUNCHED_OR_TURNED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself.'); }
+   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself.'); },
+   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it.'); }
   },
   "R020": {
    "nameId": "stealth_europa",
@@ -1645,7 +1660,8 @@ export const CARD_INFO = {
    "timing": "BUDGET_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself.'); }
+   get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself.'); },
+   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Budget Action Selection Bonus without choosing it.'); }
   },
   "R021": {
    "nameId": "hammer_ganymede",

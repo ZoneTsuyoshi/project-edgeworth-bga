@@ -29,7 +29,8 @@
     "check:card-info": "node scripts/build-card-info.mjs --check",
     "check:bga-regions": "node scripts/build-bga-cards.mjs --check",
     "preview:shots": "node tools/preview/shoot.mjs",
-    "check:ui": "node tools/preview/check-ui.mjs"
+    "check:ui": "node tools/preview/check-ui.mjs",
+    "measure:faces": "node tools/preview/measure-faces.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

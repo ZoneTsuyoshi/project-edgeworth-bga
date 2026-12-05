@@ -1820,6 +1820,15 @@ html[data-theme="dark"] .pe-tip-stat-label {
     margin: 0 0 4px;
 }
 
+.pe-tip-dense .pe-tip-facts {
+    grid-template-columns: max-content 1fr;
+    gap: 2px 8px;
+}
+
+.pe-tip-dense .pe-tip-facts dd {
+    margin: 0;
+}
+
 .pe-tip-effect {
     margin: 0;
 }

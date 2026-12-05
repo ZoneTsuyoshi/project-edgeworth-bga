@@ -28,10 +28,12 @@ export function buildSource() {
     projects: byId(spec.projects, (c) => ({
       nameId: c.nameId, name: c.nameEn, type: c.type, cost: c.cost, fame: c.fame, fuelSlots: c.fuelSlots,
       timing: c.timing, kind: c.effectKind, active: c.activeCondition, text: c.textEn,
+      ...(c.faceEn ? { faceText: c.faceEn } : {}),
     })),
     satellites: byId(spec.satellites, (c) => ({
       nameId: c.nameId, shape: c.shape, plan: c.plan, color: c.color, launchCost: c.launchCost, fame: c.fame, fuelSlots: c.fuelSlots,
       timing: c.timing, kind: c.effectKind, active: c.activeCondition, text: c.textEn,
+      ...(c.faceEn ? { faceText: c.faceEn } : {}),
     })),
     rewards: byId(spec.rewards, (c) => ({ name: c.nameEn, compare: c.compareEn, points: c.points })),
     missions: byId(spec.missions, (c) => ({ name: c.name, fameEasy: c.fameEasy, fameFull: c.fameFull })),

@@ -119,10 +119,21 @@ export const GEAR_PATH = 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.5 5.2v-
 const GEAR_SVG = `<svg class="pe-tip-gear" viewBox="0 0 24 24" aria-hidden="true"><path d="${GEAR_PATH}" transform="scale(.9) translate(1.3 1.3)" fill="currentColor"/></svg>`;
 
 /**
+ * ツールチップの欄に全文の効果文を出すか（016 §3.4）。面に短縮の文（`faceText`）を重ねるカードで、翻訳後の短縮の文が全文と違うときだけ。
+ * 短縮の無いカード、翻訳後に同じ文字列になる言語（日本語は短縮せず全文を当てる）では出さない（B.1: 同じ情報を繰り返さない）。
+ * @param {{ faceText?: string, text?: string }} info
+ * @returns {boolean}
+ */
+export function showFullText(info) {
+  return info.faceText !== undefined && info.faceText !== info.text;
+}
+
+/**
  * ツールチップの本文（HTML 文字列。値は escape 済み。014 §7、015 §6）。
- * 文字を重ねたカード（P・R・T）は、名前・効果文・コスト・名声・比較の説明が拡大した画像に出るので、ここには出さない（B.1: 同じ情報を繰り返さない）。
+ * 文字を重ねたカード（P・R・T・A）は、名前・効果文・コスト・名声・比較の説明が拡大した画像に出るので、ここには出さない（B.1: 同じ情報を繰り返さない）。
+ * ただし面に短縮の文を重ねたカードは、欄に全文を出す（016 §3.4。`showFullText`）。
  * 欄に残すのは、カードに書いていないこと: 種類・効果のタイミング・タイプ・稼働条件の語、燃料庫の数、褒賞の名声の並び。
- * アクション（印刷版の画像のまま）とミッションは名前・数値・効果文を出す。
+ * ミッションは名前・数値・効果文を出す（文字を重ねない）。
  * @param {string} key
  * @param {(file: string) => string} imgUrl 画像ファイル名 → URL
  * @returns {string}
@@ -169,7 +180,7 @@ export function cardTextHtml(key, imgUrl) {
   if (c.group === 'action' && !overlaid) {
     const a = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
     text = `${a.main}\n${_('Action Selection Bonus')}: ${a.bonus}`;
-  } else if (!overlaid) {
+  } else if (!overlaid || showFullText(c)) {
     text = c.text ?? '';
   }
   const name = c.group === 'action' ? `${/** @type {any} */ (c).numeral} ${c.name}` : c.name;
