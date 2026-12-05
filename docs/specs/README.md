@@ -24,5 +24,6 @@
 | 012 | [UI・アセットの設計](012-ui-assets.md) | Approved | T-012 |
 | 013 | [初期手札のドラフト](013-starting-hand-draft.md) | Approved | I-22 |
 | 014 | [UI の再設計（Public Alpha 審査の指摘への対応）](014-ui-redesign.md) | Implemented | I-23 |
+| 015 | [BGA 用カード面（文字なしの画像と翻訳できる文字の重ね）](015-bga-card-faces.md) | Draft | I-24 |
 
 各仕様書は別ブランチ（`docs/spec-NNN-<slug>`）で作成し、PR のマージで `main` に入る。
