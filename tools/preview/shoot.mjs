@@ -12,6 +12,7 @@
  *   npm run preview:shots -- --spec path/to/spec.json      自分で書いた手順（steps）の再生
  *   npm run preview:shots -- --tips                        ツールチップの撮影だけ（既定の撮影にも含む）。撮るたびに、ツールチップが見える領域に入り、対象と重ならないことを確かめて TIP 行で出す
  *
+ * 既定の撮影には、全面の見本（?demo=faces。疑似翻訳 ?pseudo=1 の版も）とツールチップ（手札・ロケットの配備カード・衛星カード・褒賞）を含む（015 §9）。
  * 状態 `none` は状態の操作 UI なし（?state= を付けない）。360・390 は mobile + dpr 2 + ?layout=narrow。
  * --viewport で、ページ全体ではなく画面 1 枚分だけを撮る（スクロール・sticky の確認用）。
  * spec = { shots: [{ name, width, height?, mobile?, dpr?, query?, state?, fullPage?, steps?: [...] }] }
@@ -42,6 +43,11 @@ const EXTRA_SHOTS = [
     { name: 'w1440-planning-marks', width: 1440, state: 'planning', query: 'marks=1' },
     { name: 'w390-planning-marks', width: 390, state: 'planning', query: 'marks=1' },
     { name: 'w1440-none-marks', width: 1440, state: 'none', query: 'marks=1' },
+    // カード面の文字の層（015 §9）: 全 163 面の見本（?demo=faces。P 99・T 24・R 40 を 40 面ずつ）と、疑似翻訳（文が約 1.4 倍の長さ）
+    ...[0, 40, 80, 120, 160].map((from, i) => ({ name: `w1440-faces-${i + 1}`, width: 1440, state: 'none', query: `demo=faces&from=${from}&count=40` })),
+    { name: 'w1440-faces-pseudo-1', width: 1440, state: 'none', query: 'demo=faces&pseudo=1&from=0&count=40' },
+    { name: 'w1440-faces-pseudo-3', width: 1440, state: 'none', query: 'demo=faces&pseudo=1&from=80&count=40' },
+    { name: 'w1440-planning-pseudo', width: 1440, state: 'planning', query: 'pseudo=1' },
 ];
 /**
  * ツールチップの撮影（014 §7）。ホバー（マウス）は 1440 × 900 と 1366 × 768、タップ・情報の印（タッチ）は 390 × 844、横向きのスマホは 844 × 390。
@@ -81,6 +87,10 @@ const TIP_SHOTS = [
     ...tipHoverShots(1366, 768, '', ''),
     ...tipHoverShots(1366, 768, 'theme=dark', '-dark'),
     { name: 'tip-w390-tap-hand', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-hand-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-hand-card' }] },
+    { name: 'tip-w390-tap-paper', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-paper-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-paper-card' }] },
+    { name: 'tip-w390-tap-sat', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '#pe-me .pe-sat-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-sat-card' }] },
+    { name: 'tip-w390-tap-reward', width: 390, height: 844, state: 'none', fullPage: false, steps: [{ tap: '.pe-reward-card' }, { wait: 300 }, { checkTip: '.pe-reward-card' }] },
+    { name: 'tip-w1440-hand-pseudo', width: 1440, height: 900, state: 'none', query: 'pseudo=1', fullPage: false, steps: [{ hover: '#pe-me .pe-hand-card' }, { wait: 1100 }, { checkTip: '#pe-me .pe-hand-card' }] },
     { name: 'tip-w390-tap-hand-dark', width: 390, height: 844, state: 'none', query: 'theme=dark', fullPage: false, steps: [{ tap: '#pe-me .pe-hand-card' }, { wait: 300 }, { checkTip: '#pe-me .pe-hand-card' }] },
     // 選択中のカード（配備の選択。最初の 1 枚が選択済み）の情報の印。押すとツールチップが開く
     { name: 'tip-w390-info-mark', width: 390, height: 844, state: 'deploy-main', fullPage: false, steps: [{ wait: 400 }, { eval: "document.querySelectorAll('.pe-tip-info').length", log: true }] },

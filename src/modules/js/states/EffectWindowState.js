@@ -480,6 +480,7 @@ export class EffectWindowState extends ActionState {
             }
             return el('li', { class: 'pe-order-slot', dataset: { entry: entryId } }, [
                 el('div', { class: 'pe-order-card' }, [card, el('span', { class: 'pe-order-no' }, [String(index + 1)])]),
+                // 順番の並べ替えのカードは幅 72〜84 px でカード上の名前が読めないので、英語名のキャプションを残す（015 §7）
                 el('span', { class: 'pe-picker-name' }, [name]),
                 forced,
                 moves,

@@ -5,6 +5,7 @@
  * 見本の steps: click（css。nth 番目）/ clickText（ステータスバーのボタンの文字）/ cellClick（区域）/ notify（[通知名, args]）/ wait。
  * クエリ: ?sample=three-players-advanced|two-players-standard-6col、?theme=dark（BGA 風の枠だけが変わる）、?layout=narrow|wide（narrow = パネルをゲームの上へ。
  *   指定が無ければ幅 980 px 未満で narrow）、?touch=1、?spectator=1、?fame=1、?tools=1（開発用のボタン）、?demo=select|dpad|move、
+ *   ?demo=faces（P・R・T の全 163 面を 300 px と 150 px で並べる。&from=0&count=30 で一部だけ。015 §9）、?pseudo=1（`_()` の代用品が文を約 1.4 倍の長さにする。ドイツ語などの長い訳の確認用）、
  *   ?state=<samples/states/ の見本名>（状態の操作 UI。BGA の statusBar / actions / dialogs / gameArea は代用品。steps で操作を再生する。?nosteps=1 で再生しない）
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -59,8 +60,21 @@ window.addEventListener('unhandledrejection', (e) => {
     }
 });
 
-// BGA のグローバルの代用
-window._ = (/** @type {string} */ s) => s;
+// BGA のグローバルの代用。?pseudo=1 は文を約 1.4 倍の長さにする（[Maya] などの記号は壊さない。単語が少ない短い文は文字を足す）
+/** @param {string} s @returns {string} */
+function pseudo(s) {
+    const target = Math.ceil(s.length * 1.4);
+    const words = s.split(' ');
+    if (words.length < 3) {
+        return s + s.slice(0, target - s.length);
+    }
+    let out = s;
+    for (let i = 0; out.length < target; i++) {
+        out += ` ${words[i % words.length]}`;
+    }
+    return out;
+}
+window._ = params.get('pseudo') === '1' ? pseudo : (/** @type {string} */ s) => s;
 
 const raw = await (await fetch(`./samples/${sampleName}.json`)).json();
 const me = raw._me ?? null;
@@ -184,6 +198,36 @@ const addTool = (/** @type {string} */ label, /** @type {() => void} */ fn) => {
 };
 const myArea = () => view.areas.get(view.m.me ?? -1);
 
+/** 全部の面を 300 px と 150 px で並べる（015 §9）。ラベルにカードのキー */
+async function facesDemo() {
+    const { SPRITES } = await import('../../src/modules/js/cards/sprites.js');
+    const { createCard } = await import('../../src/modules/js/cards/CardView.js');
+    const from = Number(params.get('from') ?? 0);
+    const count = Number(params.get('count') ?? 1000);
+    const keys = Object.keys(SPRITES.cards).filter((k) => /^(P|R|T)\d/.test(k)).slice(from, from + count);
+    const area = /** @type {HTMLElement} */ (document.getElementById('game_play_area'));
+    area.replaceChildren();
+    const grid = document.createElement('div');
+    grid.id = 'pv-faces';
+    grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;padding:12px;background:#0a1122;color:#9aa9c1;font-size:12px';
+    for (const key of keys) {
+        const cell = document.createElement('div');
+        cell.style.cssText = 'display:flex;gap:8px;align-items:flex-start';
+        cell.dataset.key = key;
+        for (const w of [300, 150]) {
+            const card = createCard(env, key, {});
+            card.style.width = `${w}px`;
+            cell.append(card);
+        }
+        const label = document.createElement('span');
+        label.textContent = key;
+        label.style.cssText = 'writing-mode:vertical-rl';
+        cell.append(label);
+        grid.append(cell);
+    }
+    area.append(grid);
+}
+
 const demos = {
     select() {
         // 通信確立の候補（選べる / 売却すれば選べる）。タップで選択中の太線
@@ -221,6 +265,9 @@ addTool('clear', () => {
     myArea()?.actions.setSelectable(null);
 });
 const demo = params.get('demo');
+if (demo === 'faces') {
+    await facesDemo();
+}
 if (demo !== null && demo in demos) {
     requestAnimationFrame(() => setTimeout(() => /** @type {Record<string, () => void>} */ (demos)[demo](), 300));
 }

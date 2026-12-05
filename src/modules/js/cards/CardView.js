@@ -1,10 +1,11 @@
 /**
  * カードの要素を作る（仕様書 012 §4.1、§12）。スプライトは % で当てる。縦横比はクラスで決め、角の丸みは画像の透過に任せる。
- * スプライトが読めなかったときのため、カード名の文字を背面に置く（012 エッジケース「画像の読み込み失敗」）。
+ * スプライトが読めなかったときのため、カード名の文字を背面に置く（012 エッジケース「画像の読み込み失敗」。文字の層を重ねるカードは層がそれを兼ねる。015 §5）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { applySprite, cardSprite } from './sprite-layout.js';
 import { cardInfo } from './card-text.js';
+import { createFaceText } from './card-face-text.js';
 import { el } from '../ui/dom.js';
 
 /**
@@ -41,6 +42,12 @@ export function createCard(env, key, opts = {}) {
     class: ['pe-card', landscape ? 'pe-card-landscape' : 'pe-card-portrait', ...(opts.classes ?? [])].join(' '),
     dataset: { key, name: info?.name ?? key },
   }, [face]);
+  // 文字なしの面の上に、翻訳できる名前・効果文を重ねる（仕様書 015 §5）。重ねたカードは名前の文字の背面フォールバックをやめる
+  const text = opts.back === true ? null : createFaceText(env, key);
+  if (text !== null) {
+    node.classList.add('pe-card-faced');
+    node.append(text);
+  }
   return node;
 }
 

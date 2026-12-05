@@ -847,6 +847,101 @@ body {
     background-repeat: no-repeat;
 }
 
+/* 文字を重ねるカード（P・R・T）は、文字の層が画像の読み込み失敗のフォールバックを兼ねる（015 §5） */
+.pe-card-faced::before {
+    content: none;
+}
+
+/* ---- カード面の文字の層（015 §5）。層の幅 = カードの幅。文字は cqw（層の幅に比例）で最大を指定し、--pe-fit（0.4〜1）で枠に収める。
+   紙のカードと同じ縮尺の文字なので 12 px 未満になる（check:ui の 5 番の例外。全文はツールチップ）。書体は BGA の既定 ---- */
+.pe-face-text {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    container-type: inline-size;
+    pointer-events: none;
+    user-select: none;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.pe-ft {
+    --pe-ft-size: 5.5;
+    --pe-ft-lh: 1.25;
+
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+
+    --pe-fit: var(--pe-fit-l, 1);
+
+    font-size: calc(var(--pe-fit) * var(--pe-ft-size) * 1cqw);
+    line-height: var(--pe-ft-lh);
+    color: #fff;
+}
+
+.pe-ft-pending {
+    visibility: hidden;
+}
+
+/* 縮小率は層（カード）の幅で使い分ける: 260 px 以上 = 大、125〜259 px = 中、125 px 未満 = 小（card-face-text.js の測る幅と合わせる） */
+@container (max-width: 259px) {
+    .pe-ft {
+        --pe-fit: var(--pe-fit-m, 1);
+    }
+}
+
+@container (max-width: 124px) {
+    .pe-ft {
+        --pe-fit: var(--pe-fit-s, 1);
+    }
+}
+
+/* 名前: 領域の中で縦に中央。長い名前は縮めて収め、1 行で収まらない長さ（疑似翻訳など）は 2 行にする */
+.pe-ft-name,
+.pe-ft-rname,
+.pe-ft-aname {
+    --pe-ft-size: 7;
+    --pe-ft-lh: 1.1;
+
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+}
+
+.pe-ft-name {
+    color: #000;
+}
+
+/* 褒賞: 金色（原本の文字の色を測った (170, 126, 32)）。中央揃え */
+.pe-ft-rname,
+.pe-ft-compare {
+    justify-content: center;
+    text-align: center;
+    color: #aa7e20;
+}
+
+.pe-ft-compare {
+    --pe-ft-size: 4.5;
+}
+
+/* 衛星カード（88 × 63 mm）は、紙の文字の実寸が P と揃う大きさ */
+.pe-face-satellite .pe-ft-effect {
+    --pe-ft-size: 4.2;
+}
+
+/* 測定用: 画面外・見えない。測る層は JS が基準の幅 1000 px で置く */
+.pe-ft-measure {
+    position: fixed;
+    top: 0;
+    left: -20000px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
 /* ---- 操作の見た目（1 つの言語。014 §6.1）。カード・ロケット（土台の衛星カード）・アクションカード・コマに同じ意味で使う ----
    pe-can = 選べる / pe-can-sell = 売却すれば選べる / pe-picked = 選択中 / pe-off = 今は選べない / pe-subject = 問いの対象。点滅しない。
    角は画像の透過で丸い。輪郭だけ border-radius（幅の約 4.2 %）で描き、box-shadow・outline でカードの大きさをずらさない。 */
@@ -903,7 +998,7 @@ body {
     filter: brightness(0.7);
 }
 
-/* 手札（014 §2.3）: 折り返す。重ねない・横スクロールしない。中身は中央寄せ。カードの下に英語名のキャプション（2 行まで） */
+/* 手札（014 §2.3）: 折り返す。重ねない・横スクロールしない。中身は中央寄せ。名前はカードの上の文字で出る（キャプションは無い。015 §7） */
 .pe-hand {
     position: relative;
     display: flex;
@@ -932,7 +1027,7 @@ body {
     width: var(--pe-hand-w);
 }
 
-/* カードの下の英語名（手札・自分のアクションカード）。2 行ぶんの高さを確保して、行の下端をそろえる */
+/* カードの下の英語名（自分のアクションカード。アクションカードは印刷版のままなので残す。015 §7）。2 行ぶんの高さを確保して、行の下端をそろえる */
 .pe-card-name {
     width: 100%;
     max-height: 30px;
@@ -1164,18 +1259,6 @@ body {
     opacity: 0.4;
 }
 
-/* 燃料ゲージ: 横一列のスロット（左が初期燃料庫）+ Fuel R / C。燃料切れは枠の外に Out of fuel（012 §4.3） */
-.pe-fuel-piece {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 14px;
-    height: 16px;
-    background-repeat: no-repeat;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-
 .pe-sat-used {
     display: inline-flex;
     gap: 2px;
@@ -1214,12 +1297,6 @@ body {
     right: 4px;
     z-index: 2;
 }
-
-.pe-fuel-slot {
-    position: absolute;
-    pointer-events: none;
-}
-
 
 .pe-paper-used {
     position: absolute;
@@ -1298,17 +1375,6 @@ body {
 
 .pe-cap-warn {
     color: var(--pe-warn);
-}
-
-.pe-fuel-on-paper {
-    z-index: 3;
-    width: 12%;
-    height: auto;
-    aspect-ratio: 80 / 96;
-}
-
-.pe-sat-card .pe-fuel-on-paper {
-    width: 7%;
 }
 
 /* ---- 10 プレイヤーの領域（014 §2.3・§2.4） ---- */
@@ -1560,6 +1626,12 @@ body {
     background-repeat: no-repeat;
 }
 
+.pe-ft .pe-glyph {
+    width: calc(1.2em * var(--pe-glyph-aspect, 1));
+    height: 1.2em;
+    vertical-align: -0.25em;
+}
+
 /* 予算: 原本がないので、マヤのアイコンに四角い枠を重ねて代用する（印刷では予算を四角い枠付きのマヤで表す） */
 .pe-glyph-framed {
     border: 2px solid currentcolor;
@@ -1594,7 +1666,7 @@ body {
 
 /* document.body 直下（BGA の zoom / transform の外）。BGA 標準のツールチップに合わせた見た目（卓ではなく BGA の枠の側）。位置と大きさは Tips.js が決める */
 .pe-tip {
-    --pe-tip-img: 220px;
+    --pe-tip-img: 300px;
 
     position: fixed;
     z-index: 9100;
@@ -1632,6 +1704,7 @@ html[data-theme="dark"] .pe-tip {
 }
 
 .pe-tip-img {
+    position: relative;
     flex: 0 0 auto;
     width: var(--pe-tip-img);
     aspect-ratio: 715 / 999;
@@ -1645,6 +1718,18 @@ html[data-theme="dark"] .pe-tip {
 .pe-tip-body {
     flex: 1 1 0;
     min-width: 0;
+}
+
+/* narrow: 画像を文の上に置く（015 §6） */
+.pe-tip-narrow .pe-tip-card {
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.pe-tip-narrow .pe-tip-body {
+    flex: 0 0 auto;
+    width: 100%;
 }
 
 .pe-tip-name {
@@ -1707,6 +1792,16 @@ html[data-theme="dark"] .pe-tip-stat-label {
 
 .pe-tip-facts dd {
     margin: 0;
+}
+
+/* narrow で画像を左・文を右にするとき（文の幅が狭い）: 見出しの語と値を縦に並べる */
+.pe-tip-compact .pe-tip-facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.pe-tip-compact .pe-tip-facts dd {
+    margin: 0 0 4px;
 }
 
 .pe-tip-effect {
@@ -1967,7 +2062,7 @@ html[data-theme="dark"] .pe-tip-facts dt {
 
 /* ---- 13 操作 UI（仕様書 008、012 §6）。カードの行・衛星の選択・効果の問い・名声の内訳 ---- */
 
-/* カードを並べて選ぶ部品（ドラフト・企画の引いたカードなど。手札と同じ大きさ + 英語名のキャプション。014 §5） */
+/* カードを並べて選ぶ部品（ドラフト・企画の引いたカードなど。手札と同じ大きさ。014 §5） */
 .pe-picker {
     display: flex;
     flex-wrap: wrap;
@@ -1986,12 +2081,6 @@ html[data-theme="dark"] .pe-tip-facts dt {
     width: var(--pe-picker-w, 84px);
 }
 
-.pe-picker-card {
-    position: relative;
-    flex: none;
-    width: var(--pe-picker-w, 84px);
-}
-
 .pe-picker-name {
     width: 100%;
     max-height: 30px;
@@ -2001,6 +2090,12 @@ html[data-theme="dark"] .pe-tip-facts dt {
     text-align: center;
     overflow-wrap: anywhere;
     color: var(--pe-ink-dim);
+}
+
+.pe-picker-card {
+    position: relative;
+    flex: none;
+    width: var(--pe-picker-w, 84px);
 }
 
 .pe-picker-empty {

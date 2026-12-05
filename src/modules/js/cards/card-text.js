@@ -5,6 +5,7 @@
  */
 import { CARD_INFO } from './card-info.js';
 import { escapeHtml } from '../ui/dom.js';
+import { faceGroup } from './card-face-text.js';
 import { pieceSprite } from './sprite-layout.js';
 import { symbolsToHtml } from './text-symbols.js';
 
@@ -118,8 +119,10 @@ export const GEAR_PATH = 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.5 5.2v-
 const GEAR_SVG = `<svg class="pe-tip-gear" viewBox="0 0 24 24" aria-hidden="true"><path d="${GEAR_PATH}" transform="scale(.9) translate(1.3 1.3)" fill="currentColor"/></svg>`;
 
 /**
- * ツールチップの本文（HTML 文字列。値は escape 済み。014 §7）。
- * 名前 → アイコンつきの数値の行（コスト・名声・燃料庫）→ 種類・効果のタイミング・タイプ・稼働条件（アイコン + 語）→ 英語の効果文。
+ * ツールチップの本文（HTML 文字列。値は escape 済み。014 §7、015 §6）。
+ * 文字を重ねたカード（P・R・T）は、名前・効果文・コスト・名声・比較の説明が拡大した画像に出るので、ここには出さない（B.1: 同じ情報を繰り返さない）。
+ * 欄に残すのは、カードに書いていないこと: 種類・効果のタイミング・タイプ・稼働条件の語、燃料庫の数、褒賞の名声の並び。
+ * アクション（印刷版の画像のまま）とミッションは名前・数値・効果文を出す。
  * @param {string} key
  * @param {(file: string) => string} imgUrl 画像ファイル名 → URL
  * @returns {string}
@@ -145,18 +148,12 @@ export function cardTextHtml(key, imgUrl) {
     }
   };
   if (c.group === 'project') {
-    stat(icon('Maya'), _('Cost'), c.cost);
-    stat(FAME_SVG, _('Fame'), c.fame);
     stat(icon('Fuel'), _('Fuel slots'), c.fuelSlots);
     row(_('Type'), typeLabels()[c.type ?? ''] ?? c.type, icon(c.type ?? ''));
   } else if (c.group === 'satellite') {
-    const s = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
-    stat(icon('Maya'), _('Launch cost'), s.launchCost);
-    stat(FAME_SVG, _('Fame'), c.fame);
     stat(icon('Fuel'), _('Fuel slots'), c.fuelSlots);
   } else if (c.group === 'reward') {
     const r = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
-    row(_('Compared by'), r.compare);
     row(_('Fame by rank (1st / 2nd / 3rd / 4th)'), Array.isArray(r.points) ? r.points.join(' / ') : '', FAME_SVG);
   } else if (c.group === 'mission') {
     const m = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
@@ -167,13 +164,16 @@ export function cardTextHtml(key, imgUrl) {
     row(_('Effect type'), kindLabels()[c.kind ?? ''] ?? c.kind, c.kind === 'ACTIVATED' ? GEAR_SVG : '');
     row(_('Condition'), c.active === 'ACTIVE_ONLY' ? _('Active satellites only') : _('Any satellite'));
   }
-  let text = c.text ?? '';
-  if (c.group === 'action') {
+  const overlaid = faceGroup(key) !== null;
+  let text = '';
+  if (c.group === 'action' && !overlaid) {
     const a = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
     text = `${a.main}\n${_('Action Selection Bonus')}: ${a.bonus}`;
+  } else if (!overlaid) {
+    text = c.text ?? '';
   }
   const name = c.group === 'action' ? `${/** @type {any} */ (c).numeral} ${c.name}` : c.name;
-  return `<div class="pe-tip-name">${escapeHtml(name)}</div>`
+  return (overlaid ? '' : `<div class="pe-tip-name">${escapeHtml(name)}</div>`)
     + (stats.length > 0 ? `<ul class="pe-tip-stats">${stats.join('')}</ul>` : '')
     + (rows.length > 0 ? `<dl class="pe-tip-facts">${rows.join('')}</dl>` : '')
     + (text === '' ? '' : `<p class="pe-tip-effect">${effectTextHtml(text, imgUrl)}</p>`);
