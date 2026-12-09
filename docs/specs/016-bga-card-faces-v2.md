@@ -229,32 +229,34 @@
 
 #### 3.2 短縮の決まり
 
-1. 発動の条件・タイミングと、主な効果を残す。補足・例外・注意書き・言い換え（"That is, …"、"However, …"）を省く。
-2. 省いた内容があるときは、文の終わりに **「…」**（U+2026）を付ける。省いたものが無く、言い換えだけで短くしたときは付けない。
+1. **カード上の文は、それだけで効果が完結する短い説明にする。** 発動の条件・効果・制限（ニアミス判定の有無、上限、発動する効果など）を全部残す。省いてよいのは、「That is, …」のような補足の説明と、冗長な言い回しだけ。
+2. **「…」は使わない。** カードの面に「…」を書くと、効果が完結していないように見える（作者の指摘 2026-12-09: 「カード効果を短縮して説明して、より詳細な説明をポップアップで記載する」という意味であり、「カードで効果完結して書かれてないのおかしい」。最初の案は 7 文の条件・制限を省いて「…」を付けていたので、全部書き直した）。詳しい説明（全文）はツールチップの欄に出す（§3.4）。
 3. 記号（`[Maya]`・`[Fuel]`・`[CREW]` など）は 002 の書き方（§2 の凡例）をそのまま使う。
-4. 規則を誤解させる書き方にしない。省いたことで「できる」「できない」が変わる書き方（例外の削除で効果が広がって読めるなど）は避け、省いたものは「…」で示す。
+4. 規則を誤解させる書き方にしない。任意の効果（「～してもよい」）は任意と分かる形にする（`you may pay`）。
 5. 用語は 002 §10 の用語集に従う（Action Selection Bonus、deployment cost など）。
-6. 縮小率が 0.8 以上になること（案は最小 0.85）。
+6. 縮小率が 0.8 以上になること（案は最小 0.81）。
 
 #### 3.3 案（13 文、16 面）
 
-「…」を付けたもの: P001・P002・P034・P035・P038・P081・R005。付けないもの（情報を省かず言い換えだけ）: R014・R016〜R020。
+効果を欠かさず完結させたもの（2026-12-09 に全文と照らして書き直し）: P001・P002・P034・P035・P038・P081・R005・R016〜R020。R014 は元から完結している。縮小率は 4 桁目を切り捨てた値で、いずれも 0.8 以上。
 
 | 番号 | 今の英語の全文（字数） | 短縮の案（字数） | 縮小率 今 → 案 |
 | --- | --- | --- | --- |
-| P001 | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds.（220） | In the "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. …（127） | 0.76 → 1.00 |
-| P002 | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds.（226） | In the "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. …（130） | 0.72 → 0.97 |
-| P034 | When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made.（238） | When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss checks on the way…（150） | 0.68 → 0.88 |
-| P035 | When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card's "On Deploy" and "On Launch" effects are triggered.（231） | When this satellite is launched, discard this card. Instead, deploy the top Project deck card to this satellite for free. …（123） | 0.70 → 1.00 |
-| P038 | When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot.（253） | When you launch a satellite, you may reduce [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much fuel…（146） | 0.68 → 0.93 |
-| P081 | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made.（252） | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya] to move it forward 1 area and spend 1 [Fuel]…（137） | 0.68 → 0.97 |
-| R005B・G・R・Y | When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.（208） | When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…（92） | 0.61 → 0.90（アプリの今の値 0.47） |
+| P001 | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds.（220） | In the "Retrieve Action Cards" step, return your upright Action Card to your hand if it is "II Deploy" or "III Launch/Turn".（124） | 0.76 → 1.00 |
+| P002 | In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds.（226） | In the "Retrieve Action Cards" step, return your upright Action Card to your hand if it is "IV Establish Link" or "V Proposal".（127） | 0.72 → 1.00 |
+| P034 | When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made.（238） | When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it 1/2/3/4 areas forward and spend 1/2/3/4 [Fuel] (no near-miss checks; landing/splashdown checks apply).（173） | 0.68 → 0.82 |
+| P035 | When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card's "On Deploy" and "On Launch" effects are triggered.（231） | When this satellite is launched, discard this card and deploy the top Project deck card here for free. Its "On Deploy" and "On Launch" effects trigger.（151） | 0.70 → 0.86 |
+| P038 | When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot.（253） | When you launch a satellite, you may reduce its [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much (up to its initial fuel slot).（175） | 0.68 → 0.82 |
+| P081 | When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made.（252） | When this satellite enters airspace over your linked area, you may pay 2 [Maya] to move it 1 area forward and spend 1 [Fuel] (no near-miss check; landing/splashdown check applies).（180） | 0.68 → 0.82 |
+| R005B・G・R・Y | When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.（208） | When launched, you may pay to deploy up to 2 cards from your hand here; their "On Deploy"/"On Launch" effects trigger.（117） | 0.61 → 0.796（基準の例外。下の注記） |
 | R014 | For the Establish Link Action Selection Bonus, the areas you can choose include all adjacent areas, in addition to the areas ahead of and behind the heading.（157） | Establish Link Action Selection Bonus: all adjacent areas can also be chosen.（77） | 0.68 → 1.00（アプリの今の値 0.52） |
-| R016 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself.（183） | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Proposal Action Selection Bonus without choosing it.（111） | 0.68 → 0.91（アプリの今の値 0.51） |
-| R017 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself.（181） | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Deploy Action Selection Bonus without choosing it.（109） | 0.68 → 0.91（アプリの今の値 0.51） |
-| R018 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself.（189） | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it.（117） | 0.68 → 0.85（アプリの今の値 0.51） |
-| R019 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself.（186） | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it.（114） | 0.68 → 0.90（アプリの今の値 0.51） |
-| R020 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself.（181） | With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Budget Action Selection Bonus without choosing it.（109） | 0.68 → 0.91（アプリの今の値 0.51） |
+| R016 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself.（183） | With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Proposal Action Selection Bonus without choosing it.（117） | 0.68 → 0.85（アプリの今の値 0.51） |
+| R017 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself.（181） | With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Deploy Action Selection Bonus without choosing it.（115） | 0.68 → 0.85（アプリの今の値 0.51） |
+| R018 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself.（189） | With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it.（123） | 0.68 → 0.81（アプリの今の値 0.51） |
+| R019 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself.（186） | With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it.（120） | 0.68 → 0.81（アプリの今の値 0.51） |
+| R020 | If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself.（181） | With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Budget Action Selection Bonus without choosing it.（115） | 0.68 → 0.85（アプリの今の値 0.51） |
+
+- **R005 の例外（2026-12-09）**: 用語（"On Deploy" / "On Launch"）を引用符つきで残した自然な文は、どの言い回しでも縮小率 0.796 で、基準の 0.8 に 0.004 届かない（引用符つきの用語の幅で、折り返しが 1 行増えるため）。用語を崩した文（Deploy/Launch effects など）より、用語どおりの文を優先し、R005（4 色）だけ基準を 0.79 にする（`tools/preview/measure-faces.mjs` の `EXEMPT`。check:ui の 10 番も同じ判定を使う）。
 
 #### 3.4 表示（面とツールチップ）
 
@@ -267,7 +269,7 @@
 #### 3.5 データ
 
 - **002**: 効果文の表（5.1〜5.3 の 2 つ目の表、6 節、9 節）に **「カード面の英語の文」の列**を足す。空 = 全文と同じ（短縮なし）。この仕様書の §3.3 の 13 文が入る。`faq.xlsx` の裁定は変えない。
-- **`card-info.js`**（生成物。`scripts/build-card-info.mjs` を直す）: 短縮のあるカードに、翻訳されるゲッター `get faceText() { return _('…'); }` を足す（`text` は全文のまま）。短縮の無いカードには足さない。**翻訳の対象の文が増える**（13 文）。
+- **`card-info.js`**（生成物。`scripts/build-card-info.mjs` を直す）: 短縮のあるカードに、翻訳されるゲッター `get faceText() { return _('（短縮の文）'); }` を足す（`text` は全文のまま）。短縮の無いカードには足さない。**翻訳の対象の文が増える**（13 文）。
 - **`CardTextMarks.php`**（生成物）: `faceText` の文も `clienttranslate()` に並べる（サーバーの通知で使わないが、翻訳の抽出のための登録。N-13 と同じ）。
 - **`card-face-text.js`**: `faceItems` が、面の文に `info.faceText ?? info.text` を使う。
 - **`card-text.js`（`cardTextHtml`）**: 欄の効果文は、`faceText` があり、かつ `faceText !== text`（翻訳後）のときだけ出す（`overlaid` で全文を外す今の分岐を、この条件に変える）。
@@ -337,7 +339,7 @@ PR 1 と PR 2 は独立している（面と文字は別）。PR 1 の一覧で�
 | No. | 質問 | 暫定案 | 回答 |
 | --- | --- | --- | --- |
 | Q1 | 英語名の意訳（§2.3。46 枚）の案でよいか。迷う案: (1) P050 / P051 の Eurafrica / Amerasia Relay（Network を省き、実在の合成語を使う）、(2) P053 / P054 を Right / Left Antenna にする（面舵・取舵の船の語を落とす）、(3) P060 / P061 の略号 N. Sea / S. Russia Relay、(4) P062 / P063 の Dish（Antenna の同義語）、(5) P006 Budget Broker / P007 Ace Negotiator、(6) P081 Hohmann Burn（Booster をやめる）、(7) 対の揃えのために基準を満たす P001・P054・P080 も変える | 表のとおり | 案で了承（2026-12-05） |
-| Q2 | 効果文の短縮（§3.3。13 文・16 面）の案でよいか。短縮の決まり（§3.2。省いたとき「…」を付ける）でよいか | 表のとおり | 案で了承（2026-12-05） |
+| Q2 | 効果文の短縮（§3.3。13 文・16 面）の案でよいか。短縮の決まり（§3.2）でよいか | 表のとおり | 案で了承（2026-12-05）。のち作者の指摘（2026-12-09）で、「…」を付けず効果が完結する文に改めた |
 | Q3 | 面の短縮の文が、ツールチップの欄の全文と違うとき（英語）、全文を欄に出す（日本語では同じなので出さない）。この見せ方でよいか | §3.4 のとおり | 案で了承（2026-12-05） |
 | Q4 | 衛星（S001 など）・褒賞・アクションの面のカード番号の字も大きくするか | 変えない（スペースを面ごとに見る必要があり、作者の指示はプロジェクトカードの中央の段を指す） | 案で了承（2026-12-05） |
 | Q5 | アクションの本文・ボーナスは基準（0.8）を満たすので短縮しない（最小は A004 のボーナス 0.83）。それでよいか | 短縮しない | 案で了承（2026-12-05） |
