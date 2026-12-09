@@ -13,7 +13,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. That is, you can choose "II Deploy" or "III Launch/Turn" in consecutive rounds.'); },
-   get faceText() { return _('In the "Retrieve Action Cards" step, if your upright Action Card is "II Deploy" or "III Launch/Turn", return it to your hand. …'); }
+   get faceText() { return _('In the "Retrieve Action Cards" step, return your upright Action Card to your hand if it is "II Deploy" or "III Launch/Turn".'); }
   },
   "P002": {
    "nameId": "aviation_commander",
@@ -26,7 +26,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('In the Planning Phase "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. That is, you can choose "IV Establish Link" or "V Proposal" in consecutive rounds.'); },
-   get faceText() { return _('In the "Retrieve Action Cards" step, if your upright Action Card is "IV Establish Link" or "V Proposal", return it to your hand. …'); }
+   get faceText() { return _('In the "Retrieve Action Cards" step, return your upright Action Card to your hand if it is "IV Establish Link" or "V Proposal".'); }
   },
   "P003": {
    "nameId": "lonesome_rabbit",
@@ -411,7 +411,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya]. If you do, move this satellite forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss check is made for the areas passed through, but the landing/splashdown check is made.'); },
-   get faceText() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it forward 1/2/3/4 areas and spend 1/2/3/4 [Fuel]. No near-miss checks on the way…'); }
+   get faceText() { return _('When this satellite is launched, you may pay 2/3/4/5 [Maya] to move it 1/2/3/4 areas forward and spend 1/2/3/4 [Fuel] (no near-miss checks; landing/splashdown checks apply).'); }
   },
   "P035": {
    "nameId": "gamble_system",
@@ -424,7 +424,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When this satellite is launched, discard this card. Instead, deploy the top card of the Project deck to this satellite without paying its deployment cost. The newly deployed card\'s "On Deploy" and "On Launch" effects are triggered.'); },
-   get faceText() { return _('When this satellite is launched, discard this card. Instead, deploy the top Project deck card to this satellite for free. …'); }
+   get faceText() { return _('When this satellite is launched, discard this card and deploy the top Project deck card here for free. Its "On Deploy" and "On Launch" effects trigger.'); }
   },
   "P036": {
    "nameId": "lightweight_frame",
@@ -461,7 +461,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ANY",
    get text() { return _("When you launch a satellite, you may reduce [Fuel] by any amount up to that satellite's loaded fuel. If you do, choose another of your active satellites and recover its fuel by the amount reduced. However, it cannot recover beyond its initial fuel slot."); },
-   get faceText() { return _('When you launch a satellite, you may reduce [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much fuel…'); }
+   get faceText() { return _('When you launch a satellite, you may reduce its [Fuel] by up to its loaded fuel. If you do, another of your active satellites recovers that much (up to its initial fuel slot).'); }
   },
   "P039": {
    "nameId": "sensor_array",
@@ -978,7 +978,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya]. If you do, move this satellite forward 1 area in its heading and spend 1 [Fuel]. However, no near-miss check is made, and the landing/splashdown check is made.'); },
-   get faceText() { return _('When this satellite enters the airspace above an area you have linked, you may pay 2 [Maya] to move it forward 1 area and spend 1 [Fuel]…'); }
+   get faceText() { return _('When this satellite enters airspace over your linked area, you may pay 2 [Maya] to move it 1 area forward and spend 1 [Fuel] (no near-miss check; landing/splashdown check applies).'); }
   },
   "P082": {
    "nameId": "triad_booster",
@@ -1418,7 +1418,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
-   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
+   get faceText() { return _('When launched, you may pay to deploy up to 2 cards from your hand here; their "On Deploy"/"On Launch" effects trigger.'); }
   },
   "R005G": {
    "nameId": "stealth_moon",
@@ -1432,7 +1432,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
-   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
+   get faceText() { return _('When launched, you may pay to deploy up to 2 cards from your hand here; their "On Deploy"/"On Launch" effects trigger.'); }
   },
   "R005R": {
    "nameId": "stealth_moon",
@@ -1446,7 +1446,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
-   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
+   get faceText() { return _('When launched, you may pay to deploy up to 2 cards from your hand here; their "On Deploy"/"On Launch" effects trigger.'); }
   },
   "R005Y": {
    "nameId": "stealth_moon",
@@ -1460,7 +1460,7 @@ export const CARD_INFO = {
    "kind": "ON_LAUNCH",
    "active": "ANY",
    get text() { return _('When launched, you may choose up to 2 Project cards from your hand and pay their deployment costs to deploy them to this satellite. The "On Deploy" and "On Launch" effects of the deployed cards are triggered.'); },
-   get faceText() { return _('When launched, you may pay to deploy up to 2 Project cards from your hand to this satellite…'); }
+   get faceText() { return _('When launched, you may pay to deploy up to 2 cards from your hand here; their "On Deploy"/"On Launch" effects trigger.'); }
   },
   "R006": {
    "nameId": "hammer_phobos",
@@ -1605,7 +1605,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Proposal action yourself.'); },
-   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Proposal Action Selection Bonus without choosing it.'); }
+   get faceText() { return _('With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Proposal Action Selection Bonus without choosing it.'); }
   },
   "R017": {
    "nameId": "retro_europa",
@@ -1619,7 +1619,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Deploy action yourself.'); },
-   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Deploy Action Selection Bonus without choosing it.'); }
+   get faceText() { return _('With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Deploy Action Selection Bonus without choosing it.'); }
   },
   "R018": {
    "nameId": "scallop_europa",
@@ -1633,7 +1633,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Establish Link action yourself.'); },
-   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it.'); }
+   get faceText() { return _('With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Establish Link Action Selection Bonus without choosing it.'); }
   },
   "R019": {
    "nameId": "concorde_europa",
@@ -1647,7 +1647,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Launch/Turn action yourself.'); },
-   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it.'); }
+   get faceText() { return _('With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Launch/Turn Action Selection Bonus without choosing it.'); }
   },
   "R020": {
    "nameId": "stealth_europa",
@@ -1661,7 +1661,7 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('If [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, you can gain the Action Selection Bonus by paying 3 [Maya], even if you did not choose the Budget action yourself.'); },
-   get faceText() { return _('With [CREW] [DEVICE] [SOFTWARE] deployed, pay 3 [Maya] for Budget Action Selection Bonus without choosing it.'); }
+   get faceText() { return _('With [CREW][DEVICE][SOFTWARE] deployed, you may pay 3 [Maya] for Budget Action Selection Bonus without choosing it.'); }
   },
   "R021": {
    "nameId": "hammer_ganymede",

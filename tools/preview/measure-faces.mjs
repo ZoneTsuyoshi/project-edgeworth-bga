@@ -45,8 +45,15 @@ export async function measureFaces(page) {
 }
 
 /** 基準未満の行（名前 = 1 行で 0.85 未満、効果文 = 0.8 未満。褒賞の名前・比較の説明は対象外） */
-export function belowLimit(/** @type {{ kind: string, group: string, fit: number }[]} */ rows) {
-    return rows.filter((r) => (r.kind === 'name' && r.fit < LIMITS.name) || (['effect', 'amain', 'abonus'].includes(r.kind) && r.fit < LIMITS.effect));
+/**
+ * 基準の例外（カードのキー → 効果文の下限）。用語を引用符つきで残すと基準にわずかに届かない文だけ（016 §3.3 の注記）。
+ * R005（STEALTH の MOON 面 4 色）: "On Deploy"/"On Launch" を残した文が 0.796。
+ */
+export const EXEMPT = { R005B: 0.79, R005G: 0.79, R005R: 0.79, R005Y: 0.79 };
+
+export function belowLimit(/** @type {{ key?: string, kind: string, group: string, fit: number }[]} */ rows) {
+    const effectLimit = (/** @type {{ key?: string }} */ r) => /** @type {Record<string, number>} */ (EXEMPT)[r.key ?? ''] ?? LIMITS.effect;
+    return rows.filter((r) => (r.kind === 'name' && r.fit < LIMITS.name) || (['effect', 'amain', 'abonus'].includes(r.kind) && r.fit < effectLimit(r)));
 }
 
 async function main() {

@@ -100,7 +100,8 @@ export function chipInfo(key) {
  * @returns {string}
  */
 export function effectTextHtml(text, imgUrl) {
-  return symbolsToHtml(text, (piece) => {
+  // 「Launch/Turn」のように「/」でつながった英単語は、「/」の後で折り返せるようにする（零幅スペース。016 §3.5）
+  return symbolsToHtml(text.replace(/([A-Za-z])\/(?=[A-Za-z])/g, '$1/\u200b'), (piece) => {
     const sprite = pieceSprite(piece);
     if (sprite === null) {
       return null;
