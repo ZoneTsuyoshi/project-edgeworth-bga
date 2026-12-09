@@ -106,6 +106,7 @@ export const HANDLERS = {
   roundStarted(view, a) {
     const m = view.m;
     m.round = int(a.round_no);
+    m.phase = 'PLANNING';
     m.bonusHolders = {};
     for (const id of m.playerOrder) {
       const p = m.players[id];
