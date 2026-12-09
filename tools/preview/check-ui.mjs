@@ -44,7 +44,7 @@ const PSEUDO_STATES = ['none', 'planning', 'deploy-main', 'link-main', 'draft', 
 const PSEUDO_WIDTHS = [390, 1440];
 /** 例外（理由つき。最小に）。[検査の番号, セレクタの正規表現, 理由] */
 const EXCEPTIONS = /** @type {[number, RegExp, string][]} */ ([
-    [5, /\.pe-ft\b/, 'カードの面に重ねた文字（.pe-face-text）は、紙のカードと同じ縮尺で読む文字（手札 104〜150 px では 12 px 未満）。全文は 300 px のツールチップの画像（12 px 相当）で読める（015 §9、Q8）'],
+    [5, /\.pe-ft\b/, 'カードの面に重ねた文字（.pe-face-text）は、紙のカードと同じ縮尺で読む文字（手札 104〜132 px〈narrow・medium〉では 12 px 未満。wide の 220 px ではほぼ 12 px）。全文は 300 px のツールチップの画像（12 px 相当）で読める（015 §9、Q8）'],
 ]);
 
 /** ページの中で動かす検査。違反の配列 { check, selector, value } を返す */
