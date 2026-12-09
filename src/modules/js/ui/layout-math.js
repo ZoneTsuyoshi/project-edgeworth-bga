@@ -159,7 +159,7 @@ export function cardSizes(layout, rootWidth = Number.POSITIVE_INFINITY) {
   }
   const medium = layout === 'medium';
   return {
-    hand: medium ? [132, 184] : [150, 210],
+    hand: medium ? [132, 184] : [220, 307],
     action: medium ? [84, 117] : [92, 129],
     actionOther: [44, 62],
     mission: medium ? [84, 117] : [92, 129],

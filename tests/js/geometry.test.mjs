@@ -154,7 +154,7 @@ test('カードの大きさの名前は小文字にそろえて CSS 変数にす
 });
 
 test('カードの大きさ（014 §2.2 の表）', () => {
-  assert.deepEqual(cardSizes('wide'), { hand: [150, 210], action: [92, 129], actionOther: [44, 62], mission: [92, 129] });
+  assert.deepEqual(cardSizes('wide'), { hand: [220, 307], action: [92, 129], actionOther: [44, 62], mission: [92, 129] });
   assert.deepEqual(cardSizes('medium'), { hand: [132, 184], action: [84, 117], actionOther: [44, 62], mission: [84, 117] });
   // narrow: 手札 104 × 145、ミッション 64 × 90、他プレイヤー 36 × 50。アクションカードは 5 枚が 1 行に入る幅 (W − 24) ÷ 5、上限 64
   assert.deepEqual(cardSizes('narrow', 374), { hand: [104, 145], action: [64, 90], actionOther: [36, 50], mission: [64, 90] });

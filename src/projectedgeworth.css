@@ -36,8 +36,8 @@ body {
     --pe-warn: #ff8f80;
     --pe-ok: #6fdc9a;
     --pe-hex-h: calc(var(--pe-hex-w, 52px) * 503 / 435);
-    --pe-hand-w: 150px;
-    --pe-hand-h: 210px;
+    --pe-hand-w: 220px;
+    --pe-hand-h: 307px;
     --pe-satellite-w: 230px;
     --pe-satellite-other-w: 150px;
     --pe-supply-w: 72px;
