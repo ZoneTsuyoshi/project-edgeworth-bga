@@ -307,6 +307,32 @@ export function format(template, vars) {
 }
 
 /**
+ * 描画を実行し、例外が起きたら復旧の処理に渡す（例外を握りつぶさない。復旧の側で記録する）。
+ * @param {() => void} render
+ * @param {(error: unknown) => void} recover
+ * @returns {boolean} 例外なく終わったか
+ */
+export function runGuarded(render, recover) {
+  try {
+    render();
+    return true;
+  } catch (error) {
+    recover(error);
+    return false;
+  }
+}
+
+/**
+ * 例外を 1 行の文にする（ステータスバー用）。
+ * @param {unknown} error
+ * @returns {string}
+ */
+export function errorText(error) {
+  const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  return text.length > 120 ? `${text.slice(0, 117)}...` : text;
+}
+
+/**
  * 衛星の表示名。形状とプラン（例: `Stealth (Phobos)`）。プルダウン・衛星カードの見出し・メッセージで同じ表記を使う。
  * @param {string | undefined | null} shape HAMMER など
  * @param {string | undefined | null} plan MOON・PHOBOS など

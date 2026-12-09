@@ -16,7 +16,7 @@ import { ChoiceState } from './ChoiceState.js';
 import { el } from '../ui/dom.js';
 import { HandTargets } from './HandTargets.js';
 import { costLine, directionPad } from '../ui/Tray.js';
-import { format, privateOf, sellableHand, sellsWholeHand, sellTotal, validMods } from './logic/common.js';
+import { errorText, format, privateOf, runGuarded, sellableHand, sellsWholeHand, sellTotal, validMods } from './logic/common.js';
 import { modOptionText, modName } from './texts.js';
 import { pressButton } from '../ui/buttons.js';
 
@@ -159,7 +159,33 @@ export class ActionState extends ChoiceState {
 
     // ---- 共通の流れ ----
 
+    /**
+     * 描き直す。描画の途中で例外が起きたら、画面を中途半端なまま止めず、原因をコンソールに出し、ステータスバーに理由と [Reset] を出す
+     * （2026-12-09: 衛星を選んだ直後に例外で止まり、衛星と手札には選択の印、ステータスバーは前の文のまま [Confirm] も出ない状態になった）。
+     */
     refresh() {
+        runGuarded(() => this.renderAll(), (error) => this.recoverFromRenderError(error));
+    }
+
+    /**
+     * 描画の例外からの復旧。選択の印（盤面・手札・衛星）を外し、理由をステータスバーに出して、選択をやり直せるようにする。
+     * 例外は握りつぶさずコンソールに残す。
+     * @param {unknown} error
+     */
+    recoverFromRenderError(error) {
+        console.error('[PE] 操作 UI の描画で例外', this.constructor.name, error);
+        runGuarded(() => {
+            this.clearUi();
+            this.bga.statusBar.removeActionButtons();
+            this.bga.statusBar.setTitle(format(_('Could not display this step (${reason}). Press Reset and choose again'), { reason: errorText(error) }));
+            this.bga.statusBar.addActionButton(_('Reset'), () => {
+                this.reset();
+                this.refresh();
+            }, { color: 'alert' });
+        }, (second) => console.error('[PE] 復旧の描画でも例外', second));
+    }
+
+    renderAll() {
         const view = this.game.view;
         if (view === null) {
             return;

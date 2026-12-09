@@ -77,6 +77,21 @@ export function deployPairs(targets, hand, maya, price) {
 }
 
 /**
+ * 選択を、今の組の一覧に合わせて整える（描画のたびに呼ぶ）。選んだ組が使えなければ衛星を外す。カードが無いときは売却を外す。
+ * 衛星だけを先に選んだ状態（カードなし）は残す（008 §3-6: 衛星から入っても結果は「カード + 衛星」の組）。
+ * @param {{ a: number, b: number, usable: boolean }[]} pairs
+ * @param {Pick<DeploySelection, 'cardId' | 'satId' | 'sell'>} sel
+ */
+export function normalizeSelection(pairs, sel) {
+  if (sel.cardId !== null && sel.satId !== null && pairs.find((p) => p.a === sel.cardId && p.b === sel.satId)?.usable !== true) {
+    sel.satId = null;
+  }
+  if (sel.cardId === null) {
+    sel.sell = [];
+  }
+}
+
+/**
  * 配備の確定内容の見出しと不足の判定。
  * @param {DeployTarget} target
  * @param {string[]} chosenMods

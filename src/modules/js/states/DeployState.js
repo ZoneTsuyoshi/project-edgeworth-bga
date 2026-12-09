@@ -13,7 +13,7 @@ import { projectKey } from '../cards/sprite-layout.js';
 import { ActionState } from './ActionState.js';
 import { canShowPass, format, sideAvailability } from './logic/common.js';
 import {
-    deployActionArgs, deployPairs, deployQuote, deploySecondArgs, deploySecondFrom, deploySelectionFrom, deployStage, deployStageArgs, deployedCards, parseStage, parseTargets, passNeedsBonusChoice, validateDeploy,
+    deployActionArgs, deployPairs, normalizeSelection, deployQuote, deploySecondArgs, deploySecondFrom, deploySelectionFrom, deployStage, deployStageArgs, deployedCards, parseStage, parseTargets, passNeedsBonusChoice, validateDeploy,
 } from './logic/deploy.js';
 import { cardName, costNote, deployBlockedText } from './texts.js';
 
@@ -210,13 +210,7 @@ export class DeployState extends ActionState {
         const area = view.areas.get(me);
         const hand = this.hand;
         const pairs = deployPairs(targets, hand, this.maya, this.price);
-        if (sel.cardId !== null && sel.satId !== null && pairs.find((p) => p.a === sel.cardId && p.b === sel.satId)?.usable !== true) {
-            sel.satId = null;
-        }
-        if (sel.cardId === null) {
-            sel.satId = null;
-            sel.sell = [];
-        }
+        normalizeSelection(pairs, sel);
         const cardAvail = sideAvailability(pairs, 'a', sel.satId);
         const satAvail = sideAvailability(pairs, 'b', sel.cardId);
         const allowedCards = hand.filter((id) => cardAvail.get(id)?.usable === true);
