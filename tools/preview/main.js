@@ -289,6 +289,16 @@ if (statePlan !== null) {
         LinkBonusChoose: () => new LinkState(game, bga, true),
         ProposalKeepChoose: () => new ProposalState(game, bga),
     };
+    // ラウンドトラックの今の段を、その場面のフェイズに合わせる（見本の phase に plan.phase を書けば上書き。効果の窓は盤面の見本のまま）
+    const phaseOfState = /** @type {Record<string, string>} */ ({
+        SetupLaunchPadPlace: 'SETUP', SetupMulligan: 'SETUP', SetupDraftPick: 'SETUP', PlanningPlot: 'PLANNING',
+        DeployMainChoose: 'DEPLOY', LaunchMainChoose: 'LAUNCH_TURN', LaunchBonusChoose: 'LAUNCH_TURN', LinkMainChoose: 'LINK', LinkBonusChoose: 'LINK', ProposalKeepChoose: 'PROPOSAL',
+    });
+    const scenePhase = plan.phase ?? (plan.state === null ? undefined : phaseOfState[plan.state]);
+    if (scenePhase !== undefined) {
+        view.m.phase = scenePhase;
+        view.refreshRound();
+    }
     if (plan.maya !== undefined && view.m.me !== null) {
         view.m.players[view.m.me].maya = plan.maya;
         view.panels.get(view.m.me)?.update({});

@@ -57,3 +57,26 @@ test('入力を書き換えない', () => {
   roundTrackState({ round: 1, phase: 'BUDGET', bonusHolders: holders, playerOrder: ORDER });
   assert.deepEqual(holders, { 1: [30, 10] });
 });
+
+test('通知で今の段が進む: 循環のあとに roundStarted を受けると計画に戻る', async () => {
+  const { HANDLERS } = await import('../../src/modules/js/notifications.js');
+  const calls = [];
+  const view = {
+    m: { round: 2, phase: 'SETUP', bonusHolders: { 2: [10] }, playerOrder: [], players: {} },
+    refreshRound: () => calls.push(view.m.phase),
+    refreshAllPlayers() {},
+    refreshMarks() {},
+  };
+  HANDLERS.roundStarted(view, { round_no: 1 });
+  assert.equal(view.m.phase, 'PLANNING');
+  HANDLERS.phaseStarted(view, { phase: 2 });
+  assert.equal(view.m.phase, 'DEPLOY');
+  HANDLERS.phaseStarted(view, { phase: 'orbit' });
+  assert.equal(view.m.phase, 'ORBIT');
+  HANDLERS.roundStarted(view, { round_no: 3 });
+  assert.equal(view.m.phase, 'PLANNING');
+  assert.equal(view.m.round, 3);
+  HANDLERS.gameEndTriggered(view);
+  assert.equal(view.m.phase, 'END');
+  assert.deepEqual(calls, ['PLANNING', 'DEPLOY', 'ORBIT', 'PLANNING', 'END']);
+});

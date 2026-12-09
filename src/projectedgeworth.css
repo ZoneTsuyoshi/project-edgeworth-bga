@@ -278,15 +278,25 @@ body {
     display: inline-flex;
     gap: 6px;
     align-items: center;
+    position: relative;
     padding: 2px 0 4px;
+    margin-left: 24px;
     border-bottom: 2px solid transparent;
     color: var(--pe-ink);
     cursor: default;
 }
 
+.pe-round-step:first-child {
+    margin-left: 0;
+}
+
+/* 区切りは下線（段の要素の枠）の外、左の余白の中央に置く（左右 12 px ずつ） */
 .pe-round-step + .pe-round-step::before {
     content: "\203A";
-    margin: 0 12px;
+    position: absolute;
+    right: 100%;
+    margin-right: 12px;
+    transform: translateX(50%);
     color: var(--pe-ink-dim);
 }
 
