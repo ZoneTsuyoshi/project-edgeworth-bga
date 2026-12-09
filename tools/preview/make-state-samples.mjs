@@ -111,6 +111,23 @@ sample('deploy-main', {
   args: choice({ hand: HAND, sellValue: 3, targets: deployTargets(), bonus: false, stage: 0, canReset: false }),
   steps: [{ click: '.pe-hand-card[data-id="3"]' }, { click: '.pe-sat[data-sat-id="11"]' }, { click: '.pe-mods .bgabutton' }],
 });
+// 報告（2026-12-09）の再現: 稼働中の衛星に配備コストの起動効果（P021 Fleet Architect）が載っていて、手札に SOFTWARE の P086 がある。
+// 起動の修正の宿主の鍵・cardKey はサーバーが送る形（hostKey は P:<カード番号>、cardKey は nameId）。
+const MODS_HAND = [18, 44, 51, 70, 86, 88];
+const modsTargets = () => {
+  const targets = deployTargets();
+  targets[86] = [11, 12, 14].map((satId) => ({ satId, tier: satId === 11 ? 4 : 2, cost: baseCost(86) + 5, blocked: null, minSales: 0, selectable: true, useMods: { options: [{ hostKey: 'P:21', cardKey: 'fleet_architect', reduction: 2, cost: baseCost(86) + 3 }], all: baseCost(86) + 3 } }))
+    .concat([{ satId: 13, tier: 1, cost: baseCost(86), blocked: null, minSales: 0, selectable: true }, { satId: 15, tier: 5, cost: baseCost(86), blocked: 'full', minSales: 0, selectable: false }]);
+  delete targets[3];
+  return targets;
+};
+sample('deploy-main-mods', {
+  myHand: MODS_HAND,
+  state: 'DeployMainChoose',
+  active: true,
+  args: choice({ hand: MODS_HAND, sellValue: 3, targets: modsTargets(), bonus: false, stage: 0, canReset: false }),
+  steps: [{ click: '.pe-hand-card[data-id="86"]' }, { click: '.pe-sat[data-sat-id="11"]' }],
+});
 sample('deploy-main-sell', {
   state: 'DeployMainChoose',
   active: true,
