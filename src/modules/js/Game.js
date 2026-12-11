@@ -13,6 +13,7 @@ import { LinkState } from './states/LinkState.js';
 import { MulliganState } from './states/MulliganState.js';
 import { PlanningPlot, SetupLaunchPadPlace } from './states/PlacementStates.js';
 import { ProposalState } from './states/ProposalState.js';
+import { definedParams } from './ui/buttons.js';
 import { GameView } from './ui/GameView.js';
 import { MARKS_PREF, setMarksOn } from './ui/marks.js';
 
@@ -50,7 +51,7 @@ export class Game {
             animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
             currentPlayerId: () => (spectator ? null : Number(this.bga.players.getCurrentPlayerId())),
             showMessage: (message) => this.bga.dialogs.showMessage(message, 'info'),
-            addButton: (label, callback, opts = {}) => this.bga.statusBar.addActionButton(label, callback, opts),
+            addButton: (label, callback, opts = {}) => this.bga.statusBar.addActionButton(label, callback, definedParams(opts)),
         };
         // 設定 100（席順の印）。userPreferences が無い環境でも落ちない
         const prefs = this.bga.userPreferences;

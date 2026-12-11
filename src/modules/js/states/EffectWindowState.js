@@ -17,7 +17,7 @@ import { cardInfo, effectTextHtml } from '../cards/card-text.js';
 import { createCard } from '../cards/CardView.js';
 import { keyOfNameId, nameOfNameId } from '../cards/name-id.js';
 import { projectKey } from '../cards/sprite-layout.js';
-import { iconButton, pressButton } from '../ui/buttons.js';
+import { definedParams, iconButton, pressButton } from '../ui/buttons.js';
 import { CardPicker } from '../ui/CardPicker.js';
 import { el, escapeHtml } from '../ui/dom.js';
 import { costLine } from '../ui/Tray.js';
@@ -260,7 +260,7 @@ export class EffectWindowState extends ActionState {
         view.tray.show([{ label: _('Resolve your card effects'), body }]);
         this.bga.statusBar.setTitle(built.title, built.args);
         for (const button of built.buttons) {
-            this.bga.statusBar.addActionButton(button.label, button.run, { color: button.color, disabled: button.disabled, tooltip: button.tooltip });
+            this.bga.statusBar.addActionButton(button.label, button.run, definedParams({ color: button.color, disabled: button.disabled, tooltip: button.tooltip }));
         }
     }
 

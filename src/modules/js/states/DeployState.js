@@ -403,7 +403,7 @@ export class DeployState extends ActionState {
         const reason = RESET_BLOCKED_TEXT();
         this.bga.statusBar.addActionButton(_('Reset'), () => this.resetStage(), {
             color: 'alert',
-            classes: first ? 'pe-bar-undo' : undefined,
+            ...(first ? { classes: 'pe-bar-undo' } : {}),
             disabled: blocked,
             title: blocked ? reason : _('Cancel the first deployment and choose again'),
         });
@@ -478,7 +478,7 @@ export class DeployState extends ActionState {
             this.sel.extra = null;
             this.bonusDeclined = false;
             this.refresh();
-        }, { color: 'alert', classes: first ? 'pe-bar-undo' : undefined });
+        }, { color: 'alert', ...(first ? { classes: 'pe-bar-undo' } : {}) });
     }
 
     /**
@@ -531,7 +531,7 @@ export class DeployState extends ActionState {
         this.bga.statusBar.addActionButton(_('Reset'), () => {
             this.reset();
             this.refresh();
-        }, { color: 'alert', classes: first ? 'pe-bar-undo' : undefined });
+        }, { color: 'alert', ...(first ? { classes: 'pe-bar-undo' } : {}) });
     }
 
     addPass() {

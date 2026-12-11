@@ -18,7 +18,7 @@ import { HandTargets } from './HandTargets.js';
 import { costLine, directionPad } from '../ui/Tray.js';
 import { errorText, format, privateOf, runGuarded, sellableHand, sellsWholeHand, sellTotal, validMods } from './logic/common.js';
 import { modOptionText, modName } from './texts.js';
-import { pressButton } from '../ui/buttons.js';
+import { definedParams, pressButton } from '../ui/buttons.js';
 
 export class ActionState extends ChoiceState {
     /**
@@ -259,7 +259,7 @@ export class ActionState extends ChoiceState {
                 this.handActive = id;
             },
             refresh: () => this.refresh(),
-            addButton: (label, callback, opts) => this.bga.statusBar.addActionButton(label, callback, opts),
+            addButton: (label, callback, opts) => this.bga.statusBar.addActionButton(label, callback, definedParams(opts ?? {})),
         });
         this.handTargets = targets;
         for (const def of this.handDefs) {
