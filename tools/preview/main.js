@@ -60,6 +60,19 @@ window.addEventListener('unhandledrejection', (e) => {
     }
 });
 
+// 受け皿（ActionState の runGuarded）が捕まえた描画の例外は console.error('[PE] …') に出るだけなので、ERROR の行としても書く
+const origConsoleError = console.error.bind(console);
+console.error = (...args) => {
+    origConsoleError(...args);
+    if (typeof args[0] === 'string' && args[0].startsWith('[PE]')) {
+        const box = document.getElementById('pv-log');
+        if (box !== null) {
+            box.hidden = false;
+            box.textContent += `ERROR ${args.map((a) => (a instanceof Error ? `${a.message}\n${a.stack ?? ''}` : String(a))).join(' ')}\n`;
+        }
+    }
+};
+
 // BGA のグローバルの代用。?pseudo=1 は文を約 1.4 倍の長さにする（[Maya] などの記号は壊さない。単語が少ない短い文は文字を足す）
 /** @param {string} s @returns {string} */
 function pseudo(s) {
@@ -131,6 +144,12 @@ const bga = {
          * `destination`（置き場の要素）、`disabled`、`title`（title 属性）、`tooltip`（BGA のツールチップの代わりに data-tooltip）、`classes` を再現する。
          */
         addActionButton: (/** @type {string} */ label, /** @type {() => void} */ fn, /** @type {{ color?: string, disabled?: boolean, classes?: string | string[], destination?: HTMLElement, tooltip?: string, title?: string }} */ opts = {}) => {
+            // 本物の BGA は classes を split するため、値が undefined のキーがあると TypeError になる。「undefined を渡さない」を決まりとして守らせる
+            for (const [key, value] of Object.entries(opts)) {
+                if (value === undefined) {
+                    throw new TypeError(key === 'classes' ? "Cannot read properties of undefined (reading 'split')" : `addActionButton: params.${key} is undefined (do not pass undefined keys)`);
+                }
+            }
             const b = document.createElement('button');
             b.type = 'button';
             // BGA の label は HTML（SVG のアイコンのボタンに使う）

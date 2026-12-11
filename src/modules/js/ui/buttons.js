@@ -25,6 +25,17 @@ export function iconSvg(name) {
 }
 
 /**
+ * 値が undefined のキーを落とした params（`addActionButton` の第 3 引数用）。
+ * 本物の BGA は `classes` を split するので、`classes: undefined` だと TypeError で描画が止まる。undefined は渡さない（仕様書 014）。
+ * @template {Record<string, any>} T
+ * @param {T} params
+ * @returns {Partial<T>}
+ */
+export function definedParams(params) {
+  return /** @type {Partial<T>} */ (Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined)));
+}
+
+/**
  * ボタンの置き方（BGA の `addActionButton` の戻り値は要素。それ以外が返るときは null）。
  * @param {Bga} bga
  * @param {HTMLElement} container
@@ -34,13 +45,13 @@ export function iconSvg(name) {
  * @returns {HTMLElement | null}
  */
 function place(bga, container, label, onClick, opts = {}) {
-  const result = /** @type {unknown} */ (bga.statusBar.addActionButton(label, onClick, {
+  const result = /** @type {unknown} */ (bga.statusBar.addActionButton(label, onClick, definedParams({
     color: 'secondary',
     destination: container,
     disabled: opts.disabled === true,
     title: opts.title,
     classes: opts.on === true ? 'pe-picked' : undefined,
-  }));
+  })));
   const button = result instanceof HTMLElement ? result : null;
   if (button !== null) {
     if (opts.on !== null && opts.on !== undefined) {

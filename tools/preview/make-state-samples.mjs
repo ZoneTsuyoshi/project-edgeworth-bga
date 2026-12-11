@@ -128,6 +128,14 @@ sample('deploy-main-mods', {
   args: choice({ hand: MODS_HAND, sellValue: 3, targets: modsTargets(), bonus: false, stage: 0, canReset: false }),
   steps: [{ click: '.pe-hand-card[data-id="86"]' }, { click: '.pe-sat[data-sat-id="11"]' }],
 });
+// 同じ組で起動の修正のトグルを押して切り替えた後（N-14。on と off の両方の描画で classes に undefined を渡さないこと）
+sample('deploy-main-mods-toggled', {
+  myHand: MODS_HAND,
+  state: 'DeployMainChoose',
+  active: true,
+  args: choice({ hand: MODS_HAND, sellValue: 3, targets: modsTargets(), bonus: false, stage: 0, canReset: false }),
+  steps: [{ click: '.pe-hand-card[data-id="86"]' }, { click: '.pe-sat[data-sat-id="11"]' }, { click: '.pe-mods .bgabutton' }],
+});
 sample('deploy-main-sell', {
   state: 'DeployMainChoose',
   active: true,
