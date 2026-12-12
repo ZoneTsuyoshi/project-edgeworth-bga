@@ -165,6 +165,15 @@ export class EffectWindowState extends ActionState {
         this.clearAssignUi();
     }
 
+    /** 復旧の [Reset]: まだ送っていない手元の入力だけを捨てる（送信中の印と、サーバーから来た状態は残す。確定して送った答えは取り消せない） */
+    reset() {
+        this.values.clear();
+        this.sells.clear();
+        this.orders.clear();
+        this.pickedCards.clear();
+        this.pairPending.clear();
+    }
+
     /** N26: 窓が終わった */
     close() {
         this.questions = [];
@@ -176,7 +185,11 @@ export class EffectWindowState extends ActionState {
         this.bga.statusBar.removeActionButtons();
     }
 
-    refresh() {
+    /**
+     * 描き直しの本体。`ActionState.refresh` が `runGuarded` で包み、例外は `recoverFromRenderError` が受ける。
+     * `refresh()` は上書きしない（N-15）。
+     */
+    renderAll() {
         const view = this.game.view;
         if (view === null) {
             return;

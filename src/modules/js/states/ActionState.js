@@ -179,6 +179,8 @@ export class ActionState extends ChoiceState {
             this.bga.statusBar.removeActionButtons();
             this.bga.statusBar.setTitle(format(_('Could not display this step (${reason}). Press Reset and choose again'), { reason: errorText(error) }));
             this.bga.statusBar.addActionButton(_('Reset'), () => {
+                this.sellMode = null;
+                this.handActive = undefined;
                 this.reset();
                 this.refresh();
             }, { color: 'alert' });
