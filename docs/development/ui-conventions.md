@@ -14,6 +14,7 @@ BGA の Public Alpha の審査（2026-11-27）を受けて作り直した UI（�
 - `#pe-root` の中の `position: fixed` / `sticky`、貼り付くボトムシート、浮いたボタン（bga-jump-to）。
 - 独自の見た目のボタン（`.pe-btn` 系）。ボタンは BGA 標準（`addActionButton`。`ui/buttons.js`）だけ。
 - BGA の `addActionButton` の params に値が `undefined` のキーを入れること（`classes: cond ? 'x' : undefined` など）。本物の BGA は `classes` を split して TypeError になり、描画が止まる。条件で付けるキーは `...(cond ? { classes: 'x' } : {})` にするか、`ui/buttons.js` の `definedParams()` を通す。プレビューの代用品も同じく例外にする（check:ui の 0 番で見つかる。2026-12-11、N-14）。
+- 状態クラス（`ActionState` の派生）で `refresh()` を上書きすること。`refresh()` は描画の例外の保護（`runGuarded`）の入口で、上書きすると例外で画面が止まり、理由も [Reset] も出ない。描き直しの本体は `renderAll()` か `renderEdit()` に書く。tests/js/render-guard.test.mjs が検出する（2026-12-12、N-15）。
 - `title` 属性（ツールチップは `ui/Tips.js`）。
 - 記号の文字のアイコン（✓ ★ ◀ ▶ × など）。アイコンは SVG か CSS。
 - 点滅・ループするアニメーション。
