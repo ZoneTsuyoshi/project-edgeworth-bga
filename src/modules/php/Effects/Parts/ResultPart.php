@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\projectedgeworth\Effects\Parts;
 
+use Bga\Games\projectedgeworth\Effects\DropReason;
 use Bga\Games\projectedgeworth\Effects\Outcome;
 use Bga\Games\projectedgeworth\Effects\Question\Answer;
 use Bga\Games\projectedgeworth\Effects\Question\Field;
@@ -25,6 +26,12 @@ interface ResultPart
 
     /** 対象なし・払えない等で使えないか（使えなければ候補から外す。使用済みにもならない） */
     public function isAvailable(PartCall $call): bool;
+
+    /**
+     * `isAvailable()` が偽のとき、使えない理由（捨てたときのログ N40 に載せる。011 追補 I-27）。既定は対象なし。
+     * R09・R11 は、所持金と売却を無視すれば候補があるときだけ「払えない」を返す。
+     */
+    public function unavailableReason(PartCall $call): DropReason;
 
     /**
      * 選択が要るなら問いのフィールド。なければ空（強制ならば問いを出さずに自動で解決する）。

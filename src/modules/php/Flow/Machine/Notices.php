@@ -602,6 +602,23 @@ final class Notices
     }
 
     /**
+     * N40（保留）: 番が来た効果が使えず、問いを出さずに捨てた（使用済みにならない。011 追補 I-27）。
+     *
+     * @param string $reason `cannotPay` / `noTarget`
+     */
+    public function effectDropped(int $playerId, int|string $card, string $cardName, ?int $satId, string $reason): Notice
+    {
+        return new Notice('effectDropped', self::heldMessage('effectDropped', $reason), $this->player($playerId) + [
+            'card' => $card,
+            'card_name' => $cardName,
+            'sat_id' => $satId,
+            'reason' => $reason,
+            'reason_label' => self::reasonLabel($reason),
+            'i18n' => ['card_name', 'reason_label'],
+        ]);
+    }
+
+    /**
      * N28（保留）: [Skip]（使用済みにしない）。
      */
     public function effectSkipped(int $playerId, string $sourceName): Notice
@@ -641,7 +658,7 @@ final class Notices
         return match ($notice->name) {
             'mayaChanged' => ((int) ($notice->args['delta'] ?? 0)) > 0 ? 'gain' : 'pay',
             'fuelChanged' => ((int) ($notice->args['delta'] ?? 0)) > 0 ? 'use' : 'recover',
-            'cardsDiscarded' => (string) ($notice->args['reason'] ?? ''),
+            'cardsDiscarded', 'effectDropped' => (string) ($notice->args['reason'] ?? ''),
             default => '',
         };
     }
@@ -654,6 +671,9 @@ final class Notices
         return match ($name) {
             'effectUsed' => clienttranslate('${player_name} uses ${source_name}'),
             'effectSkipped' => clienttranslate('${player_name} skips ${source_name}'),
+            'effectDropped' => $variant === 'cannotPay'
+                ? clienttranslate('${player_name} cannot use ${card_name} (not enough Maya)')
+                : clienttranslate('${player_name} cannot use ${card_name} (no target)'),
             'satelliteChanged' => clienttranslate('${player_name} rearranges ${sat_name}'),
             'cardsDrawn' => clienttranslate('${player_name} draws ${count} card(s)'),
             'deckReshuffled' => clienttranslate('The discard pile is shuffled into a new deck'),
@@ -708,6 +728,8 @@ final class Notices
             'orbit' => clienttranslate('orbit'),
             'nearMiss' => clienttranslate('near miss'),
             'deepSea' => clienttranslate('deep sea'),
+            'cannotPay' => clienttranslate('not enough Maya'),
+            'noTarget' => clienttranslate('no target'),
             default => $reason,
         };
     }

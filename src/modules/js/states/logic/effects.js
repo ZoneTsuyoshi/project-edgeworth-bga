@@ -5,7 +5,7 @@
  * 最終検証はサーバー（AnswerValidator）が行う。ここの検証は [Use] を押せるかの目安で、サーバーと同じ条件にそろえてある。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
-import { entriesOf, intList, jsonParam, payState } from './common.js';
+import { costWith, entriesOf, intList, jsonParam, payState, syncMods } from './common.js';
 
 /**
  * @typedef {object} Field
@@ -18,7 +18,7 @@ import { entriesOf, intList, jsonParam, payState } from './common.js';
  *
  * @typedef {object} OrderQuestion
  * @property {'ORDER'} type
- * @property {{ entryId: number, cardKey: string, forced: boolean }[]} entries
+ * @property {{ entryId: number, cardKey: string, forced: boolean, paysMaya: boolean }[]} entries
  * @property {number[]} defaultOrder
  *
  * @typedef {object} EffectQuestion
@@ -60,7 +60,7 @@ export function parseWindow(mine) {
     if (q.type === 'ORDER') {
       questions.push({
         type: 'ORDER',
-        entries: (q.entries ?? []).map((/** @type {any} */ e) => ({ entryId: Number.parseInt(String(e.entryId), 10), cardKey: String(e.cardKey), forced: e.forced === true })),
+        entries: (q.entries ?? []).map((/** @type {any} */ e) => ({ entryId: Number.parseInt(String(e.entryId), 10), cardKey: String(e.cardKey), forced: e.forced === true, paysMaya: e.paysMaya === true })),
         defaultOrder: intList(q.defaultOrder),
       });
     } else if (q.type === 'EFFECT') {
@@ -499,8 +499,52 @@ function deployPairsCost(q, values) {
   if (q.preview.costs === undefined) {
     return 0;
   }
-  return q.fields.filter((f) => f.type === 'PAIRS').flatMap((f) => (Array.isArray(values[f.key]) ? values[f.key] : []))
-    .reduce((sum, pair) => sum + (pairCost(q.preview, pair) ?? 0), 0);
+  return chosenPairCosts(q, values).reduce((sum, c) => sum + c, 0);
+}
+
+/**
+ * 選んでいる組（PAIRS の値の並び）ごとの、今オンにしている起動の修正を引いたコスト（サーバーの preview の値 + `costWith`）。
+ * 使う起動の修正は、同じ鍵を 2 枚に使えない。答えの組の順に、それを使える最初の組へ割り当てる（サーバーの plan() と同じ）。
+ * preview に無い組は null。R09（preview.costs）と R11（preview.links）の両方。
+ * @param {EffectQuestion} q
+ * @param {Record<string, any>} values
+ * @returns {(number | null)[]}
+ */
+export function chosenPairCosts(q, values) {
+  const modsField = q.fields.find((f) => f.type === 'USE_MODS');
+  const chosen = modsField === undefined ? [] : (Array.isArray(values[modsField.key]) ? values[modsField.key].map(String) : []);
+  const used = new Set();
+  /** @type {(number | null)[]} */
+  const out = [];
+  for (const f of q.fields.filter((x) => x.type === 'PAIRS')) {
+    for (const pair of Array.isArray(values[f.key]) ? values[f.key] : []) {
+      const row = pairRow(q.preview, pair);
+      if (row === undefined) {
+        out.push(null);
+        continue;
+      }
+      const keys = (row.useMods?.options ?? []).map((/** @type {{ hostKey: string }} */ o) => o.hostKey).filter((/** @type {string} */ k) => chosen.includes(k) && !used.has(k));
+      keys.forEach((/** @type {string} */ k) => used.add(k));
+      out.push(costWith(Number(row.cost), row.useMods ?? null, keys));
+    }
+  }
+  return out;
+}
+
+/**
+ * 組の preview の行（R09 は [カード, 衛星]、R11 は [衛星, 区域]）。
+ * @param {Record<string, any>} preview
+ * @param {[number, number]} pair
+ * @returns {any}
+ */
+function pairRow(preview, pair) {
+  if (preview.costs !== undefined) {
+    return preview.costs.find((/** @type {any} */ c) => Number(c.card) === Number(pair[0]) && Number(c.sat) === Number(pair[1]));
+  }
+  if (preview.links !== undefined) {
+    return preview.links.find((/** @type {any} */ l) => Number(l.sat) === Number(pair[0]) && Number(l.cell) === Number(pair[1]));
+  }
+  return undefined;
 }
 
 /**
@@ -590,4 +634,79 @@ export function pairCost(preview, pair) {
     return row === undefined ? null : Number(row.cost);
   }
   return null;
+}
+
+// ---- 効果の問い（R09・R11）の起動の修正（USE_MODS。014 §5.1 の追補 I-27） ----
+
+/** 起動の修正の既定を入れた組の印を values に持つキー（欄の key と重ならない） */
+const MODS_FOR = '_modsFor';
+
+/**
+ * 今の入力で決まっている「組」の起動の修正。R09 は選んだ (カード, 衛星) の組（preview.costs の各行の useMods）、
+ * R11 は (衛星, 区域) の組（preview.links の各行の useMods。区域だけの欄・組の欄・候補が 1 つのどれでも）。
+ * 複数の組（R005 の 2 枚）は、options を鍵でまとめる（`all` は使わない）。組が決まっていなければ key = null。
+ * @param {EffectQuestion} q
+ * @param {Record<string, any>} values
+ * @returns {{ key: string | null, mods: import('./common.js').ModsInfo | null }}
+ */
+export function questionMods(q, values) {
+  /** @type {{ key: string, mods: import('./common.js').ModsInfo | null }[]} */
+  const rows = [];
+  const list = (/** @type {any} */ v) => (Array.isArray(v) ? v : []);
+  const pairsField = q.fields.find((f) => f.type === 'PAIRS');
+  if (q.preview.costs !== undefined && pairsField !== undefined) {
+    for (const pair of list(values[pairsField.key])) {
+      const row = q.preview.costs.find((/** @type {any} */ c) => Number(c.card) === Number(pair[0]) && Number(c.sat) === Number(pair[1]));
+      rows.push({ key: `${pair[0]}:${pair[1]}`, mods: row?.useMods ?? null });
+    }
+  } else if (q.preview.links !== undefined) {
+    const links = /** @type {any[]} */ (q.preview.links);
+    const areaField = q.fields.find((f) => f.type === 'AREA');
+    const pair = pairsField === undefined ? undefined : list(values[pairsField.key])[0];
+    let row;
+    if (pair !== undefined) {
+      row = links.find((l) => Number(l.sat) === Number(pair[0]) && Number(l.cell) === Number(pair[1]));
+    } else if (areaField !== undefined) {
+      const cell = values[areaField.key];
+      row = cell === null || cell === undefined ? undefined : links.find((l) => Number(l.cell) === Number(cell));
+    } else if (pairsField === undefined && links.length === 1) {
+      row = links[0];
+    }
+    if (row !== undefined) {
+      rows.push({ key: `${row.sat}:${row.cell}`, mods: row.useMods ?? null });
+    }
+  }
+  if (rows.length === 0) {
+    return { key: null, mods: null };
+  }
+  const key = rows.map((r) => r.key).join('|');
+  const found = rows.flatMap((r) => (r.mods === null ? [] : [r.mods]));
+  if (found.length === 0) {
+    return { key, mods: null };
+  }
+  if (rows.length === 1) {
+    return { key, mods: found[0] };
+  }
+  const options = [...new Map(found.flatMap((m) => m.options).map((o) => [o.hostKey, o])).values()];
+  return { key, mods: { options, all: found.reduce((sum, m) => sum + m.all, 0) } };
+}
+
+/**
+ * 組が決まったとき（選び直したとき）に、起動の修正の既定（下がるものはオン）を values の USE_MODS の欄へ入れ直す。
+ * 同じ組の再描画では、プレイヤーがオフにしたものを保つ（`syncMods`）。USE_MODS の欄が無い問いは何もしない。
+ * @param {EffectQuestion} q
+ * @param {Record<string, any>} values
+ * @returns {{ mods: import('./common.js').ModsInfo | null, chosen: string[] }} 今の組の修正と、使う宿主の鍵
+ */
+export function syncQuestionMods(q, values) {
+  const field = q.fields.find((f) => f.type === 'USE_MODS');
+  if (field === undefined) {
+    return { mods: null, chosen: [] };
+  }
+  const { key, mods } = questionMods(q, values);
+  const sel = { useMods: Array.isArray(values[field.key]) ? values[field.key].map(String) : [], modsFor: values[MODS_FOR] ?? null };
+  syncMods(sel, key, mods);
+  values[field.key] = sel.useMods;
+  values[MODS_FOR] = sel.modsFor;
+  return { mods, chosen: sel.useMods };
 }

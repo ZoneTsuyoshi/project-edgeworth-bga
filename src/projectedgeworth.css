@@ -2559,6 +2559,20 @@ html[data-theme="dark"] .pe-tip-facts dt {
     color: #0a1122;
 }
 
+/* マヤを払う効果のラベル（カードの下。「Mandatory」と同じ作りでマヤのアイコンを足す） */
+.pe-order-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+}
+
+.pe-order-pays {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .pe-order-forced {
     margin-left: 6px;
     padding: 0 6px;

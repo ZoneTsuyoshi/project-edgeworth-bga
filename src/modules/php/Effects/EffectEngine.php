@@ -34,6 +34,7 @@ use Bga\Games\projectedgeworth\Material\CostKind;
 use Bga\Games\projectedgeworth\Material\EffectCatalog;
 use Bga\Games\projectedgeworth\Material\EffectKind;
 use Bga\Games\projectedgeworth\Material\EffectSpec;
+use Bga\Games\projectedgeworth\Material\ResourceSymbol;
 
 /**
  * 効果エンジン: 窓の入口（011 §5-2）。状態 30〜32 は、問いを渡して答えを受けるだけで、プールの収集・衝突の判定・順序・解決は
@@ -521,6 +522,13 @@ final class EffectEngine
             if ($item->stage === 1 && $bound !== null && !$bound[2]->isAvailable($bound[3])) {
                 $item->status = PoolItemStatus::Dropped;
                 $dropped = true;
+                // 使えない効果を黙って消さない（010 N40。再確認 `recheck()` で捨てる場合は出さない。011 追補 I-27）
+                $this->requireState()->addLog(new LogEntry('effectDropped', [
+                    'player_id' => $item->playerId,
+                    'card_key' => $item->cardKey,
+                    'host' => $item->hostKey(),
+                    'reason' => $bound[2]->unavailableReason($bound[3])->value,
+                ]));
             }
         }
 
@@ -729,9 +737,22 @@ final class EffectEngine
                 'entryId' => $i->id,
                 'cardKey' => $i->cardKey,
                 'forced' => !($this->catalog->specFor($i->cardKey)->optional ?? false),
+                'paysMaya' => $this->paysMaya($i->cardKey),
             ], $initial),
             array_map(static fn(PoolItem $i): int => $i->id, $default),
         );
+    }
+
+    /** その効果が番が来たときにマヤを払うか（`touches` に `MayaPay` を含む。`ConflictResolver` が使う値と同じ。011 追補 I-27） */
+    private function paysMaya(string $cardKey): bool
+    {
+        foreach ($this->catalog->specFor($cardKey)->touches ?? [] as $touch) {
+            if ($touch->symbol === ResourceSymbol::MayaPay) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function effectQuestion(PoolItem $item): Question

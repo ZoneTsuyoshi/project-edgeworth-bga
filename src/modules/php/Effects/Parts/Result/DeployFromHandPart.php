@@ -12,6 +12,7 @@ namespace Bga\Games\projectedgeworth\Effects\Parts\Result;
 use Bga\Games\projectedgeworth\Data\ProjectCardRepository;
 use Bga\Games\projectedgeworth\Effects\Context\EffectHost;
 use Bga\Games\projectedgeworth\Effects\Context\GameEvent;
+use Bga\Games\projectedgeworth\Effects\DropReason;
 use Bga\Games\projectedgeworth\Effects\LogEntry;
 use Bga\Games\projectedgeworth\Effects\Outcome;
 use Bga\Games\projectedgeworth\Effects\Parts\AbstractResultPart;
@@ -19,6 +20,7 @@ use Bga\Games\projectedgeworth\Effects\Parts\PartCall;
 use Bga\Games\projectedgeworth\Effects\Query\EffectQueries;
 use Bga\Games\projectedgeworth\Effects\Query\QueryContext;
 use Bga\Games\projectedgeworth\Effects\Query\UseMods;
+use Bga\Games\projectedgeworth\Effects\Runtime\StepMods;
 use Bga\Games\projectedgeworth\Effects\Question\Answer;
 use Bga\Games\projectedgeworth\Effects\Question\Field;
 use Bga\Games\projectedgeworth\Effects\Question\FieldType;
@@ -65,6 +67,12 @@ final class DeployFromHandPart extends AbstractResultPart
     public function isAvailable(PartCall $call): bool
     {
         return $this->candidates($call) !== [];
+    }
+
+    /** 所持金と売却を無視して候補があるのに使えないなら、払えない */
+    public function unavailableReason(PartCall $call): DropReason
+    {
+        return $this->candidates($call, false) !== [] ? DropReason::CannotPay : DropReason::NoTarget;
     }
 
     public function buildFields(PartCall $call): array
@@ -171,7 +179,10 @@ final class DeployFromHandPart extends AbstractResultPart
     {
         $costs = [];
         foreach ($this->candidates($call) as [$cardNo, $satelliteId]) {
-            $costs[] = ['card' => $cardNo, 'sat' => $satelliteId, 'cost' => $this->cost($call, $cardNo, $satelliteId, 0, [])];
+            $cost = $this->cost($call, $cardNo, $satelliteId, 0, []);
+            $options = $this->modOptions($call, $cardNo, $satelliteId, 0);
+            $costs[] = ['card' => $cardNo, 'sat' => $satelliteId, 'cost' => $cost]
+                + ($options === [] ? [] : ['useMods' => StepMods::describe($options, $cost)]);
         }
 
         return ['costs' => $costs];
@@ -188,9 +199,10 @@ final class DeployFromHandPart extends AbstractResultPart
     /**
      * 有効な (カード番号, 衛星 ID) の組（売却を使えば払える組だけ）。
      *
+     * @param bool $checkFunds 偽なら払えるかを見ない（使えない理由の判定用。011 追補 I-27）
      * @return list<array{int, int}>
      */
-    private function candidates(PartCall $call): array
+    private function candidates(PartCall $call, bool $checkFunds = true): array
     {
         $view = $call->ctx->view;
         $playerId = $call->host->playerId;
@@ -216,7 +228,7 @@ final class DeployFromHandPart extends AbstractResultPart
                     continue;
                 }
                 $keys = array_column($this->modOptions($call, $cardNo, $satelliteId, 0), 'hostKey');
-                if ($this->cost($call, $cardNo, $satelliteId, 0, $keys) <= $funds) {
+                if (!$checkFunds || $this->cost($call, $cardNo, $satelliteId, 0, $keys) <= $funds) {
                     $pairs[] = [$cardNo, $satelliteId];
                 }
             }

@@ -121,6 +121,21 @@ final class NoticesTest extends TestCase
         self::assertNotSame('', Notices::actionName(5));
     }
 
+    public function testEffectDroppedIsAHeldNoticeWhoseMessageFollowsTheReason(): void
+    {
+        $pay = $this->notices()->effectDropped(5, 96, 'Link Name', null, 'cannotPay');
+        $none = $this->notices()->effectDropped(5, 'stealth_phobos', 'Stealth Phobos', 3, 'noTarget');
+
+        self::assertSame('effectDropped', $pay->name);
+        self::assertNull($pay->to);
+        self::assertSame('${player_name} cannot use ${card_name} (not enough Maya)', $pay->message);
+        self::assertSame('${player_name} cannot use ${card_name} (no target)', $none->message);
+        self::assertSame(['cannotPay', 'not enough Maya', ['card_name', 'reason_label']], [$pay->args['reason'], $pay->args['reason_label'], $pay->args['i18n']]);
+        self::assertSame([3, 'Player5'], [$none->args['sat_id'], $none->args['player_name']]);
+        self::assertSame('cannotPay', Notices::heldVariant($pay));
+        self::assertSame($none->message, Notices::heldMessage('effectDropped', Notices::heldVariant($none)));
+    }
+
     public function testChoiceDataBuildsTheShapeOf010(): void
     {
         self::assertSame(

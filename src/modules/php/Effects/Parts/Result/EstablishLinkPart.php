@@ -13,6 +13,7 @@ use Bga\Games\projectedgeworth\Board\Adjacency;
 use Bga\Games\projectedgeworth\Board\BoardLayout;
 use Bga\Games\projectedgeworth\Data\LinkRepository;
 use Bga\Games\projectedgeworth\Effects\Context\StagedLinkRequest;
+use Bga\Games\projectedgeworth\Effects\DropReason;
 use Bga\Games\projectedgeworth\Effects\EffectViolation;
 use Bga\Games\projectedgeworth\Effects\LogEntry;
 use Bga\Games\projectedgeworth\Effects\Outcome;
@@ -21,6 +22,7 @@ use Bga\Games\projectedgeworth\Effects\Parts\PartCall;
 use Bga\Games\projectedgeworth\Effects\Query\EffectQueries;
 use Bga\Games\projectedgeworth\Effects\Query\QueryContext;
 use Bga\Games\projectedgeworth\Effects\Query\UseMods;
+use Bga\Games\projectedgeworth\Effects\Runtime\StepMods;
 use Bga\Games\projectedgeworth\Effects\Question\Answer;
 use Bga\Games\projectedgeworth\Effects\Question\Field;
 use Bga\Games\projectedgeworth\Effects\Question\FieldType;
@@ -70,6 +72,12 @@ final class EstablishLinkPart extends AbstractResultPart
     public function isAvailable(PartCall $call): bool
     {
         return $this->candidates($call) !== [];
+    }
+
+    /** 所持金と売却を無視して候補があるのに使えないなら、払えない */
+    public function unavailableReason(PartCall $call): DropReason
+    {
+        return $this->candidates($call, false) !== [] ? DropReason::CannotPay : DropReason::NoTarget;
     }
 
     public function buildFields(PartCall $call): array
@@ -165,7 +173,8 @@ final class EstablishLinkPart extends AbstractResultPart
     {
         $links = [];
         foreach ($this->candidates($call) as [$satelliteId, $cell]) {
-            $keys = array_column($this->modOptions($call, $satelliteId, $cell), 'hostKey');
+            $options = $this->modOptions($call, $satelliteId, $cell);
+            $keys = array_column($options, 'hostKey');
             $plain = $this->cost($call, $satelliteId, $cell, []);
             $links[] = [
                 'sat' => $satelliteId,
@@ -175,7 +184,7 @@ final class EstablishLinkPart extends AbstractResultPart
                 'pioneer' => $plain->pioneer,
                 'special' => $plain->specialCost,
                 'costWithMods' => $this->cost($call, $satelliteId, $cell, $keys)->total(),
-            ];
+            ] + ($options === [] ? [] : ['useMods' => StepMods::describe($options, $plain->total())]);
         }
 
         return ['links' => $links];
@@ -192,9 +201,10 @@ final class EstablishLinkPart extends AbstractResultPart
     /**
      * 有効な (衛星 ID, 区域) の組（衛星 ID・区域の昇順）。最も安く払える使い方（使える起動の修正を全部使う）と、売却を使えば払えるもの。
      *
+     * @param bool $checkFunds 偽なら払えるかを見ない（使えない理由の判定用。011 追補 I-27）
      * @return list<array{int, int}>
      */
-    private function candidates(PartCall $call): array
+    private function candidates(PartCall $call, bool $checkFunds = true): array
     {
         $view = $call->ctx->view;
         $playerId = $call->host->playerId;
@@ -217,7 +227,7 @@ final class EstablishLinkPart extends AbstractResultPart
                     continue;
                 }
                 $keys = array_column($this->modOptions($call, $satelliteId, $cell), 'hostKey');
-                if ($this->cost($call, $satelliteId, $cell, $keys)->total() <= $funds) {
+                if (!$checkFunds || $this->cost($call, $satelliteId, $cell, $keys)->total() <= $funds) {
                     $pairs[] = [$satelliteId, $cell];
                 }
             }

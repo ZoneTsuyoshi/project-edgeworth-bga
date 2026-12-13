@@ -16,7 +16,7 @@ namespace Bga\Games\projectedgeworth\Effects\Question;
 final readonly class Question
 {
     /**
-     * @param list<array{entryId: int, cardKey: string, forced: bool}> $entries ORDER: 順序を選ぶ集合（強制の効果も含める）
+     * @param list<array{entryId: int, cardKey: string, forced: bool, paysMaya: bool}> $entries ORDER: 順序を選ぶ集合（強制の効果も含める）
      * @param list<int> $defaultOrder ORDER: デフォルトの順（007 §6-3）
      * @param array<string, mixed> $cost EFFECT: 代価の表示（kind / amount / tiers / canPay / shortfall / canPayBySelling）
      * @param list<Field> $fields EFFECT: 中身の選択
@@ -38,7 +38,7 @@ final readonly class Question
     }
 
     /**
-     * @param list<array{entryId: int, cardKey: string, forced: bool}> $entries
+     * @param list<array{entryId: int, cardKey: string, forced: bool, paysMaya: bool}> $entries
      * @param list<int> $defaultOrder
      */
     public static function order(array $entries, array $defaultOrder): self
