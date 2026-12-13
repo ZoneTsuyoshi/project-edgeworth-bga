@@ -103,3 +103,26 @@ export function costNote(cost, pay) {
 export function modOptionText(option) {
     return format(_('${name}: cost -${reduction} (${cost})'), { name: nameOfNameId(option.cardKey), reduction: option.reduction, cost: option.cost });
 }
+
+/**
+ * ステータスバーのタイトルに出す、使う起動の修正の文面（例: `Fleet Architect -2`）。
+ * @param {{ cardKey: string, reduction: number }} option
+ * @returns {string}
+ */
+export function modTitleText(option) {
+    return format(_('${name} -${reduction}'), { name: nameOfNameId(option.cardKey), reduction: option.reduction });
+}
+
+/**
+ * タイトルの末尾に足す「 · ${mods}」。使う修正が無いときは空文字。複数は ` · ` でつなぐ。
+ * @param {import('./logic/common.js').ModsInfo | null} mods
+ * @param {string[]} chosen 使う宿主の鍵
+ * @returns {string}
+ */
+export function modsTitleSuffix(mods, chosen) {
+    if (mods === null) {
+        return '';
+    }
+    const used = mods.options.filter((o) => chosen.includes(o.hostKey));
+    return used.length === 0 ? '' : ` · ${used.map(modTitleText).join(' · ')}`;
+}

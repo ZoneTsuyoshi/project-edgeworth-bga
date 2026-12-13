@@ -129,7 +129,7 @@ export function linkActionArgs(sel) {
 /**
  * 確定済みの内容から選択を復元する。
  * @param {any} choice
- * @returns {{ op: string | null, cell: number | null, satId: number | null, sell: number[], useMods: string[] }}
+ * @returns {{ op: string | null, cell: number | null, satId: number | null, sell: number[], useMods: string[], modsFor: string | null }}
  */
 export function linkSelectionFrom(choice) {
   return {
@@ -138,5 +138,6 @@ export function linkSelectionFrom(choice) {
     satId: choice?.sat === undefined ? null : Number.parseInt(String(choice.sat), 10),
     sell: Array.isArray(choice?.sell) ? choice.sell.map(Number) : [],
     useMods: Array.isArray(choice?.useMods) ? choice.useMods.map(String) : [],
+    modsFor: choice?.op === 'link' && choice?.cell !== undefined && choice?.sat !== undefined ? `${Number.parseInt(String(choice.cell), 10)}:${Number.parseInt(String(choice.sat), 10)}` : null,
   };
 }

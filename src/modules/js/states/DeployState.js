@@ -11,11 +11,11 @@
  */
 import { projectKey } from '../cards/sprite-layout.js';
 import { ActionState } from './ActionState.js';
-import { canShowPass, format, sideAvailability } from './logic/common.js';
+import { canShowPass, format, sideAvailability, syncMods } from './logic/common.js';
 import {
     deployActionArgs, deployPairs, normalizeSelection, deployQuote, deploySecondArgs, deploySecondFrom, deploySelectionFrom, deployStage, deployStageArgs, deployedCards, parseStage, parseTargets, passNeedsBonusChoice, validateDeploy,
 } from './logic/deploy.js';
-import { cardName, costNote, deployBlockedText } from './texts.js';
+import { cardName, costNote, deployBlockedText, modsTitleSuffix } from './texts.js';
 
 /** [Reset] を押せない理由（サーバーの REASON_IRREVERSIBLE と同じ文面。翻訳対象にするためリテラルで持つ） */
 const RESET_BLOCKED_TEXT = () => _('You have drawn cards and cannot undo this deployment');
@@ -203,7 +203,7 @@ export class DeployState extends ActionState {
      * @param {import('./logic/deploy.js').DeployTarget[]} targets
      * @param {import('./logic/deploy.js').DeploySelection} sel
      * @param {boolean} second 2 枚目の選択か
-     * @returns {{ chosen: { a: number, b: number } | undefined, pay: ReturnType<typeof import('./logic/common.js').payState> | null }}
+     * @returns {{ chosen: { a: number, b: number } | undefined, pay: ReturnType<typeof import('./logic/common.js').payState> | null, suffix: string }}
      */
     renderPicker(view, targets, sel, second) {
         const me = /** @type {number} */ (view.m.me);
@@ -211,6 +211,9 @@ export class DeployState extends ActionState {
         const hand = this.hand;
         const pairs = deployPairs(targets, hand, this.maya, this.price);
         normalizeSelection(pairs, sel);
+        // 組（カード + 衛星）を選び直したときだけ、起動の修正の既定（下がるものはオン）を入れ直す（014 追補 I-27）
+        const picked = pairs.find((p) => p.a === sel.cardId && p.b === sel.satId);
+        syncMods(sel, picked === undefined ? null : `${picked.a}:${picked.b}`, picked?.data.mods ?? null);
         const cardAvail = sideAvailability(pairs, 'a', sel.satId);
         const satAvail = sideAvailability(pairs, 'b', sel.cardId);
         const allowedCards = hand.filter((id) => cardAvail.get(id)?.usable === true);
@@ -251,7 +254,6 @@ export class DeployState extends ActionState {
         if (chosen !== undefined) {
             const target = chosen.data;
             const quote = deployQuote(target, sel.useMods, { maya: this.maya, price: this.price, sellable: hand.length - 1 });
-            sel.useMods = quote.mods;
             this.costBox({
                 title: format(_('Deploy ${card} to ${sat} (slot ${tier})'), { card: cardName(chosen.a), sat: view.satName(chosen.b), tier: target.tier }),
                 lines: [format(second ? _('Additional deploy cost: ${cost} Maya') : _('Deploy cost: ${cost} Maya'), { cost: quote.cost })],
@@ -277,9 +279,9 @@ export class DeployState extends ActionState {
                     },
                 },
             });
-            return { chosen, pay: quote.pay };
+            return { chosen, pay: quote.pay, suffix: modsTitleSuffix(target.mods, quote.mods) };
         }
-        return { chosen: undefined, pay: null };
+        return { chosen: undefined, pay: null, suffix: '' };
     }
 
     /**
@@ -290,7 +292,7 @@ export class DeployState extends ActionState {
      */
     renderMain(view, mine, targets) {
         const sel = this.sel;
-        const { chosen, pay } = this.renderPicker(view, targets, sel, false);
+        const { chosen, pay, suffix } = this.renderPicker(view, targets, sel, false);
         if (sel.cardId === null || sel.satId === null) {
             // 通常の配備が決まっていないときは、ボーナスの選択を持ち越さない
             this.bonusDeclined = false;
@@ -307,7 +309,7 @@ export class DeployState extends ActionState {
             this.bga.statusBar.setTitle(format(_('${you} will deploy ${card} to ${sat}. Now choose how to use the Action bonus: deploy another card, draw 1 card, or no bonus'), {
                 card: cardName(chosen?.a ?? sel.cardId ?? 0),
                 sat: view.satName(chosen?.b ?? sel.satId ?? 0),
-            }));
+            }) + suffix);
             // 1 枚目をサーバーが先に確定（ステージ）し、2 枚目の候補とコストを返す
             this.bga.statusBar.addActionButton(_('Deploy another card'), () => this.stageFirst(ok), { color: 'primary', disabled: !ok });
             if (mine.canDraw === true) {
@@ -325,7 +327,7 @@ export class DeployState extends ActionState {
                 ? _('${you} must deploy a card to a satellite, or pass. Then you choose how to use the Action bonus')
                 : _('${you} must deploy a card to a satellite, or pass');
             const drawNote = drawing ? `. ${_('You will also draw 1 card')}` : (this.bonusDeclined ? `. ${_('You will not use the bonus')}` : '');
-            this.bga.statusBar.setTitle(selected === '' ? `${hint}. ${this.chooseNext(view, sel)}` : `${hint}${selected}${drawNote}`);
+            this.bga.statusBar.setTitle(selected === '' ? `${hint}. ${this.chooseNext(view, sel)}` : `${hint}${selected}${drawNote}${suffix}`);
             if (stage === 'ready') {
                 this.addConfirm(ok);
                 if (this.isBonus) {
@@ -367,7 +369,7 @@ export class DeployState extends ActionState {
     renderSecond(view, _mine, targets) {
         const sel = this.second;
         const info = this.stageInfo;
-        const { chosen, pay } = this.renderPicker(view, targets, sel, true);
+        const { chosen, pay, suffix } = this.renderPicker(view, targets, sel, true);
         const ok = validateDeploy(sel, { pay, canDraw: false, optional: true }).ok;
         const first = info.first === null
             ? ''
@@ -377,7 +379,7 @@ export class DeployState extends ActionState {
             : format(_('Deploy another card: ${card} to ${sat}'), { card: cardName(chosen.a), sat: view.satName(chosen.b) });
         // [Reset] を押せないときは、理由をタイトルにも出す
         const note = info.canReset ? '' : ` (${RESET_BLOCKED_TEXT()})`;
-        this.bga.statusBar.setTitle(`${first} ${body}${note}`.trim());
+        this.bga.statusBar.setTitle(`${first} ${body}${suffix}${note}`.trim());
         this.bga.statusBar.addActionButton(_('Confirm'), () => {
             if (ok) {
                 this.send('actConfirmDeploy', deploySecondArgs(sel), this.secondChoiceOf(sel));
@@ -450,6 +452,7 @@ export class DeployState extends ActionState {
         sel.satId = null;
         sel.sell = [];
         sel.useMods = [];
+        sel.modsFor = null;
         const drawing = sel.extra?.op === 'draw';
         if (drawing) {
             this.bga.statusBar.setTitle(_('${you} will pass the deployment and draw 1 card (Action bonus). Confirm to finish'));

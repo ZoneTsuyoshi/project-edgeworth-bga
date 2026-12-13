@@ -126,7 +126,7 @@ test('配備: args の解釈、選べる組、送信する引数', () => {
   assert.deepEqual(deployActionArgs({}), { op: 'pass' });
   assert.deepEqual(deployActionArgs({ cardId: 18, satId: 11, sell: [44], useMods: ['P:19'] }), { op: 'deploy', cardId: 18, satId: 11, sell: [44], useMods: '["P:19"]' });
   assert.deepEqual(deployActionArgs({ cardId: 3, satId: 11, sell: [], useMods: [] }), { op: 'deploy', cardId: 3, satId: 11 });
-  assert.deepEqual(deploySelectionFrom({ op: 'deploy', card: 18, sat: 11, sell: [44], useMods: ['P:19'] }), sel({ sell: [44], useMods: ['P:19'] }));
+  assert.deepEqual(deploySelectionFrom({ op: 'deploy', card: 18, sat: 11, sell: [44], useMods: ['P:19'] }), sel({ sell: [44], useMods: ['P:19'], modsFor: '18:11' }));
   assert.equal(deploySelectionFrom({ op: 'pass' }).cardId, null);
   assert.equal(deploySelectionFrom(null).cardId, null);
   assert.equal(deploySelectionFrom(null).extra, null);
@@ -191,7 +191,7 @@ test('配備のステージ: 送る引数（ステージ / S1 の確定）と復
   // S1 の確定済みの内容から 2 枚目を復元
   assert.deepEqual(
     deploySecondFrom({ op: 'staged', extra: { op: 'deploy', card: 18, sat: 11, sell: [51], useMods: ['P:20'] } }),
-    { cardId: 18, satId: 11, sell: [51], useMods: ['P:20'], extra: null },
+    { cardId: 18, satId: 11, sell: [51], useMods: ['P:20'], modsFor: '18:11', extra: null },
   );
   assert.equal(deploySecondFrom({ op: 'staged', extra: { op: 'pass' } }).cardId, null);
   assert.equal(deploySecondFrom({ op: 'staged' }).cardId, null);
@@ -236,7 +236,7 @@ test('打ち上げ / 転回: 候補、向き、送信する引数', () => {
   assert.deepEqual(launchActionArgs({ op: 'launch', satId: 13, dir: 'SE', sell: [], useMods: ['P:36'] }), { op: 'launch', satId: 13, dir: 'SE', useMods: '["P:36"]' });
   assert.deepEqual(launchActionArgs({ op: 'turn', satId: 11, dir: 'NE', sell: [9] }), { op: 'turn', satId: 11, dir: 'NE' });
   assert.deepEqual(launchActionArgs({ op: 'budget' }), { op: 'budget' });
-  assert.deepEqual(launchSelectionFrom({ op: 'turn', sat: 11, dir: 'SW' }), { op: 'turn', satId: 11, dir: 'SW', sell: [], useMods: [] });
+  assert.deepEqual(launchSelectionFrom({ op: 'turn', sat: 11, dir: 'SW' }), { op: 'turn', satId: 11, dir: 'SW', sell: [], useMods: [], modsFor: null });
   assert.equal(launchSelectionFrom({ op: 'pass' }).op, null);
 });
 

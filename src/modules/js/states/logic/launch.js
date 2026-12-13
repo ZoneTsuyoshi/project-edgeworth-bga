@@ -119,7 +119,7 @@ export function launchActionArgs(sel) {
 /**
  * 確定済みの内容から選択を復元する。
  * @param {any} choice
- * @returns {{ op: string | null, satId: number | null, dir: string | null, sell: number[], useMods: string[] }}
+ * @returns {{ op: string | null, satId: number | null, dir: string | null, sell: number[], useMods: string[], modsFor: string | null }}
  */
 export function launchSelectionFrom(choice) {
   const op = typeof choice?.op === 'string' && choice.op !== 'pass' ? choice.op : null;
@@ -129,6 +129,7 @@ export function launchSelectionFrom(choice) {
     dir: typeof choice?.dir === 'string' ? choice.dir : null,
     sell: Array.isArray(choice?.sell) ? choice.sell.map(Number) : [],
     useMods: Array.isArray(choice?.useMods) ? choice.useMods.map(String) : [],
+    modsFor: op === 'launch' && choice?.sat !== undefined ? `launch:${Number.parseInt(String(choice.sat), 10)}` : null,
   };
 }
 
