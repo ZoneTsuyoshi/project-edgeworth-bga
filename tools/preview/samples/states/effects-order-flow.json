@@ -43,7 +43,7 @@
        "entryId": 2,
        "cardKey": "first_penguin",
        "forced": true,
-       "paysMaya": false
+       "paysMaya": true
       },
       {
        "entryId": 3,

@@ -20,6 +20,7 @@ use Bga\Games\projectedgeworth\Material\Hook;
 use Bga\Games\projectedgeworth\Material\PartId;
 use Bga\Games\projectedgeworth\Material\ProjectCards;
 use Bga\Games\projectedgeworth\Material\ResourceSymbol;
+use Bga\Games\projectedgeworth\Effects\Runtime\StepMods;
 use PHPUnit\Framework\TestCase;
 use ProjectEdgeworthTests\Support\Effects\E5Fixture;
 use ProjectEdgeworthTests\Support\Effects\E6Fixture;
@@ -151,7 +152,7 @@ final class EffectDropLogTest extends TestCase
         $link = $q->preview['links'][0];
         $this->assertSame(10, $link['cost']);
         $mods = $link['useMods'];
-        $this->assertSame(8, $mods['all']);
+        $this->assertSame([8, 10], [$mods['all'], $mods['total']]);
         $this->assertSame([['hostKey' => 'S:' . $sat, 'cardKey' => 'stealth_ganymede', 'reduction' => 2, 'cost' => 8]], $mods['options']);
     }
 
@@ -171,5 +172,15 @@ final class EffectDropLogTest extends TestCase
         $this->assertSame(['P:20'], array_column($mods['options'], 'hostKey'));
         $this->assertSame($cost['cost'] - 2, $mods['options'][0]['cost']);
         $this->assertSame(2, $mods['options'][0]['reduction']);
+        $this->assertSame($cost['cost'], $mods['total'], 'total は使わないときの合計');
+    }
+
+    public function testDescribeCarriesTheTotalWithoutModifiers(): void
+    {
+        $described = StepMods::describe([['hostKey' => 'P:20', 'cardKey' => 'fleet_engineer', 'reduction' => 2]], 0);
+
+        $this->assertSame([0, 0], [$described['total'], $described['all']]);
+        $this->assertSame(0, $described['options'][0]['cost']);
+        $this->assertSame(1, StepMods::describe([['hostKey' => 'P:20', 'cardKey' => 'x', 'reduction' => 2]], 1)['total']);
     }
 }

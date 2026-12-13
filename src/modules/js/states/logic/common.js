@@ -8,7 +8,7 @@
 
 /**
  * @typedef {{ hostKey: string, cardKey: string, reduction: number, cost: number }} ModOption
- * @typedef {{ options: ModOption[], all: number }} ModsInfo
+ * @typedef {{ options: ModOption[], all: number, total?: number }} ModsInfo
  * @typedef {{ maya: number, price: number, sellable: number }} Funds 所持マヤ、手札 1 枚の売却額、売れる手札の枚数
  */
 
@@ -136,6 +136,7 @@ export function parseMods(raw) {
       cost: Number.parseInt(String(o.cost), 10) || 0,
     })),
     all: Number.parseInt(String(raw.all), 10) || 0,
+    ...(raw.total === undefined || raw.total === null ? {} : { total: Number.parseInt(String(raw.total), 10) || 0 }),
   };
 }
 
@@ -186,7 +187,9 @@ export function defaultMods(mods) {
   if (mods === null) {
     return [];
   }
-  return mods.options.filter((o) => o.reduction > 0 && o.cost + o.reduction > 0).map((o) => o.hostKey);
+  // サーバーが使わないときの合計（total）を渡すときはそれを使う（合計 0 の修正は下がらない）。無ければ cost + reduction で見積もる
+  const total = typeof mods.total === 'number' ? mods.total : null;
+  return mods.options.filter((o) => o.reduction > 0 && (total === null ? o.cost + o.reduction > 0 : total > 0)).map((o) => o.hostKey);
 }
 
 /**

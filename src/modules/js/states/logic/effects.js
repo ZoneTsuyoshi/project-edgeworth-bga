@@ -499,23 +499,52 @@ function deployPairsCost(q, values) {
   if (q.preview.costs === undefined) {
     return 0;
   }
-  // 使う起動の修正（USE_MODS）は、同じ鍵を 2 枚に使えない。答えの組の順に、それを使える最初の組へ割り当てる（サーバーの plan() と同じ）
+  return chosenPairCosts(q, values).reduce((sum, c) => sum + c, 0);
+}
+
+/**
+ * 選んでいる組（PAIRS の値の並び）ごとの、今オンにしている起動の修正を引いたコスト（サーバーの preview の値 + `costWith`）。
+ * 使う起動の修正は、同じ鍵を 2 枚に使えない。答えの組の順に、それを使える最初の組へ割り当てる（サーバーの plan() と同じ）。
+ * preview に無い組は null。R09（preview.costs）と R11（preview.links）の両方。
+ * @param {EffectQuestion} q
+ * @param {Record<string, any>} values
+ * @returns {(number | null)[]}
+ */
+export function chosenPairCosts(q, values) {
   const modsField = q.fields.find((f) => f.type === 'USE_MODS');
   const chosen = modsField === undefined ? [] : (Array.isArray(values[modsField.key]) ? values[modsField.key].map(String) : []);
   const used = new Set();
-  let sum = 0;
+  /** @type {(number | null)[]} */
+  const out = [];
   for (const f of q.fields.filter((x) => x.type === 'PAIRS')) {
     for (const pair of Array.isArray(values[f.key]) ? values[f.key] : []) {
-      const row = q.preview.costs.find((/** @type {any} */ c) => Number(c.card) === Number(pair[0]) && Number(c.sat) === Number(pair[1]));
+      const row = pairRow(q.preview, pair);
       if (row === undefined) {
+        out.push(null);
         continue;
       }
       const keys = (row.useMods?.options ?? []).map((/** @type {{ hostKey: string }} */ o) => o.hostKey).filter((/** @type {string} */ k) => chosen.includes(k) && !used.has(k));
       keys.forEach((/** @type {string} */ k) => used.add(k));
-      sum += costWith(Number(row.cost), row.useMods ?? null, keys);
+      out.push(costWith(Number(row.cost), row.useMods ?? null, keys));
     }
   }
-  return sum;
+  return out;
+}
+
+/**
+ * 組の preview の行（R09 は [カード, 衛星]、R11 は [衛星, 区域]）。
+ * @param {Record<string, any>} preview
+ * @param {[number, number]} pair
+ * @returns {any}
+ */
+function pairRow(preview, pair) {
+  if (preview.costs !== undefined) {
+    return preview.costs.find((/** @type {any} */ c) => Number(c.card) === Number(pair[0]) && Number(c.sat) === Number(pair[1]));
+  }
+  if (preview.links !== undefined) {
+    return preview.links.find((/** @type {any} */ l) => Number(l.sat) === Number(pair[0]) && Number(l.cell) === Number(pair[1]));
+  }
+  return undefined;
 }
 
 /**

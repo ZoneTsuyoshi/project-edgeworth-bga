@@ -79,3 +79,12 @@ test('タイトルの末尾に使う修正を出す（無ければ足さない�
   const two = parseMods({ options: [mod('P:20', 2, 3), mod('P:21', 1, 2)], all: 1 });
   assert.equal(modsTitleSuffix(two, ['P:20', 'P:21']), ' · P:20 -2 · P:21 -1');
 });
+
+test('サーバーが total（使わないときの合計）を渡すとき、合計 0 の修正は既定オフ', () => {
+  const zero = parseMods({ options: [mod('P:20', 2, 0)], all: 0, total: 0 });
+  assert.equal(zero.total, 0);
+  assert.deepEqual(defaultMods(zero), []);
+  const one = parseMods({ options: [mod('P:20', 2, 0)], all: 0, total: 1 });
+  assert.deepEqual(defaultMods(one), ['P:20'], '合計 1 が 0 になるのは下がる');
+  assert.deepEqual(defaultMods(parseMods({ options: [mod('P:20', 0, 5)], all: 5, total: 5 })), []);
+});

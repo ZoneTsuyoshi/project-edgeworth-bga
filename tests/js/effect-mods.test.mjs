@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseWindow, questionMods, syncQuestionMods, mayaToPay } from '../../src/modules/js/states/logic/effects.js';
+import { chosenPairCosts, parseWindow, questionMods, syncQuestionMods, mayaToPay } from '../../src/modules/js/states/logic/effects.js';
 import { modsTitleSuffix } from '../../src/modules/js/states/texts.js';
 
 globalThis._ ??= (/** @type {string} */ text) => text;
@@ -106,4 +106,20 @@ test('順番の問いの印は paysMaya が真のカードだけに出し、押�
   assert.match(mark, /_\('Pays Maya'\)/);
   assert.match(mark, /If you run short of Maya when its turn comes, this effect cannot be used\./);
   assert.doesNotMatch(mark, /title:/);
+});
+
+test('選んでいる組のコストは、今オンにしている修正を引いた額（オフなら元の額）', () => {
+  const q = deployQ();
+  assert.deepEqual(chosenPairCosts(q, { pairs: [[40, 2]], useMods: ['P:20'] }), [7]);
+  assert.deepEqual(chosenPairCosts(q, { pairs: [[40, 2]], useMods: [] }), [9]);
+  assert.deepEqual(chosenPairCosts(q, { pairs: [[40, 3]], useMods: ['P:20'] }), [4], '修正の無い組はそのまま');
+  const link = linkQ([{ key: 'pairs', type: 'PAIRS', min: 1, max: 1, candidates: [[1, 26]], default: null }, mods]);
+  assert.deepEqual(chosenPairCosts(link, { pairs: [[1, 26]], useMods: ['S:1'] }), [8]);
+});
+
+test('合計 0 の修正は既定でオンにならない（効果の問い）', () => {
+  const q = deployQ();
+  q.preview.costs[0].useMods = { options: [option('P:20', 2, 0)], all: 0, total: 0 };
+  const values = { pairs: [[40, 2]], useMods: [] };
+  assert.deepEqual(syncQuestionMods(q, values).chosen, []);
 });

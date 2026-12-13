@@ -121,7 +121,7 @@ final class StepMods
      * args 用: 候補と、使った場合のコスト（使わない場合の合計 `$total` から、その修正だけ / 全部使った場合を引く。下限 0）。
      *
      * @param list<array{hostKey: string, cardKey: string, reduction: int}> $options
-     * @return array{options: list<array<string, mixed>>, all: int}
+     * @return array{options: list<array<string, mixed>>, all: int, total: int}
      */
     public static function describe(array $options, int $total): array
     {
@@ -131,6 +131,7 @@ final class StepMods
                 $options,
             ),
             'all' => max(0, $total - array_sum(array_column($options, 'reduction'))),
+            'total' => $total,
         ];
     }
 }

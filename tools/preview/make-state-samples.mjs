@@ -98,7 +98,7 @@ const deployTargets = () => {
       const cost = baseCost(card) + (s.active ? 5 : 0);
       const entry = { satId: s.satId, tier: s.tier, cost, blocked: s.blocked, minSales: 0, selectable: s.blocked === null };
       if (card === 3 && s.active && s.blocked === null) {
-        entry.useMods = { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: Math.max(0, cost - 2) }], all: Math.max(0, cost - 2) };
+        entry.useMods = { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: Math.max(0, cost - 2) }], all: Math.max(0, cost - 2), total: cost };
       }
       return entry;
     });
@@ -322,7 +322,7 @@ sample('launch-bonus', {
 // ---- 81 / 82 通信確立 ----
 const linkable = [
   { cell: 22, selectable: true, sats: [{ satId: 11, cost: { area: 5, pioneer: 3, total: 8 }, minSales: 0 }, { satId: 14, cost: { area: 5, pioneer: 3, total: 8 }, minSales: 0 }] },
-  { cell: 32, selectable: true, sats: [{ satId: 11, cost: { area: 9, pioneer: 0, total: 9 }, minSales: 0, useMods: { options: [{ hostKey: 'S:11', cardKey: 'hammer_ganymede', reduction: 2, cost: 7 }], all: 7 } }] },
+  { cell: 32, selectable: true, sats: [{ satId: 11, cost: { area: 9, pioneer: 0, total: 9 }, minSales: 0, useMods: { options: [{ hostKey: 'S:11', cardKey: 'hammer_ganymede', reduction: 2, cost: 7 }], all: 7, total: 9 } }] },
   { cell: 34, selectable: true, sats: [{ satId: 14, cost: { area: 20, pioneer: 6, total: 26 }, minSales: 0 }] },
   { cell: 9, selectable: true, sats: [{ satId: 12, cost: { area: 6, pioneer: 0, total: 6 }, minSales: 0 }] },
   { cell: 47, selectable: false, sats: [{ satId: 14, cost: { area: 40, pioneer: 0, total: 40 }, minSales: null }] },
@@ -401,7 +401,7 @@ const opt = (field, nth = 1) => ({ click: `.pe-field-opts[data-field="${field}"]
 // 付け替えの見本: 自分の衛星 11（P001・P004・P003）と 12（P010）に配備済みのカード
 const JUGGLER = [{ card: 1, sat: 11 }, { card: 3, sat: 11 }, { card: 4, sat: 11 }, { card: 10, sat: 12 }];
 const card = (satId, no) => ({ click: `.pe-sat[data-sat-id="${satId}"] .pe-paper-card[data-key="P${String(no).padStart(3, '0')}"]` });
-const order3 = [{ entryId: 1, cardKey: 'twin_deploy_technician', forced: false, paysMaya: true }, { entryId: 2, cardKey: 'first_penguin', forced: true, paysMaya: false }, { entryId: 3, cardKey: 'juggler', forced: false, paysMaya: false }];
+const order3 = [{ entryId: 1, cardKey: 'twin_deploy_technician', forced: false, paysMaya: true }, { entryId: 2, cardKey: 'first_penguin', forced: true, paysMaya: true }, { entryId: 3, cardKey: 'juggler', forced: false, paysMaya: false }];
 // 順番の問い。3 番目の効果を 2 回「Move earlier」で先頭へ → [Confirm order]
 sample('effects-order', {
   state: 'EffectWindowResolve',
@@ -448,9 +448,9 @@ sample('effects-use', {
       ],
       preview: {
         costs: [
-          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6 } },
-          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4 } },
-          { card: 44, sat: 11, cost: 13, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 11 }], all: 11 } },
+          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6, total: 8 } },
+          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4, total: 6 } },
+          { card: 44, sat: 11, cost: 13, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 11 }], all: 11, total: 13 } },
         ],
       },
     }),
@@ -488,8 +488,8 @@ sample('effects-deploy-mods', {
       ],
       preview: {
         costs: [
-          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6 } },
-          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4 } },
+          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6, total: 8 } },
+          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4, total: 6 } },
         ],
       },
     }),
