@@ -177,6 +177,36 @@ export function validMods(mods, chosen) {
 }
 
 /**
+ * 使うとコストが下がる起動の修正の鍵（既定でオンにするもの。014 追補 I-27）。
+ * 「下がる」= その修正の reduction > 0 かつ、使わないときの合計（cost + reduction）> 0。
+ * @param {ModsInfo | null} mods
+ * @returns {string[]}
+ */
+export function defaultMods(mods) {
+  if (mods === null) {
+    return [];
+  }
+  return mods.options.filter((o) => o.reduction > 0 && o.cost + o.reduction > 0).map((o) => o.hostKey);
+}
+
+/**
+ * 選択の組（`key`）が変わったときだけ、起動の修正の使用を新しい組の既定で入れ直す。同じ組なら、プレイヤーが押した状態を保つ
+ * （売却・通知・盤面の拡大などの再描画でオフが戻らない）。組が無い（null）ときは空にして、次に組を選んだときに入れ直す。
+ * `sel.modsFor` は既定を入れた組のキー。[Change my choice] の復元は、復元する選択に同じキーを入れて既定で上書きさせない。
+ * @param {{ useMods: string[], modsFor?: string | null }} sel
+ * @param {string | null} key 組のキー（例: `card:sat`）
+ * @param {ModsInfo | null} mods その組の起動の修正
+ */
+export function syncMods(sel, key, mods) {
+  if ((sel.modsFor ?? null) === key) {
+    sel.useMods = validMods(mods, sel.useMods);
+    return;
+  }
+  sel.modsFor = key;
+  sel.useMods = key === null ? [] : validMods(mods, defaultMods(mods));
+}
+
+/**
  * 修正をすべて使ったときが最安（下限は 0）。売却で払えるかの判定に使う。
  * @param {number} total
  * @param {ModsInfo | null} mods

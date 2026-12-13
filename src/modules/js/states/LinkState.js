@@ -5,7 +5,8 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { ActionState } from './ActionState.js';
-import { canShowPass, format, sideAvailability, soleOption } from './logic/common.js';
+import { canShowPass, format, sideAvailability, soleOption, syncMods } from './logic/common.js';
+import { modsTitleSuffix } from './texts.js';
 import { cellKind, linkActionArgs, linkBreakdown, linkPairs, linkQuote, linkSelectionFrom, parseLinkable, validateLink } from './logic/link.js';
 
 export class LinkState extends ActionState {
@@ -127,11 +128,14 @@ export class LinkState extends ActionState {
         });
 
         const chosen = pairs.find((p) => p.a === sel.cell && p.b === sel.satId);
+        // 区域 + 衛星を選び直したときだけ、起動の修正の既定（下がるものはオン）を入れ直す（014 追補 I-27）
+        syncMods(sel, chosen === undefined ? null : `${chosen.a}:${chosen.b}`, chosen?.data.mods ?? null);
         let ok = false;
+        let suffix = '';
         if (chosen !== undefined) {
             const option = chosen.data;
             const quote = linkQuote(option, sel.useMods, funds);
-            sel.useMods = quote.mods;
+            suffix = modsTitleSuffix(option.mods, quote.mods);
             ok = validateLink({ op: 'link', cell: sel.cell, satId: sel.satId, sell: sel.sell }, { pay: quote.pay }).ok;
             const b = linkBreakdown(option, quote.cost, this.maya);
             const lines = b.free
@@ -158,7 +162,7 @@ export class LinkState extends ActionState {
 
         const hint = this.bonus ? _('${you} may establish another link (Action bonus), or pass') : _('${you} must choose an area to establish a link, or pass');
         const next = sel.cell !== null && sel.satId === null ? _('Several of your satellites reach this area. Choose one') : _('Tap a highlighted area (dashed = you need to sell cards)');
-        this.bga.statusBar.setTitle(chosen === undefined ? `${hint}. ${next}` : hint);
+        this.bga.statusBar.setTitle(chosen === undefined ? `${hint}. ${next}` : `${hint}${suffix}`);
         if (sel.cell !== null || sel.satId !== null) {
             this.bga.statusBar.addActionButton(_('Confirm'), () => {
                 if (!ok) {

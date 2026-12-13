@@ -7,9 +7,9 @@
 import { directionLabel } from '../board/Highlights.js';
 import { costLine, directionPad } from '../ui/Tray.js';
 import { ActionState } from './ActionState.js';
-import { canShowPass, format } from './logic/common.js';
+import { canShowPass, format, syncMods } from './logic/common.js';
 import { launchActionArgs, launchQuote, launchSelectionFrom, launchState, parseLaunchable, parseTurnable, satelliteOps, validateLaunch } from './logic/launch.js';
-import { costNote, launchBlockedText, turnBlockedText } from './texts.js';
+import { costNote, launchBlockedText, modsTitleSuffix, turnBlockedText } from './texts.js';
 
 export class LaunchState extends ActionState {
     constructor(/** @type {any} */ game, /** @type {Bga} */ bga) {
@@ -108,6 +108,9 @@ export class LaunchState extends ActionState {
         };
 
         if (sel.op === 'launch') {
+            // 衛星を選び直したときだけ、起動の修正の既定（下がるものはオン）を入れ直す（014 追補 I-27）
+            const pickedOption = launchable.find((o) => o.satId === sel.satId);
+            syncMods(sel, pickedOption === undefined ? null : `launch:${pickedOption.satId}`, pickedOption?.mods ?? null);
             /** @type {Map<number, Omit<import('../cards/SatelliteView.js').SatellitePick, 'onPick'>>} */
             const picks = new Map();
             for (const option of launchable) {
@@ -129,7 +132,6 @@ export class LaunchState extends ActionState {
             const option = launchable.find((o) => o.satId === sel.satId);
             if (option !== undefined && player.padCell !== null) {
                 const quote = launchQuote(option, sel.useMods, funds);
-                sel.useMods = quote.mods;
                 ok = validateLaunch({ op: 'launch', satId: sel.satId, dir: sel.dir, sell: sel.sell }, { pay: quote.pay, canBudget: false }).ok;
                 this.directionBox(player.padCell, sel.satId ?? 0, player.colorIndex, {
                     title: format(_('Launch ${sat}: choose the direction'), { sat: view.satName(option.satId) }),
@@ -137,7 +139,10 @@ export class LaunchState extends ActionState {
                     quote,
                     mods: option.mods,
                 });
-                hint = sel.dir === null ? _('${you} must choose the direction of the launched satellite') : format(_('Launch ${sat} (${dir}).'), { sat: view.satName(option.satId), dir: directionLabel(sel.dir) });
+                const base = sel.dir === null ? _('${you} must choose the direction of the launched satellite') : format(_('Launch ${sat} (${dir}).'), { sat: view.satName(option.satId), dir: directionLabel(sel.dir) });
+                const suffix = modsTitleSuffix(option.mods, quote.mods);
+                // 文末の句点の後ろに「 · 修正」を続けない（「(Down-right). · Light Frame -4」にしない）
+                hint = suffix === '' ? base : `${base.replace(/[.。]$/u, '')}${suffix}`;
             } else {
                 hint = _('${you} must choose a satellite to launch');
             }

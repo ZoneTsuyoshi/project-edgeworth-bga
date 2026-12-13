@@ -26,6 +26,7 @@ import { cheapest, compact, costWith, entriesOf, jsonParam, parseMods, payState,
  * @property {number | null} satId 配備先の衛星
  * @property {number[]} sell 売却（このカードのコストに対する）
  * @property {string[]} useMods 使う起動の修正
+ * @property {string | null} modsFor 起動の修正の既定を入れた組のキー（`カード:衛星`。syncMods）
  * @property {DeployExtra | null} extra S0 のみ: 追加の行動
  * @typedef {object} DeployStageInfo
  * @property {boolean} staged S1 か
@@ -189,6 +190,7 @@ export function deploySelectionFrom(choice) {
     satId: main ? Number.parseInt(String(choice.sat), 10) : null,
     sell: main && Array.isArray(choice?.sell) ? choice.sell.map(Number) : [],
     useMods: main && Array.isArray(choice?.useMods) ? choice.useMods.map(String) : [],
+    modsFor: main ? `${Number.parseInt(String(choice.card), 10)}:${Number.parseInt(String(choice.sat), 10)}` : null,
     extra: choice?.extra?.op === 'draw' ? { op: 'draw' } : null,
   };
 }
@@ -206,6 +208,7 @@ export function deploySecondFrom(choice) {
     satId: deploy ? Number.parseInt(String(e.sat), 10) : null,
     sell: deploy && Array.isArray(e.sell) ? e.sell.map(Number) : [],
     useMods: deploy && Array.isArray(e.useMods) ? e.useMods.map(String) : [],
+    modsFor: deploy ? `${Number.parseInt(String(e.card), 10)}:${Number.parseInt(String(e.sat), 10)}` : null,
     extra: null,
   };
 }
