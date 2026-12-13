@@ -30,7 +30,7 @@ const OUT_DIR = join(ROOT, 'build', 'preview-shots');
 
 /** 既定の幅 → 画面の高さ（ページ全体を撮るので、高さは sticky などの見え方にだけ効く） */
 const WIDTHS = { 360: 780, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1440: 900, 1920: 1080, 2560: 1440 };
-const STATES = ['none', 'launchpad', 'planning', 'planning-confirmed', 'mulligan', 'deploy-main', 'link-main', 'link-main-sell', 'launch-main', 'launch-board-turn-direction', 'draft', 'proposal', 'sell-pick', 'effects-use', 'effects-order', 'final-score', 'final-score-4p'];
+const STATES = ['none', 'launchpad', 'planning', 'planning-confirmed', 'mulligan', 'deploy-main', 'link-main', 'link-main-sell', 'launch-main', 'launch-board-turn-direction', 'draft', 'proposal', 'sell-pick', 'effects-use', 'effects-deploy-mods', 'effects-order', 'final-score', 'final-score-4p'];
 /** 既定の撮影に足す組み合わせ（014 §10。観戦者・2 人 6 列・名声オン） */
 const EXTRA_SHOTS = [
     { name: 'w1440-none-spectator', width: 1440, state: 'none', query: 'spectator=1' },

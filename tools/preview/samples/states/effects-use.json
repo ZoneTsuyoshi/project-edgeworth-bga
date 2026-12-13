@@ -92,17 +92,50 @@
        {
         "card": 44,
         "sat": 13,
-        "cost": 8
+        "cost": 8,
+        "useMods": {
+         "options": [
+          {
+           "hostKey": "P:19",
+           "cardKey": "fleet_commander",
+           "reduction": 2,
+           "cost": 6
+          }
+         ],
+         "all": 6
+        }
        },
        {
         "card": 51,
         "sat": 13,
-        "cost": 6
+        "cost": 6,
+        "useMods": {
+         "options": [
+          {
+           "hostKey": "P:19",
+           "cardKey": "fleet_commander",
+           "reduction": 2,
+           "cost": 4
+          }
+         ],
+         "all": 4
+        }
        },
        {
         "card": 44,
         "sat": 11,
-        "cost": 13
+        "cost": 13,
+        "useMods": {
+         "options": [
+          {
+           "hostKey": "P:19",
+           "cardKey": "fleet_commander",
+           "reduction": 2,
+           "cost": 11
+          }
+         ],
+         "all": 11
+        }
        }
       ]
      }
@@ -170,14 +203,7 @@
    "click": ".pe-sat[data-sat-id=\"13\"]"
   },
   {
-   "click": ".pe-field-opts[data-field=\"useMods\"] .bgabutton",
-   "nth": 1
-  },
-  {
    "click": ".pe-hand-card[data-id=\"3\"]"
-  },
-  {
-   "click": ".pe-hand-card[data-id=\"18\"]"
   },
   {
    "clickText": "Use"

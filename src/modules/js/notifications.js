@@ -496,6 +496,9 @@ export const HANDLERS = {
   // N28（保留）: [Skip]（使用済みにしない）
   effectSkipped() {},
 
+  // N40（保留）: 番が来て使えない効果を捨てた（使用済みにならない。画面の変化はなく、ログだけ。011 追補 I-27）
+  effectDropped() {},
+
   // N29（保留）: カードの付け替え・衛星の入れ替えなど、衛星の変化をまとめて反映
   satelliteChanged(view, a) {
     const touched = new Set();

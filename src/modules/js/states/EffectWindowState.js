@@ -16,7 +16,7 @@ import { directionIcon, directionLabel } from '../board/Highlights.js';
 import { cardInfo, effectTextHtml } from '../cards/card-text.js';
 import { createCard } from '../cards/CardView.js';
 import { keyOfNameId, nameOfNameId } from '../cards/name-id.js';
-import { projectKey } from '../cards/sprite-layout.js';
+import { applySprite, pieceSprite, projectKey } from '../cards/sprite-layout.js';
 import { definedParams, iconButton, pressButton } from '../ui/buttons.js';
 import { CardPicker } from '../ui/CardPicker.js';
 import { el, escapeHtml } from '../ui/dom.js';
@@ -28,9 +28,9 @@ import {
 } from './logic/effect-pairs.js';
 import {
   assignmentLayout, assignmentMoves, cardsInHand, initialOrder, initialValues, lowerFirst, mayaToPay, moveCard, moveEntry, moveTargets, numberChoices, pairCost, pairKind, parseWaiting, parseWindow,
-  pickFocus, queueQuestions, questionKey, reservedCards, salesNeeded, satellitePicks, stepNumber, subjectSatellite, useEffectArgs, validateQuestion,
+  pickFocus, queueQuestions, questionKey, reservedCards, salesNeeded, satellitePicks, stepNumber, subjectSatellite, syncQuestionMods, useEffectArgs, validateQuestion,
 } from './logic/effects.js';
-import { cardName, costNote, modName } from './texts.js';
+import { cardName, costNote, modName, modsTitleSuffix } from './texts.js';
 
 /**
  * 入力の欄（HandTargets の欄の id）ごとの、盤面・ロケットの入力口。入力先の欄が選択中のときだけ盤面・ロケットに出す。
@@ -492,7 +492,7 @@ export class EffectWindowState extends ActionState {
                 view.tips.text(forced, _('Mandatory effect'));
             }
             return el('li', { class: 'pe-order-slot', dataset: { entry: entryId } }, [
-                el('div', { class: 'pe-order-card' }, [card, el('span', { class: 'pe-order-no' }, [String(index + 1)])]),
+                el('div', { class: 'pe-order-card' }, [card, el('span', { class: 'pe-order-no' }, [String(index + 1)]), entry?.paysMaya === true ? this.paysMayaMark() : null]),
                 // 順番の並べ替えのカードは幅 72〜84 px でカード上の名前が読めないので、英語名のキャプションを残す（015 §7）
                 el('span', { class: 'pe-picker-name' }, [name]),
                 forced,
@@ -506,6 +506,23 @@ export class EffectWindowState extends ActionState {
             args: {},
             buttons: [{ label: _('Confirm order'), color: 'primary', disabled: false, tooltip: _('This choice is final'), run: () => this.act('actOrderEffects', { entryIds: order }, sig.length) }],
         };
+    }
+
+    /**
+     * 「マヤを払う」の印（順番の問いのカードの隅。番が来たときにマヤが足りないと、その効果は使えない。014 §5.1 の追補 I-27）。
+     * 押しても順番は変わらない（ツールチップだけ）。数字や色だけで伝えず、マヤのアイコンとアクセシブルな名前で示す。
+     * @returns {HTMLElement}
+     */
+    paysMayaMark() {
+        const view = /** @type {import('../ui/GameView.js').GameView} */ (this.game.view);
+        const icon = el('span', { class: 'pe-icon pe-icon-maya', 'aria-hidden': 'true' });
+        applySprite(icon, pieceSprite('maya_1'), view.env.imgUrl);
+        const mark = el('span', { class: 'pe-order-pays', role: 'img', 'aria-label': _('Pays Maya') }, [icon]);
+        view.tips.custom(mark, () => el('div', { class: 'pe-tip-lines' }, [
+            el('div', { class: 'pe-tip-line' }, [el('strong', {}, [_('Pays Maya')])]),
+            el('div', { class: 'pe-tip-line' }, [_('If you run short of Maya when its turn comes, this effect cannot be used.')]),
+        ]));
+        return mark;
     }
 
     // ---- EFFECT ----
@@ -535,6 +552,8 @@ export class EffectWindowState extends ActionState {
      */
     effectBlock(q) {
         const values = this.valuesOf(q);
+        // 組（カードと衛星、衛星と区域）を選び直したときだけ、起動の修正の既定（下がるものはオン）を入れ直す（014 追補 I-27）
+        const { mods, chosen: usedMods } = syncQuestionMods(q, values);
         const key = keyOfNameId(q.cardKey);
         const info = key === null ? null : cardInfo(key);
         const name = info?.name ?? nameOfNameId(q.cardKey);
@@ -595,7 +614,7 @@ export class EffectWindowState extends ActionState {
         const base = q.mandatory ? _('${you} must resolve ${card_name}') : _('${you} may use ${card_name}');
         const withTodo = q.mandatory ? _('${you} must resolve ${card_name}: ${todo}') : _('${you} may use ${card_name}: ${todo}');
         /** @type {Pick<Built, 'title' | 'args'>} */
-        let titled = { title: base, args: { card_name: name } };
+        let titled = { title: `${base}${modsTitleSuffix(mods, usedMods)}`, args: { card_name: name } };
         if (!check.ok) {
             titled = { title: withTodo, args: { card_name: name, todo: this.todoText(q, check.key) } };
         } else if (need !== null && need > 0 && !sellOk) {

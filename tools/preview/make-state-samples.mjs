@@ -401,7 +401,7 @@ const opt = (field, nth = 1) => ({ click: `.pe-field-opts[data-field="${field}"]
 // 付け替えの見本: 自分の衛星 11（P001・P004・P003）と 12（P010）に配備済みのカード
 const JUGGLER = [{ card: 1, sat: 11 }, { card: 3, sat: 11 }, { card: 4, sat: 11 }, { card: 10, sat: 12 }];
 const card = (satId, no) => ({ click: `.pe-sat[data-sat-id="${satId}"] .pe-paper-card[data-key="P${String(no).padStart(3, '0')}"]` });
-const order3 = [{ entryId: 1, cardKey: 'twin_deploy_technician', forced: false }, { entryId: 2, cardKey: 'first_penguin', forced: true }, { entryId: 3, cardKey: 'juggler', forced: false }];
+const order3 = [{ entryId: 1, cardKey: 'twin_deploy_technician', forced: false, paysMaya: true }, { entryId: 2, cardKey: 'first_penguin', forced: true, paysMaya: false }, { entryId: 3, cardKey: 'juggler', forced: false, paysMaya: false }];
 // 順番の問い。3 番目の効果を 2 回「Move earlier」で先頭へ → [Confirm order]
 sample('effects-order', {
   state: 'EffectWindowResolve',
@@ -446,7 +446,13 @@ sample('effects-use', {
         { key: 'pairs', type: 'PAIRS', min: 1, max: 1, candidates: [[44, 13], [51, 13], [44, 11]], default: null },
         { key: 'useMods', type: 'USE_MODS', min: 0, max: 1, candidates: ['P:19'], default: null },
       ],
-      preview: { costs: [{ card: 44, sat: 13, cost: 8 }, { card: 51, sat: 13, cost: 6 }, { card: 44, sat: 11, cost: 13 }] },
+      preview: {
+        costs: [
+          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6 } },
+          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4 } },
+          { card: 44, sat: 11, cost: 13, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 11 }], all: 11 } },
+        ],
+      },
     }),
     effectQ(12, 'acceleration_booster', {
       cost: { kind: 'PAY_MAYA_TIER', tiers: { 2: 1, 3: 2, 4: 3, 5: 4 }, canPay: true, shortfall: 0, canPayBySelling: true },
@@ -458,9 +464,7 @@ sample('effects-use', {
     queue(11),
     { click: '.pe-hand-card[data-id="44"]' },
     sat(13),
-    opt('useMods'),
     { click: '.pe-hand-card[data-id="3"]' },
-    { click: '.pe-hand-card[data-id="18"]' },
     useBtn,
     queue(12),
     opt('tier', 2),
@@ -470,6 +474,27 @@ sample('effects-use', {
     useBtn,
     { clickText: 'Skip' },
   ],
+});
+// 配備の組（効果の問い）を選んだ直後: 下がる起動の修正 P:19 は既定でオン、タイトルの末尾に使う修正を出す
+sample('effects-deploy-mods', {
+  state: 'EffectWindowResolve',
+  active: true,
+  maya: 12,
+  args: win([
+    effectQ(11, 'twin_deploy_technician', {
+      fields: [
+        { key: 'pairs', type: 'PAIRS', min: 1, max: 1, candidates: [[44, 13], [51, 13]], default: null },
+        { key: 'useMods', type: 'USE_MODS', min: 0, max: 1, candidates: ['P:19'], default: null },
+      ],
+      preview: {
+        costs: [
+          { card: 44, sat: 13, cost: 8, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 6 }], all: 6 } },
+          { card: 51, sat: 13, cost: 6, useMods: { options: [{ hostKey: 'P:19', cardKey: 'fleet_commander', reduction: 2, cost: 4 }], all: 4 } },
+        ],
+      },
+    }),
+  ]),
+  steps: [{ click: '.pe-hand-card[data-id="44"]' }, sat(13)],
 });
 // 複数の欄（区域・方向・衛星・手札）、付け替え、組（通信確立）。注目の切り替えで入力値が保たれる
 sample('effects-fields', {

@@ -36,17 +36,20 @@
       {
        "entryId": 1,
        "cardKey": "twin_deploy_technician",
-       "forced": false
+       "forced": false,
+       "paysMaya": true
       },
       {
        "entryId": 2,
        "cardKey": "first_penguin",
-       "forced": true
+       "forced": true,
+       "paysMaya": false
       },
       {
        "entryId": 3,
        "cardKey": "juggler",
-       "forced": false
+       "forced": false,
+       "paysMaya": false
       }
      ],
      "defaultOrder": [
