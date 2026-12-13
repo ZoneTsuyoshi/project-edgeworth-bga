@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\projectedgeworth\Effects\Parts;
 
+use Bga\Games\projectedgeworth\Effects\DropReason;
 use Bga\Games\projectedgeworth\Effects\Question\Answer;
 use Bga\Games\projectedgeworth\Effects\Question\ValidationResult;
 use Bga\Games\projectedgeworth\Material\EffectSpec;
@@ -27,6 +28,11 @@ abstract class AbstractResultPart implements ResultPart
     public function isAvailable(PartCall $call): bool
     {
         return true;
+    }
+
+    public function unavailableReason(PartCall $call): DropReason
+    {
+        return DropReason::NoTarget;
     }
 
     public function acceptsSale(PartCall $call): bool

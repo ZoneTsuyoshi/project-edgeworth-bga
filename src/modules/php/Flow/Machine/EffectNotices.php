@@ -50,6 +50,11 @@ final class EffectNotices
             if ($log->key === 'effectUsed') {
                 $hostKey = (string) $a['host'];
                 $held[] = $n->effectUsed((int) $a['player_id'], $this->sourceName($hostKey), $this->hostSatellite($hostKey), (bool) $a['mark_used']);
+            } elseif ($log->key === 'effectDropped') {
+                $hostKey = (string) $a['host'];
+                [$kind, $src] = explode(':', $hostKey) + [1 => '0'];
+                $card = $kind === 'P' ? (int) $src : $this->ctx->services->satellites->get((int) $src)->cardId;
+                $held[] = $n->effectDropped((int) $a['player_id'], $card, $this->sourceName($hostKey), $kind === 'S' ? (int) $src : null, (string) $a['reason']);
             } elseif ($log->key === 'linkStaged') {
                 $staged = new StagedLinkRepository($this->ctx->db);
                 $playerId = (int) $a['player_id'];
