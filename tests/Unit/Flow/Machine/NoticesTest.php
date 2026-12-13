@@ -9,8 +9,13 @@ declare(strict_types=1);
 
 namespace ProjectEdgeworthTests\Unit\Flow\Machine;
 
+use Bga\Games\projectedgeworth\Board\Direction;
+use Bga\Games\projectedgeworth\Data\Satellite;
 use Bga\Games\projectedgeworth\Flow\Machine\ChoiceData;
 use Bga\Games\projectedgeworth\Flow\Machine\Notices;
+use Bga\Games\projectedgeworth\Material\SatelliteColor;
+use Bga\Games\projectedgeworth\Material\SatellitePlan;
+use Bga\Games\projectedgeworth\Material\SatelliteShape;
 use PHPUnit\Framework\TestCase;
 
 /** 010 §10.2 の通知名・args（I-10 のクライアントとの約束）。 */
@@ -77,6 +82,27 @@ final class NoticesTest extends TestCase
         self::assertSame(22, $pay->args['maya']);
         self::assertSame(['reason_label'], $pay->args['i18n']);
         self::assertNull($this->notices()->mayaChanged(5, 0, 22, 'cost'));
+    }
+
+    public function testMayaChangedForLandingHasNoLogMessage(): void
+    {
+        $landing = $this->notices()->mayaChanged(5, 10, 30, 'landing');
+        self::assertNotNull($landing);
+        self::assertSame('', $landing->message);
+        self::assertSame(10, $landing->args['delta']);
+        self::assertSame(30, $landing->args['maya']);
+        self::assertStringContainsString('gains', $this->notices()->mayaChanged(5, 10, 30, 'budget')?->message ?? '');
+    }
+
+    public function testSatelliteLandedMessages(): void
+    {
+        $sat = new Satellite(3, 5, SatelliteColor::Red, SatelliteShape::Hammer, SatellitePlan::Moon, 'R001R', 7, Direction::NE, 0, false, 0);
+        $sea = $this->notices()->satelliteLanded($sat, 7, true, 10);
+        self::assertSame("\${player_name}'s \${sat_name} splashes down on a Sea area (+\${maya} Maya)", $sea->message);
+        $land = $this->notices()->satelliteLanded($sat, 7, false, 0);
+        self::assertSame("\${player_name}'s \${sat_name} lands on a Land area", $land->message);
+        self::assertSame(5, $land->args['player_id']);
+        self::assertArrayHasKey('player_name', $land->args);
     }
 
     public function testActionPassedMessages(): void

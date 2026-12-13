@@ -255,9 +255,13 @@ final class Notices
         if ($delta === 0) {
             return null;
         }
-        $message = $delta > 0
-            ? clienttranslate('${player_name} gains ${amount} Maya (${reason_label})')
-            : clienttranslate('${player_name} pays ${amount} Maya (${reason_label})');
+        // 着水のマヤは N21 のログ（「+10 Maya」）に含めるので、ここのログは出さない（空の文は BGA のログに出ない。I-27）。
+        // 通知自体は送るので、所持マヤの表示と統計 maya_earned は変わらない
+        $message = match (true) {
+            $reason === 'landing' => '',
+            $delta > 0 => clienttranslate('${player_name} gains ${amount} Maya (${reason_label})'),
+            default => clienttranslate('${player_name} pays ${amount} Maya (${reason_label})'),
+        };
         return new Notice('mayaChanged', $message, $this->player($playerId) + [
             'delta' => $delta,
             'amount' => abs($delta),
@@ -390,7 +394,10 @@ final class Notices
     /** N21 */
     public function satelliteLanded(Satellite $sat, int $cell, bool $sea, int $maya): Notice
     {
-        $message = $sea ? clienttranslate('${sat_name} splashes down') : clienttranslate('${sat_name} lands');
+        // 持ち主を入れ、海は獲得マヤも同じ 1 行に出す（直後の N12 はログを出さない。I-27）
+        $message = $sea
+            ? clienttranslate('${player_name}\'s ${sat_name} splashes down on a Sea area (+${maya} Maya)')
+            : clienttranslate('${player_name}\'s ${sat_name} lands on a Land area');
         return new Notice('satelliteLanded', $message, [
             'player_id' => $sat->playerId,
             'player_name' => ($this->nameOf)($sat->playerId),
