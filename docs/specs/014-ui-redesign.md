@@ -456,7 +456,7 @@ ROUND 3    Planning › I Budget › II Deploy › III Launch/Turn › IV Link �
   - [Change my choice] で確定済みの内容を戻すときは、保存されていた `useMods` をそのまま戻す（既定で上書きしない。オフにして確定した選択は、オフのまま戻る）。
   - 配備の段階確定（S1。[Deploy another card]）の 2 枚目: 1 枚目で使った修正は、すでに候補（`useMods` の options）から消えている（今のまま）ので、既定の対象にならない。
   - 同じ鍵を 2 つの選択に使えない検証（011 §6-3）との関係: 既定でオンにするのは、**その選択（組）の options に載っている修正だけ**。II 配備の 1 枚目と追加の 2 枚目（61 の `extra`）のように、同じ鍵が両方の候補に載るときは、先に決めた枚数（通常の配備）の既定が鍵を使い、もう一方の options からは外れる（サーバーが options に載せる時点で除く。今のまま）。クライアントは、既定を入れたあとに `validMods`（`ActionState`）で、同時に使えない組み合わせを落とす（今のまま）。2 枚目に取っておきたいときは 1 枚目のトグルをオフにすればよい。
-  - **ステータスバーのタイトルに、使う修正を出す**: 確定できる状態のタイトルの末尾に、使う起動の修正を「 · ${mods}」（区切りの前後に半角スペース）の形で足す。例:「Deploy Data Downlink to Hammer (Moon) (slot 2) · Fleet Architect −2」。複数あるときは ` · ` でつなぐ。使う修正が無いとき（オフにした、または下がる修正が無い）は足さない。トグルを押すたびにタイトルを更新する。各修正の文は新しい翻訳対象の英語 `${name} -${reduction}`（`texts.js` に `modTitleText(option)` を足す【提案】。トレイのトグルの文 `modOptionText`〈`${name}: cost -${reduction} (${cost})`〉は変えない）。
+  - **ステータスバーのタイトルに、使う修正を出す**: 確定できる状態のタイトルの末尾に、使う起動の修正を「 · ${mods}」（区切りの前後に半角スペース）の形で足す。例:「You must deploy a card to a satellite, or pass: Data Downlink to Hammer (Moon) · Fleet Architect -2」。複数あるときは ` · ` でつなぐ。使う修正が無いとき（オフにした、または下がる修正が無い）は足さない。トグルを押すたびにタイトルを更新する。各修正の文は新しい翻訳対象の英語 `${name} -${reduction}`（`texts.js` に `modTitleText(option)` を足す【提案】。トレイのトグルの文 `modOptionText`〈`${name}: cost -${reduction} (${cost})`〉は変えない）。
   - 状態 31 の効果の問いも同様に、`USE_MODS` を持つ問いの [Use] を押せる状態のタイトル「${you} may use ${card_name}」の末尾に「 · ${mods}」を足す。
   - `check:ui` と `tests/js` で、下がる修正の既定オン・組を選び直したときの入れ直し・同じ組の再描画でオフが保たれること・[Change my choice] で `useMods` が戻ることを確かめる【提案】。
 - 捨て札の一覧の [Close]: BGA 標準の `secondary`（`destination` はトレイのラベルの行の右端）。
