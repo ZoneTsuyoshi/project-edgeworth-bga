@@ -139,7 +139,10 @@ export class LaunchState extends ActionState {
                     quote,
                     mods: option.mods,
                 });
-                hint = (sel.dir === null ? _('${you} must choose the direction of the launched satellite') : format(_('Launch ${sat} (${dir}).'), { sat: view.satName(option.satId), dir: directionLabel(sel.dir) })) + modsTitleSuffix(option.mods, quote.mods);
+                const base = sel.dir === null ? _('${you} must choose the direction of the launched satellite') : format(_('Launch ${sat} (${dir}).'), { sat: view.satName(option.satId), dir: directionLabel(sel.dir) });
+                const suffix = modsTitleSuffix(option.mods, quote.mods);
+                // 文末の句点の後ろに「 · 修正」を続けない（「(Down-right). · Light Frame -4」にしない）
+                hint = suffix === '' ? base : `${base.replace(/[.。]$/u, '')}${suffix}`;
             } else {
                 hint = _('${you} must choose a satellite to launch');
             }
