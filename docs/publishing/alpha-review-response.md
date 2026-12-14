@@ -2,6 +2,54 @@
 
 2026-11-27 に受け取った Public Alpha の審査（UI の差し戻し）に対し、UI を作り直した（仕様書 [014](../specs/014-ui-redesign.md)、タスク I-23）。作者が BGA の審査担当へ再審査を依頼するときに貼る英語の文面の案と、その日本語の説明をまとめる。
 
+## 送った文面（2026-12-14）
+
+作者の指示で、審査のスレッド（`PUBLIC ALPHA request for "projectedgeworth" [#7450836]`、Ian の 2026-12-05 の返信への返信）へ送った。下の「英語の文面（案）」からの変更点:
+
+- 冒頭に、カード画像の相談への回答への礼と、再審査の依頼を書いた。
+- 指摘 4・6 の「左のボタン」は、浮いていた jump-to のボタンを廃止したことを 6 番にまとめた。
+- 指摘 5 の文字の大きさは「画面の文字（interface text）は 12 px 以上」とした（カードの面に重ねた文字は `check:ui` の対象外。全文はツールチップで読める）。
+- カードのローカライズ（I-24〜I-26。015・016・014 追補）の段落を足した。
+- 自動検査の段落に、カードの文字の収まり（9 番、疑似翻訳を含む）を足した。送る前に `npm run check:ui` を main（45c7cff）で流し、577 ページで違反 0 件を確かめた。
+- Studio の実機での確認（作業 17）は書いていない。
+- 署名の作者の本名は、公開リポジトリなのでこの記録では `<author name>` に置き換えた。
+
+```text
+Hello Ian,
+
+Thank you for your clear answers about the card images. The updated version is now ready, so I would like to request a re-review for Public Alpha.
+
+I redesigned the interface as a whole, applying the guidelines as one system. What changed for each of your seven points:
+
+1. Overall structure (A.1, C.4): The play area is now a dark table with the board, supply and player zones placed directly on it. The oversized rounded containers, shadows and pill badges are removed; zones are separated by thin rules and small labels. The layout is centered and fluid.
+
+2. Tooltips (B.1): One tooltip component replaces all tooltips. It opens on mouse hover, and on touch by tap, long press or an info button on selected cards. It stays inside the viewport below the status bar and does not cover its target. All title attributes are removed.
+
+3. Top interface (A.1, A.2): The setup/phase navigation panel and the selection panel are replaced by a single-line round track. Instructions are one line in the status bar; secondary choices appear in a tray below the board.
+
+4. Player areas (A.3): Satellites are shown as in the physical game, with project cards stacked on the satellite card; the list rows, gauges and status text are removed. Counters appear only in the standard player panels. Your own area has three rows; other players are smaller, below it. Each player panel has a button that jumps to that player's area.
+
+5. Visual consistency and readability (A.5, E.1): Cards, pieces and controls share one visual style. Interface text is at least 12 px, and text on the table has at least 4.5:1 contrast. An optional preference shows player numbers on pieces, so color is not the only cue.
+
+6. Floating controls and responsiveness (C.4, E.3): The floating jump-to buttons on the left are removed, and the play area has no fixed or sticky elements. Interactive elements are at least 32x32 px. The only nested scrolling is the zoomed board on narrow screens.
+
+7. Gameplay interactions (C.2): One highlight style marks selectable, selected, unavailable and target items. Unselectable board areas are dimmed during a selection, and pressing an unavailable item shows the reason.
+
+Card localization: following your reply, I have already replaced the card images.
+
+- All 168 card faces that had Japanese text (99 project, 40 satellite, 24 reward and 5 action card faces) now use BGA-specific images. The Japanese text is removed; artwork, icons and numbers are kept as printed.
+- Card names and effect texts are overlaid as translatable text. The text printed on the Japanese cards will be their Japanese translation.
+- For long effect texts, the card face shows a shorter, self-contained version, and the tooltip shows the full text. Some long card names have shorter English names.
+- On desktop, cards in hand are now 220 px wide, so the effect text can be read without hovering.
+- The tooltip shows a larger card image (and the full text where the card face is shortened), on both mouse and touch.
+
+Points 2, 5 and 6 are checked by a script in a local preview, at widths from 360 to 2560 px across all game states (overflow, fixed/sticky elements, target size, title attributes, font size, nested scrolling, tooltip position, contrast). The same script checks that the overlaid text fits on every card face, also with text about 40% longer to simulate translations. It reports no violations.
+
+Best regards,
+ZoneTsuyoshi (<author name>)
+Danjiri Concerto (designer and publisher of PROJECT EDGEWORTH)
+```
+
 ## 送る前に（作者の作業）
 
 英語の文面は「実装したこと」と「手元のプレビューの自動検査で確かめたこと」だけを書いている。**Studio の実機で確かめたことは書いていない。** 次の順で進める。
