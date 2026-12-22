@@ -26,5 +26,6 @@
 | 014 | [UI の再設計（Public Alpha 審査の指摘への対応）](014-ui-redesign.md) | Implemented | I-23 |
 | 015 | [BGA 用カード面（文字なしの画像と翻訳できる文字の重ね）](015-bga-card-faces.md) | Implemented | I-24 |
 | 016 | [BGA 用カード面の改訂（カード番号・3 アイコン・効果アイコンの枠、英語名の意訳、効果文の短縮）](016-bga-card-faces-v2.md) | Implemented | I-25 |
+| 017 | [カードのツールチップ](017-card-tooltips.md) | Draft | I-28 |
 
 各仕様書は別ブランチ（`docs/spec-NNN-<slug>`）で作成し、PR のマージで `main` に入る。
