@@ -11,7 +11,7 @@ DB="pe-test-db-$SUFFIX"
 IMAGE="pe-test-php"
 
 cleanup() {
-  docker rm -f "$DB" >/dev/null 2>&1
+  docker rm -f -v "$DB" >/dev/null 2>&1
   docker network rm "$NETWORK" >/dev/null 2>&1
 }
 trap cleanup EXIT INT TERM
