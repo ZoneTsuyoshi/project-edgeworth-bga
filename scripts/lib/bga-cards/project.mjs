@@ -3,7 +3,7 @@
 import sharp from 'sharp';
 import {
   CANVAS_H, CANVAS_W, CORNER_MM, FACE_PX, K, LW, TYPE_BG, TYPE_COLOR, TYPE_LOW_BG,
-  ART_IMAGE, CAPSULE, CENTER_Y, FLAME_CX, NAME_BAND, TAG, cropWindow, effectIconScale, framePolys, fuelMarkLayout, offsetPoly,
+  ART_IMAGE, CAPSULE, CENTER_Y, FLAME_CX, NAME_BAND, PART_PLACEMENT, TAG, cropWindow, effectIconScale, framePolys, fuelMarkLayout, offsetPoly,
 } from './geometry.mjs';
 import {
   circleCrop, contentBbox, digitGlyph, dilateAlpha, keyBg, resizeRaw, roundCorners, solidWithAlpha, tagGlyph, trimToAlpha,
@@ -12,6 +12,8 @@ import { Stack, applyAlphaWindow, polygonAlpha, pts } from './compose.mjs';
 
 const GLYPH_OUTLINE = [60, 12, 12]; // 数字の縁（太らせた濃い赤茶。新しい色は足さない: 炎の濃い部分と同系）
 const NOMINAL_BG = [40, 33, 31];
+/** 印刷用の画像（色を描画に合わせた後）の地の色。上も下もほぼ同じ */
+export const PRINT_BG = [40, 33, 31];
 
 /** 炎の素材: P038 の効果アイコンの列の最初の炎（仕上がりの x 25.4〜29.8 mm、y 77.3〜82.7 mm）を高解像度の描画から切り出す */
 export function extractFlame(page, lowBg) {
@@ -47,9 +49,11 @@ function tagShape() {
  * @param {number} o.cropCy アートの切る中心（元画像の上から 0〜1）
  * @param {number} o.fuel 燃料庫の数 1〜4
  * @param {{flame: import('./image-ops.mjs').Raw, flameDpi: number, digits: Record<number, import('./image-ops.mjs').Raw>, digitDpi: number}} o.assets
+ * @param {Partial<Record<'cost'|'fame'|'effect'|'timing'|'number', {page: import('./image-ops.mjs').Page, bg?: number[]}>>} [o.parts]
+ *   差し替える部品の取り元（page）とその地の色（bg）。無い部品は自分の .ai の描画から取る
  * @returns {Promise<{png: Buffer, info: object}>}
  */
-export async function buildProject({ type, F, N, F12, artPath, cropCy, fuel, assets }) {
+export async function buildProject({ type, F, N, F12, artPath, cropCy, fuel, assets, parts = {} }) {
   const band = TYPE_COLOR[type];
   const bg = TYPE_BG[type];
   const lowBg = TYPE_LOW_BG[type];
@@ -87,10 +91,20 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${tagPoly}
   await st.place(ic, rs, 3.3 + (ic.w / rs) * 1.28 / 2, 5.75, 1.28);
 
   // ---- コストの輪
-  await st.place(keyBg(circleCrop(F, 55.0, 7.65, 4.25), bg), rs, 54.5, 6.8, 11.0 / 8.13);
+  const circle = async (place, from) => st.place(keyBg(circleCrop(from.page, ...place.src, place.r), from.bg), from.page.rs, ...place.dst, place.scale);
+  await circle(PART_PLACEMENT.cost, parts.cost ?? { page: F, bg });
 
   // ---- 3 アイコンのカプセル（内側の 3 アイコンと区切り線は切り出して 2.0 倍）
-  const caps = F.crop(32.25, 42.05, 47.0, 45.65);
+  const caps = F.crop(...PART_PLACEMENT.capsule.crop);
+  if (parts.timing) {
+    // 発動タイミングのアイコン（左端の 1 つ）だけを、取り元の同じ場所に置き換える
+    const [x0, y0, x1, y1] = PART_PLACEMENT.capsule.timing;
+    const [cx0, cy0] = PART_PLACEMENT.capsule.crop;
+    const src = parts.timing.page.crop(x0, y0, x1, y1);
+    const ox = F.px(x0) - F.px(cx0);
+    const oy = F.px(y0) - F.px(cy0);
+    for (let y = 0; y < Math.min(src.h, caps.h - oy); y++) src.data.copy(caps.data, ((y + oy) * caps.w + ox) * 3, y * src.w * 3, (y + 1) * src.w * 3);
+  }
   const nrow = Math.round(0.2 * rs);
   // 元の枠の線が切り出しの端（上の 0.2 mm・右の 0.4 mm）に入るので、帯の色の画素は地に戻す（右端は円の外側）
   const ncol = Math.round(0.4 * rs);
@@ -134,16 +148,18 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${tagPoly}
 
   // ---- カード番号のタグ
   // 形は帯の色で描き直し（上の SVG）、字は 1200 dpi の描画から取って 1.8 倍でタグの中央に置く
-  const glyph = tagGlyph(F12, TAG.glyphBox, band);
-  await st.place(glyph, F12.rs, (TAG.x0 + TAG.x1) / 2, CENTER_Y, TAG.glyphScale);
-  info.tagGlyphMm = { w: +((glyph.w / F12.rs) * TAG.glyphScale).toFixed(2), h: +((glyph.h / F12.rs) * TAG.glyphScale).toFixed(2) };
+  const tagPage = parts.number?.page ?? F12;
+  const glyph = tagGlyph(tagPage, TAG.glyphBox, band);
+  await st.place(glyph, tagPage.rs, (TAG.x0 + TAG.x1) / 2, CENTER_Y, TAG.glyphScale);
+  info.tagGlyphMm = { w: +((glyph.w / tagPage.rs) * TAG.glyphScale).toFixed(2), h: +((glyph.h / tagPage.rs) * TAG.glyphScale).toFixed(2) };
 
   // ---- 効果アイコン（枠に収まる範囲で拡大）
-  const bb = contentBbox(F, [16.0, 75.0, 48.4, 85.0], band, NOMINAL_BG);
+  const fx = parts.effect ?? { page: F, bg: lowBg };
+  const bb = contentBbox(fx.page, fx.window ?? PART_PLACEMENT.effect.window, band, NOMINAL_BG);
   if (bb) {
-    const eic = keyBg(F.crop(bb[0] - 0.05, bb[1] - 0.05, bb[2] + 0.05, bb[3] + 0.05), lowBg);
+    const eic = keyBg(fx.page.crop(bb[0] - 0.05, bb[1] - 0.05, bb[2] + 0.05, bb[3] + 0.05), fx.bg);
     const s = effectIconScale(bb[2] - bb[0], bb[3] - bb[1]);
-    await st.place(eic, rs, (2.5 + 49) / 2, (74 + 85.5) / 2, s);
+    await st.place(eic, fx.page.rs, ...PART_PLACEMENT.effect.dst, s);
     info.effectIconScale = +s.toFixed(3);
     info.effectIconBox = bb.map((v) => +v.toFixed(2));
   } else {
@@ -151,7 +167,7 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${tagPoly}
   }
 
   // ---- 名声の五角形
-  await st.place(keyBg(circleCrop(F, 55.0, 79.3, 4.35), lowBg), rs, 55.0, 79.8, 1.23);
+  await circle(PART_PLACEMENT.fame, parts.fame ?? { page: F, bg: lowBg });
 
   const flat = await st.flatten();
   const small = await sharp(flat.data, { raw: { width: flat.w, height: flat.h, channels: 4 } })

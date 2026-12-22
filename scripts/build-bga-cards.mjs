@@ -4,30 +4,34 @@
 //   npm run build:bga-cards -- --only P003,R001B  絞り込み（card-regions.js・測定値は更新しない）
 //   npm run build:bga-cards -- --map              .ai とカードのキーの対応を、描画と印刷版の見た目の差で作って検査し、scripts/data/bga-card-sources.json に書く
 //   npm run build:bga-cards -- --sheet [--regions] 確認用の一覧画像（build/bga-cards/sheet-*.png）
+//   npm run check:bga-cards                       生成済みのプロジェクトの面の数字・図を印刷版と照合する（= --check-data。data/ が要る。--only 可）。生成の最後にも動く
 //   npm run build:bga-cards -- --check            card-regions.js が道具の定数と一致するかの検査（data/ 無しでも動く。lint に含む）
 //   共通: --data <dir>（原本の場所。既定は PE_DATA_DIR か <repo>/data）、--no-verify（対応表の再検査を省く）
 // 手を加えるのは描画・切り出し・拡大縮小・移動・回転・枠の描き直し・文字のレイヤーを消すことだけ（仕様書 015 §1）。data/ は読み取りのみ。
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readCardSpec } from './lib/card-spec.mjs';
+import { checkFaces } from './lib/bga-cards/check-parts.mjs';
+import { fitPrintColor, loadPrintPage, readPartFixes } from './lib/bga-cards/part-fixes.mjs';
 import { readProjectCsv } from './lib/bga-cards/csv.mjs';
 import { ACTION_REGIONS_MM, ACTION_ERASE_MM, REWARD_ERASE_MM, REWARD_REF_MM, projectType, cropCenter } from './lib/bga-cards/geometry.mjs';
 import { renderAi, loadRaw } from './lib/bga-cards/gs.mjs';
 import { Page } from './lib/bga-cards/image-ops.mjs';
 import { ACTION_KEYS, PROJECT_KEYS, REWARD_KEYS, ROCKET_KEYS, buildAllMaps, checkOverride } from './lib/bga-cards/mapping.mjs';
 import { pasteFace, pasteFaceFromBase, inkBbox } from './lib/bga-cards/paste-faces.mjs';
-import { BUILD_DIR, CROP_FILE, EXTENTS_FILE, REGIONS_JS, SOURCES_FILE, dataDir } from './lib/bga-cards/paths.mjs';
+import { BUILD_DIR, CROP_FILE, EXTENTS_FILE, REGIONS_JS, SOURCES_FILE, SPEC_FILE, dataDir } from './lib/bga-cards/paths.mjs';
 import { pool } from './lib/bga-cards/pool.mjs';
-import { DIGIT_SOURCES, FLAME_SOURCE_KEY, buildProject, extractDigit, extractFlame } from './lib/bga-cards/project.mjs';
+import { DIGIT_SOURCES, FLAME_SOURCE_KEY, PRINT_BG, buildProject, extractDigit, extractFlame } from './lib/bga-cards/project.mjs';
 import { buildRegions, regionRectsMm, renderRegionsJs } from './lib/bga-cards/regions.mjs';
 import { buildSatellite, loadTrimmed } from './lib/bga-cards/satellite.mjs';
 import { writeSheet } from './lib/bga-cards/sheet.mjs';
-import { TAG, TYPE_LOW_BG } from './lib/bga-cards/geometry.mjs';
+import { PART_PLACEMENT, TAG, TYPE_BG, TYPE_LOW_BG } from './lib/bga-cards/geometry.mjs';
 
 const ALL_KEYS = [...PROJECT_KEYS, ...ROCKET_KEYS, ...REWARD_KEYS, ...ACTION_KEYS];
 
 function parseArgs(argv) {
-  const o = { only: null, map: false, sheet: false, regions: false, check: false, verify: true, data: undefined };
+  const o = { only: null, map: false, sheet: false, regions: false, check: false, checkData: false, verify: true, data: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--only') o.only = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
@@ -35,6 +39,7 @@ function parseArgs(argv) {
     else if (a === '--sheet') o.sheet = true;
     else if (a === '--regions') o.regions = true;
     else if (a === '--check') o.check = true;
+    else if (a === '--check-data') o.checkData = true;
     else if (a === '--no-verify') o.verify = false;
     else if (a === '--data') o.data = argv[++i];
     else throw new Error(`不明なオプション: ${a}`);
@@ -127,6 +132,39 @@ async function buildAssets(dir, sources) {
   return { flame, flameDpi: 2400, digits, digitDpi: 1200 };
 }
 
+/** 002 のプロジェクトカードの値（キー → カード） */
+const projectSpec = () => Object.fromEntries(readCardSpec(SPEC_FILE).projects.map((p) => [p.id, p]));
+
+/** 差し替え表の部品の取り元を、描画（.ai）か印刷用の画像の Page にする */
+async function partSources(key, ctx) {
+  const parts = {};
+  for (const [part, from] of Object.entries(ctx.fixes.fixes[key] ?? {})) {
+    if (from.print) {
+      parts[part] = { page: await loadPrintPage(ctx.dir, from.print, ctx.color), bg: PRINT_BG, window: PART_PLACEMENT.effect.printWindow };
+      continue;
+    }
+    // コストの輪は上の地、名声の五角形と効果アイコンは下の地の色を透かす（取り元の種別の色）。番号の字は 1200 dpi から取る
+    const type = projectType(Number(from.card.slice(1)));
+    const bg = part === 'cost' || part === 'timing' ? TYPE_BG[type] : TYPE_LOW_BG[type];
+    parts[part] = { page: await render(ctx.dir, ctx.sources.project[from.card].ai, part === 'number' ? TAG.glyphDpi : 600, false), bg };
+  }
+  return parts;
+}
+
+/** 生成済みのプロジェクトの面を印刷版と照合する。違いがあればエラー */
+async function checkData({ dir, sources, fixes, color, keys, infos }) {
+  const t0 = Date.now();
+  const targets = keys.filter((k) => k[0] === 'P');
+  const { failures } = await checkFaces({
+    dir, faceDir: BUILD_DIR, keys: targets, spec: projectSpec(), infos, exceptions: fixes.printExceptions, color: color ?? await fitPrintColor(dir, sources),
+  });
+  if (failures.length) {
+    const bad = new Set(failures.map((f) => f.key));
+    throw new Error(`印刷との照合に失敗（${bad.size} 枚、${failures.length} 件）:\n${failures.map((f) => f.message).join('\n')}`);
+  }
+  console.log(`印刷との照合: OK（${targets.length} 面、${((Date.now() - t0) / 1000).toFixed(1)} 秒）`);
+}
+
 const REWARD_BASE = 'reward/reward_base.ai';
 
 /** 差し替えのファイル（ent.override）が置かれていればそれ、無ければ元のファイル。差し替えが書いてあるのに無いときは警告 */
@@ -150,12 +188,15 @@ async function buildFace(key, ctx) {
     const row = csv.get(key);
     if (!row) throw new Error(`CSV に ${key} がありません`);
     const ai = sources.project[key].ai;
+    const fuel = ctx.spec[key].fuelSlots;
+    if (row.fuel !== fuel) console.warn(`\n警告: ${key} の燃料庫の数が CSV（${row.fuel}）と 002（${fuel}）で違います。002 の ${fuel} を使います`);
+    const parts = await partSources(key, ctx);
     const [F, N, F12] = await Promise.all([render(dir, ai, 600, false), render(dir, ai, 600, true), render(dir, ai, TAG.glyphDpi, false)]);
     const r = await buildProject({
-      type: projectType(Number(key.slice(1))), F, N, F12, artPath: path.join(dir, 'ai/images', row.imageName), cropCy: cropCenter(crop, key), fuel: row.fuel, assets,
+      type: projectType(Number(key.slice(1))), F, N, F12, artPath: path.join(dir, 'ai/images', row.imageName), cropCy: cropCenter(crop, key), fuel, assets, parts,
     });
     png = r.png;
-    info = { ...r.info, imageName: row.imageName, fuel: row.fuel };
+    info = { ...r.info, imageName: row.imageName, fuel };
   } else if (key[0] === 'R') {
     const ent = sources.rocket[key];
     const [fp, np] = await Promise.all([
@@ -200,6 +241,12 @@ async function main() {
   if (opts.check) return check();
   const dir = dataDir(opts.data);
   if (opts.map) return runMap(dir);
+  const fixes = await readPartFixes();
+  if (opts.checkData) {
+    const sources = await readJson(SOURCES_FILE);
+    const infos = await readJson(path.join(BUILD_DIR, 'info.json'));
+    return checkData({ dir, sources, fixes, keys: opts.only ?? PROJECT_KEYS, infos });
+  }
   await mkdir(BUILD_DIR, { recursive: true });
   const sources = await readJson(SOURCES_FILE).catch(() => {
     throw new Error('対応表がありません。先に npm run build:bga-cards -- --map を実行してください');
@@ -208,7 +255,7 @@ async function main() {
   const csv = await readProjectCsv(dir);
   const extents = await readExtents();
 
-  if (opts.sheet) return makeSheets({ sources, crop, csv, extents, regions: opts.regions });
+  if (opts.sheet) return makeSheets({ sources, crop, csv, spec: projectSpec(), extents, regions: opts.regions });
 
   const t0 = Date.now();
   if (opts.verify) {
@@ -218,14 +265,17 @@ async function main() {
   const keys = opts.only ?? ALL_KEYS;
   const assets = keys.some((k) => k[0] === 'P') ? await buildAssets(dir, sources) : null;
   const infos = {};
+  const color = assets ? await fitPrintColor(dir, sources) : null;
+  const spec = assets ? projectSpec() : null;
   await pool(keys, async (key) => {
-    infos[key] = await buildFace(key, { dir, sources, csv, crop, assets });
+    infos[key] = await buildFace(key, { dir, sources, csv, crop, assets, fixes, color, spec });
     process.stdout.write(`\r${Object.keys(infos).length}/${keys.length} ${key}   `);
   });
   console.log(`\n生成: ${keys.length} 面（${((Date.now() - t0) / 1000).toFixed(1)} 秒）→ ${path.relative(process.cwd(), BUILD_DIR)}`);
   await writeFile(path.join(BUILD_DIR, 'info.json'), stringify(infos));
 
   if (!opts.only) await updateRegions(infos);
+  if (keys.some((k) => k[0] === 'P')) await checkData({ dir, sources, fixes, color, keys, infos });
 }
 
 /** 褒賞・アクションの文字の範囲を測定値として書き、領域を生成する。窓の縁に触れる（覆いきれない）面はエラー */
@@ -256,13 +306,13 @@ async function updateRegions(infos) {
   console.log(`card-regions.js を書きました（褒賞の個別の領域: ${ov.length ? ov.join(', ') : 'なし。24 面とも共通の領域に収まる'}）`);
 }
 
-async function makeSheets({ sources, crop, csv, extents, regions }) {
+async function makeSheets({ sources, crop, csv, spec, extents, regions }) {
   const suffix = regions ? '-regions' : '';
   const mk = (key, line2, withRects = regions) => ({ key, rects: withRects ? regionRectsMm(key, extents) : undefined, line2 });
   const proj = PROJECT_KEYS.map((k) => {
     const row = csv.get(k);
     const cy = cropCenter(crop, k);
-    const it = mk(k, `${row.imageName}  crop ${Math.round(cy * 100)}%  fuel ${row.fuel}`);
+    const it = mk(k, `${row.imageName}  crop ${Math.round(cy * 100)}%  fuel ${spec[k].fuelSlots}`);
     it.line1 = `${k}  ${sources.project[k].ai.replace('project/', '').replace('000.ai', '')}`;
     return it;
   });
