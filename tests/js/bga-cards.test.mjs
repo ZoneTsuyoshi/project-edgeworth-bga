@@ -6,6 +6,7 @@ import {
   ACTION_REGIONS_MM, CENTER_Y, FLAME_H, REWARD_REGIONS_MM, TEXT_FRAME, cropCenter, cropWindow, effectIconScale, framePolys, fuelMarkLayout,
   CAPSULE, EFFECT_FRAME, LW, TAG, centerRowLayout, offsetPoly, projectType, regionPct, rewardOverride,
 } from '../../scripts/lib/bga-cards/geometry.mjs';
+import { outlineAlpha } from '../../scripts/lib/bga-cards/image-ops.mjs';
 import { assignByDiff, meanAbsDiff } from '../../scripts/lib/bga-cards/mapping.mjs';
 import { fitGainBias } from '../../scripts/lib/bga-cards/paste-faces.mjs';
 import { buildRegions } from '../../scripts/lib/bga-cards/regions.mjs';
@@ -171,4 +172,25 @@ test('褒賞の型の色合わせ: チャンネルごとのゲインと下駄を
   const fit = fitGainBias(card, base, [[6, 44.6, 57, 48.8]]);
   fit.gain.forEach((g, c) => assert.ok(Math.abs(g - gain[c]) < 0.03, `gain ${c}: ${g}`));
   assert.ok(fit.residual < 0.6);
+});
+
+test('燃料の数字の縁の透明度は幅×高さで、数字から離れた画素は 0（N-20）', async () => {
+  const w = 40;
+  const h = 60;
+  const data = Buffer.alloc(w * h * 4);
+  // 中央の 10 x 20 を数字に見立てる
+  for (let y = 20; y < 40; y++) for (let x = 15; x < 25; x++) data[(y * w + x) * 4 + 3] = 255;
+  const r = 3;
+  const a = await outlineAlpha({ data, w, h }, r);
+  assert.equal(a.length, w * h);
+  // 太らせた半径にぼかしの広がり（σ 0.6 なので 3 画素まで）を足した外側
+  const m = r + 3;
+  const stray = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if ((x < 15 - m || x >= 25 + m || y < 20 - m || y >= 40 + m) && a[y * w + x] !== 0) stray.push([x, y]);
+    }
+  }
+  assert.deepEqual(stray, []);
+  assert.equal(a[30 * w + 20], 255);
 });
