@@ -420,13 +420,16 @@ export class DeployState extends ActionState {
         if (!ok || this.sending || sel.cardId === null || sel.satId === null) {
             return;
         }
+        const stillEntered = this.enteredGuard();
         this.sending = true;
         try {
             await this.bga.actions.performAction('actStageDeploy', deployStageArgs(sel), { checkAction: false });
         } catch {
             // エラーは BGA が表示する。選択はそのまま残す
         }
-        this.sending = false;
+        if (stillEntered()) {
+            this.sending = false;
+        }
     }
 
     /** ステージした 1 枚目を取り消す（S1 → S0）。結果は通知 deployStageReset で届く。 */
@@ -434,13 +437,16 @@ export class DeployState extends ActionState {
         if (this.sending || !this.stageInfo.canReset) {
             return;
         }
+        const stillEntered = this.enteredGuard();
         this.sending = true;
         try {
             await this.bga.actions.performAction('actResetStage', {}, { checkAction: false });
         } catch {
             // エラーは BGA が表示する
         }
-        this.sending = false;
+        if (stillEntered()) {
+            this.sending = false;
+        }
     }
 
     /**

@@ -1147,11 +1147,15 @@ export class EffectWindowState extends ActionState {
         if (this.busy.has(key)) {
             return;
         }
+        const stillEntered = this.enteredGuard();
         this.busy.add(key);
         try {
             await this.bga.actions.performAction(action, args);
         } catch {
             // エラーは BGA が表示する。入力はそのまま残す
+        }
+        if (!stillEntered()) {
+            return;
         }
         this.busy.delete(key);
         this.refresh();
