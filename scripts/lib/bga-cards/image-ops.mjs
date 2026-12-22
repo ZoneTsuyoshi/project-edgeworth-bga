@@ -183,6 +183,16 @@ export function dilateAlpha(img, r) {
   return out;
 }
 
+/**
+ * 数字の縁の透明度（幅×高さの 8 ビット）。透明度を半径 r 太らせて、少しぼかす。
+ * @returns {Promise<Buffer>}
+ */
+export async function outlineAlpha(img, r) {
+  const grown = dilateAlpha(img, r);
+  // sharp は 1 チャンネルの入力も 3 チャンネルで返すので、1 つだけ取り出す（N-20）
+  return sharp(Buffer.from(grown), { raw: { width: img.w, height: img.h, channels: 1 } }).blur(0.6).extractChannel(0).raw().toBuffer();
+}
+
 /** 単色で、指定の透明度（8 ビット）の RGBA にする */
 export function solidWithAlpha(alpha, w, h, rgb) {
   const out = Buffer.alloc(w * h * 4);

@@ -6,11 +6,13 @@ import {
   ART_IMAGE, CAPSULE, CENTER_Y, FLAME_CX, NAME_BAND, PART_PLACEMENT, TAG, cropWindow, effectIconScale, framePolys, fuelMarkLayout, offsetPoly,
 } from './geometry.mjs';
 import {
-  circleCrop, contentBbox, digitGlyph, dilateAlpha, keyBg, resizeRaw, roundCorners, solidWithAlpha, tagGlyph, trimToAlpha,
+  circleCrop, contentBbox, digitGlyph, keyBg, outlineAlpha, resizeRaw, roundCorners, solidWithAlpha, tagGlyph, trimToAlpha,
 } from './image-ops.mjs';
 import { Stack, applyAlphaWindow, polygonAlpha, pts } from './compose.mjs';
 
 const GLYPH_OUTLINE = [60, 12, 12]; // 数字の縁（太らせた濃い赤茶。新しい色は足さない: 炎の濃い部分と同系）
+/** 燃料の数字の縁の太さ（mm）。0.1 mm では実寸のカードで 3 が炎の白い線と混ざって読めない（N-20） */
+const FUEL_OUTLINE_MM = 0.4;
 const NOMINAL_BG = [40, 33, 31];
 /** 印刷用の画像（色を描画に合わせた後）の地の色。上も下もほぼ同じ */
 export const PRINT_BG = [40, 33, 31];
@@ -134,14 +136,13 @@ ${stroke(polys.art)}${stroke(polys.text)}${stroke(polys.effect)}${tagPoly}
   const gi = await resizeRaw(g, dw, dh);
   const dx = Math.round((FLAME_CX - dw / K / 2) * K);
   const dy = Math.round((lay.digitCenterY - dh / K / 2) * K);
-  const outlineR = Math.round(0.1 * K);
+  const outlineR = Math.round(FUEL_OUTLINE_MM * K);
   const pad = outlineR + 3;
   const padded = Buffer.alloc((dw + 2 * pad) * (dh + 2 * pad) * 4);
   for (let y = 0; y < dh; y++) gi.data.copy(padded, ((y + pad) * (dw + 2 * pad) + pad) * 4, y * dw * 4, (y + 1) * dw * 4);
   const pw = dw + 2 * pad;
   const ph = dh + 2 * pad;
-  const grown = dilateAlpha({ data: padded, w: pw, h: ph }, outlineR);
-  const blurred = await sharp(Buffer.from(grown), { raw: { width: pw, height: ph, channels: 1 } }).blur(0.6).raw().toBuffer();
+  const blurred = await outlineAlpha({ data: padded, w: pw, h: ph }, outlineR);
   st.addRaw(solidWithAlpha(blurred, pw, ph, GLYPH_OUTLINE), dx - pad, dy - pad);
   st.addRaw({ data: padded, w: pw, h: ph, ch: 4 }, dx - pad, dy - pad);
   info.flame = { x: +lay.fx.toFixed(2), y: +lay.fy.toFixed(2), w: +lay.fw.toFixed(2), h: +lay.fh.toFixed(2) };
