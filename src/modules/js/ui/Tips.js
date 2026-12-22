@@ -12,12 +12,14 @@
  * 位置と大きさ: `placeTip`（tip-placement.js）が決める。画像と文を横に並べる → 幅を最大 640 px まで広げる → 画像を縮める（最小 220 px）の順で、
  * 例外が 2 つ: narrow で低くて収まらないときは画像を左・文を右に置いて 130 px まで縮め、横向きのスマホで対象の横も狭いときは最後の手段として 150 px まで縮める（015 §13）。
  * 見える領域に必ず収める。タッチで開いたときだけ、最後の手段として中のスクロールを許す。
+ * 画像に重ねた本文が 11 px 未満になる形では、欄の先頭に名前と全文を出す（`pe-tip-showtext`。017 §5）。
+ * 押すと別の操作が起きる要素（捨て札の一番上）は `data-pe-tip-press` を付ける。タッチでは選べる要素と同じく長押しで開く（017 §1）。
  * 要素は `document.body` 直下（BGA の CSS zoom / transform の祖先を避ける。012 §10 教訓 4）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
-import { applySprite, cardSprite } from '../cards/sprite-layout.js';
+import { applySpriteLayers, cardSprite } from '../cards/sprite-layout.js';
 import { cardTextHtml } from '../cards/card-text.js';
-import { createFaceText } from '../cards/card-face-text.js';
+import { createFaceText, FACE_FIT_EVENT } from '../cards/card-face-text.js';
 import { el } from './dom.js';
 import { placeTip } from './tip-placement.js';
 
@@ -39,6 +41,9 @@ const IMG_LANDSCAPE = 360;
 const IMG_MIN = 220;
 /** narrow のツールチップの余白（左右の padding 10 + 枠 1 を両側）。画像の幅の上限を出すのに使う */
 const TIP_CHROME_X = 22;
+/** 画像に重ねた本文の実際の文字がこれより小さいと、読めないとみなして欄に全文を出す（px。017 §5） */
+const READABLE_PX = 11;
+const BODY_TEXT_SELECTOR = '.pe-tip-img :is(.pe-ft-effect, .pe-ft-compare, .pe-ft-amain, .pe-ft-abonus)';
 
 /**
  * 選べる / 選択中の要素を表すクラスの一覧（ここ 1 か所）。014 §6.1 の `pe-can`・`pe-can-sell`・`pe-picked`。
@@ -46,7 +51,7 @@ const TIP_CHROME_X = 22;
  */
 const PICKED_CLASSES = ['pe-picked'];
 const ACTIONABLE_CLASSES = ['pe-can', 'pe-can-sell', ...PICKED_CLASSES];
-const ACTIONABLE_SELECTOR = ACTIONABLE_CLASSES.map((c) => `.${c}`).join(',');
+const ACTIONABLE_SELECTOR = [...ACTIONABLE_CLASSES.map((c) => `.${c}`), '[data-pe-tip-press]'].join(',');
 const PICKED_SELECTOR = PICKED_CLASSES.map((c) => `.${c}`).join(',');
 
 /**
@@ -154,6 +159,8 @@ export class Tips {
     /** @type {string | null} 表示中のカードのキー（拡大用シートの読み込み完了で差し替える） */
     this.currentKey = null;
     this.imageNode = /** @type {HTMLElement | null} */ (null);
+    /** @type {[HTMLElement, 'card' | 'text' | 'custom', boolean, 'hover' | 'touch'] | null} 表示中の形を決めた引数（縮小率の測定の後で決め直す） */
+    this.layoutArgs = null;
     /** @type {{ anchor: HTMLElement, x: number, y: number, timer: number | null, long: boolean, moved: boolean, actionable: boolean, reopen: boolean } | null} */
     this.press = null;
     this.root = el('div', { id: 'pe-tip', class: 'pe-tip', role: 'tooltip', hidden: true });
@@ -193,6 +200,12 @@ export class Tips {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         this.hide();
+      }
+    });
+    // 表示中の画像の文の縮小率が後から決まったら、文字の大きさが変わるので形を決め直す
+    document.addEventListener(FACE_FIT_EVENT, () => {
+      if (this.visible && this.layoutArgs !== null && this.layoutArgs[0].isConnected) {
+        this.layout(...this.layoutArgs);
       }
     });
     // ページやどこかのスクロールで消す。ツールチップ自身の中のスクロール（タッチ）は除く
@@ -364,9 +377,7 @@ export class Tips {
       if (faceText !== null) {
         image.append(faceText);
       }
-      // 欄に出す項目が無いカード（アクション）は、画像だけにする（空の欄を残さない）
-      const solo = extra === null && body.innerHTML.trim() === '';
-      return { kind: 'card', content: el('div', { class: `pe-tip-card${solo ? ' pe-tip-solo' : ''}` }, solo ? [image] : [image, body]), key };
+      return { kind: 'card', content: el('div', { class: 'pe-tip-card' }, [image, body]), key };
     }
     if (attr === 'text' && entry?.text !== undefined) {
       const text = typeof entry.text === 'function' ? entry.text() : entry.text;
@@ -384,19 +395,22 @@ export class Tips {
 
   /**
    * カードの画像。拡大用シートの読み込み前は通常のシートで代用し、読み込み後に差し替える。
+   * 差し替えは通常のシートの上に重ねる（画像をキャッシュしない配信で、替わる瞬間に空白を作らない。017 §2）。
    * @param {HTMLElement} image
    * @param {string} key
    */
   applyImage(image, key) {
     const zoom = cardSprite(key, 'zoom');
+    const base = cardSprite(key, 'base');
     const useZoom = zoom !== null && this.ready.has(zoom.file);
-    applySprite(image, useZoom ? zoom : cardSprite(key, 'base'), this.env.imgUrl);
+    const layers = (/** @type {(import('../cards/sprite-layout.js').SpriteCss | null)[]} */ ...list) => applySpriteLayers(image, list.filter((s) => s !== null), this.env.imgUrl);
+    layers(useZoom ? zoom : null, base);
     if (zoom !== null && !useZoom) {
       const probe = new Image();
       probe.onload = () => {
         this.ready.add(zoom.file);
         if (this.currentKey === key && this.visible && this.imageNode === image) {
-          applySprite(image, zoom, this.env.imgUrl);
+          layers(zoom, base);
         }
       };
       probe.src = this.env.imgUrl(zoom.file);
@@ -439,6 +453,7 @@ export class Tips {
    */
   layout(anchor, kind, landscape, mode) {
     const { root } = this;
+    this.layoutArgs = [anchor, kind, landscape, mode];
     const view = this.viewport();
     const viewW = view.width;
     const narrow = viewW < NARROW_VIEW;
@@ -449,6 +464,7 @@ export class Tips {
     // narrow は画像を文の上に置く（幅は画面幅 − 16 に収まる範囲）
     const imgDefault = narrow ? Math.min(imgBase, maxW - TIP_CHROME_X) : imgBase;
     if (narrow) {
+      // 画像を上に置くのは、画像の本文が読める大きさのときだけ（読めないときは下の「画像を左・欄に全文」。017 §5）
       for (const f of [1, 0.85, 0.7]) {
         attempts.push({ w: maxW, img: Math.max(Math.min(IMG_MIN, imgDefault), Math.round(imgDefault * f)), stack: true });
       }
@@ -479,8 +495,11 @@ export class Tips {
     let chosen = null;
     let last = attempts[attempts.length - 1];
     for (const attempt of attempts) {
-      last = attempt;
       this.applyShape(attempt, maxW);
+      if (attempt.stack === true && root.classList.contains('pe-tip-showtext')) {
+        continue;
+      }
+      last = attempt;
       const box = root.getBoundingClientRect();
       const p = placeTip(rect, { width: box.width, height: box.height }, view);
       chosen = p;
@@ -516,13 +535,17 @@ export class Tips {
     root.style.setProperty('--pe-tip-img', `${shape.img}px`);
     root.style.left = '0';
     root.style.top = '0';
-    if (shape.w === null || root.querySelector('.pe-tip-solo') !== null) {
+    if (shape.w === null) {
       root.style.width = 'max-content';
       root.style.maxWidth = `${Math.min(WIDTH_DEFAULT, maxW)}px`;
     } else {
       root.style.width = `${Math.min(shape.w, maxW)}px`;
       root.style.maxWidth = '';
     }
+    // 画像の大きさを当てた後で本文の文字を測り、読めなければ欄に名前と全文を出す（017 §5）
+    root.classList.remove('pe-tip-showtext');
+    const sizes = Array.from(root.querySelectorAll(BODY_TEXT_SELECTOR), (node) => Number.parseFloat(getComputedStyle(node).fontSize));
+    root.classList.toggle('pe-tip-showtext', sizes.length > 0 && Math.min(...sizes) < READABLE_PX);
   }
 
   /** @returns {{ width: number, height: number, top: number }} 見える領域（上端の制限は BGA のステータスバー `#page-title` の下端） */

@@ -6,6 +6,7 @@
 import { CARD_INFO } from './card-info.js';
 import { escapeHtml } from '../ui/dom.js';
 import { faceGroup } from './card-face-text.js';
+import { noteTexts } from './card-notes.js';
 import { pieceSprite } from './sprite-layout.js';
 import { symbolsToHtml } from './text-symbols.js';
 
@@ -35,10 +36,10 @@ function timingLabels() {
 /** @returns {Record<string, string>} */
 function kindLabels() {
   return {
-    ACTIVATED: _('Activated'),
-    CONSTANT: _('Constant'),
-    ON_DEPLOY: _('On deploy'),
-    ON_LAUNCH: _('On launch'),
+    ACTIVATED: _('Activated (once per round)'),
+    CONSTANT: _('Constant (applies every time)'),
+    ON_DEPLOY: _('On deploy (when this card is deployed)'),
+    ON_LAUNCH: _('On launch (each time this satellite is launched)'),
   };
 }
 
@@ -135,6 +136,8 @@ export function showFullText(info) {
  * ただし面に短縮の文を重ねたカードは、欄に全文を出す（016 §3.4。`showFullText`）。
  * 欄に残すのは、カードに書いていないこと: 種類・効果のタイミング・タイプ・稼働条件の語、燃料庫の数、褒賞の名声の並び。
  * ミッションは名前・数値・効果文を出す（文字を重ねない）。
+ * 文字を重ねるカードには、画像の文が小さくて読めないとき用の名前と全文（`.pe-tip-readable`）を先頭に常に作る（CSS で隠し、Tips が出す。017 §5）。
+ * 欄の最後には、面の文だけでは判断できない裁定の注記を足す（`card-notes.js`。017 §4）。
  * @param {string} key
  * @param {(file: string) => string} imgUrl 画像ファイル名 → URL
  * @returns {string}
@@ -174,19 +177,35 @@ export function cardTextHtml(key, imgUrl) {
   if (c.group === 'project' || c.group === 'satellite') {
     row(_('Timing'), timingLabels()[c.timing ?? ''] ?? c.timing);
     row(_('Effect type'), kindLabels()[c.kind ?? ''] ?? c.kind, c.kind === 'ACTIVATED' ? GEAR_SVG : '');
-    row(_('Condition'), c.active === 'ACTIVE_ONLY' ? _('Active satellites only') : _('Any satellite'));
+    row(_('Condition'), c.active === 'ACTIVE_ONLY' ? _('Only while this satellite is active') : _('Active or standby'));
   }
   const overlaid = faceGroup(key) !== null;
-  let text = '';
-  if (c.group === 'action' && !overlaid) {
-    const a = /** @type {Record<string, any>} */ (/** @type {unknown} */ (c));
-    text = `${a.main}\n${_('Action Selection Bonus')}: ${a.bonus}`;
-  } else if (!overlaid || showFullText(c)) {
-    text = c.text ?? '';
-  }
+  const shortened = overlaid && showFullText(c);
+  const text = !overlaid || shortened ? (c.text ?? '') : '';
   const name = c.group === 'action' ? `${/** @type {any} */ (c).numeral} ${c.name}` : c.name;
-  return (overlaid ? '' : `<div class="pe-tip-name">${escapeHtml(name)}</div>`)
+  const title = `<div class="pe-tip-name">${escapeHtml(name)}</div>`;
+  let readable = '';
+  if (overlaid) {
+    // 短縮の面は欄に全文（.pe-tip-effect）がもうあるので、名前だけにする（017 §5）
+    const full = shortened ? '' : faceFullText(c);
+    readable = `<div class="pe-tip-readable">${title}${full === '' ? '' : `<p class="pe-tip-readable-text">${effectTextHtml(full, imgUrl)}</p>`}</div>`;
+  }
+  const notes = noteTexts(key);
+  return (overlaid ? readable : title)
     + (stats.length > 0 ? `<ul class="pe-tip-stats">${stats.join('')}</ul>` : '')
     + (rows.length > 0 ? `<dl class="pe-tip-facts">${rows.join('')}</dl>` : '')
-    + (text === '' ? '' : `<p class="pe-tip-effect">${effectTextHtml(text, imgUrl)}</p>`);
+    + (text === '' ? '' : `<p class="pe-tip-effect">${effectTextHtml(text, imgUrl)}</p>`)
+    + (notes.length > 0 ? `<ul class="pe-tip-notes">${notes.map((note) => `<li>${effectTextHtml(note, imgUrl)}</li>`).join('')}</ul>` : '');
+}
+
+/**
+ * 面に文を重ねるカードの全文: プロジェクト・衛星は効果文、褒賞は比較の説明、アクションはメインとボーナス。
+ * @param {Record<string, any>} c
+ * @returns {string}
+ */
+function faceFullText(c) {
+  if (c.group === 'reward') {
+    return c.compare ?? '';
+  }
+  return c.group === 'action' ? `${c.main}\n${_('Action Selection Bonus')}: ${c.bonus}` : (c.text ?? '');
 }

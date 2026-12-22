@@ -108,5 +108,17 @@ export function applySprite(el, sprite, imgUrl) {
   el.style.backgroundPosition = sprite.position;
 }
 
+/**
+ * 要素にスプライトを重ねて当てる（先頭が上）。上の画像が届くまで下の画像が見える。
+ * @param {HTMLElement} el
+ * @param {SpriteCss[]} sprites
+ * @param {(file: string) => string} imgUrl
+ */
+export function applySpriteLayers(el, sprites, imgUrl) {
+  el.style.backgroundImage = sprites.map((s) => `url("${imgUrl(s.file)}")`).join(', ');
+  el.style.backgroundSize = sprites.map((s) => s.size).join(', ');
+  el.style.backgroundPosition = sprites.map((s) => s.position).join(', ');
+}
+
 /** プレイヤー色（0 = 青、1 = 緑、2 = 赤、3 = 黄。002 §3.6）→ コマの色の綴り */
 export const COLOR_LETTERS = ['b', 'g', 'r', 'y'];

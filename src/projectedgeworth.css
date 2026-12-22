@@ -1729,16 +1729,61 @@ html[data-theme="dark"] .pe-tip {
     align-items: flex-start;
 }
 
+/* 下地は面の地と同じ暗い色（画像が届く前でも白い効果文が読める。017 §2）。角はカードと同じ丸み */
 .pe-tip-img {
     position: relative;
     flex: 0 0 auto;
     width: var(--pe-tip-img);
     aspect-ratio: 715 / 999;
+    border-radius: 4.2% / 3%;
+    background-color: #2a2220;
     background-repeat: no-repeat;
 }
 
 .pe-tip-img-landscape {
     aspect-ratio: 999 / 715;
+    border-radius: 3% / 4.2%;
+}
+
+/* 画像の本文が読めない大きさのときだけ、欄の先頭に名前と全文を出す（017 §5。pe-tip-showtext は Tips が測って付ける） */
+.pe-tip-readable {
+    display: none;
+    margin-bottom: 6px;
+}
+
+.pe-tip-showtext .pe-tip-readable {
+    display: block;
+}
+
+.pe-tip-readable-text {
+    margin: 0;
+}
+
+/* 面の文だけでは判断できない裁定（017 §4）。細い線で区切る */
+.pe-tip-notes {
+    margin: 6px 0 0;
+    padding: 6px 0 0;
+    border-top: 1px solid #c3c7cf;
+    list-style: none;
+}
+
+.pe-tip-notes li + li {
+    margin-top: 4px;
+}
+
+html[data-theme="dark"] .pe-tip-notes {
+    border-top-color: #444b59;
+}
+
+/* 欄が注記だけ（アクション）のときは、区切りの線を引かない */
+.pe-tip:not(.pe-tip-showtext) .pe-tip-readable + .pe-tip-notes {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.pe-tip-note-line {
+    margin-top: 6px;
 }
 
 .pe-tip-body {
@@ -1756,6 +1801,16 @@ html[data-theme="dark"] .pe-tip {
 .pe-tip-narrow .pe-tip-body {
     flex: 0 0 auto;
     width: 100%;
+}
+
+/* 画像を左に小さく置いて欄に全文を出す形: 文を画像の下へ回り込ませて、高さを抑える（017 §5） */
+.pe-tip-compact.pe-tip-showtext .pe-tip-card {
+    display: flow-root;
+}
+
+.pe-tip-compact.pe-tip-showtext .pe-tip-img {
+    float: left;
+    margin: 0 10px 6px 0;
 }
 
 .pe-tip-name {
@@ -1807,7 +1862,9 @@ html[data-theme="dark"] .pe-tip-stat-label {
 
 .pe-tip-facts {
     display: grid;
-    grid-template-columns: max-content 1fr;
+
+    /* 長い見出し（褒賞の「順位ごとの名声」）は折り返して、値の欄を残す */
+    grid-template-columns: fit-content(55%) minmax(0, 1fr);
     gap: 2px 10px;
     margin: 0 0 6px;
 }
@@ -1831,7 +1888,7 @@ html[data-theme="dark"] .pe-tip-stat-label {
 }
 
 .pe-tip-dense .pe-tip-facts {
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: fit-content(55%) minmax(0, 1fr);
     gap: 2px 8px;
 }
 
