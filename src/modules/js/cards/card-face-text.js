@@ -125,6 +125,9 @@ let fontWatch = false;
 /** @type {HTMLElement | null} */
 let measureHost = null;
 
+/** 縮小率を測って配り終えた（または測り直した）ことを知らせる `document` のイベント。ツールチップが形を決め直す（017 エッジケース） */
+export const FACE_FIT_EVENT = 'pe-face-fit';
+
 /** @returns {HTMLElement} 画面外の測定用の箱 */
 function host() {
   if (measureHost === null || !measureHost.isConnected) {
@@ -212,6 +215,7 @@ function flush() {
     }
   }
   waiting.clear();
+  document.dispatchEvent(new CustomEvent(FACE_FIT_EVENT));
 }
 
 /** フォントの読み込みが終わった後に呼ぶ。測った値を捨てて、画面にある文字を測り直す */
@@ -239,6 +243,7 @@ function remeasureAll() {
       setFit(node, ratio);
     }
   }
+  document.dispatchEvent(new CustomEvent(FACE_FIT_EVENT));
 }
 
 /** @param {string} family @returns {string} 引用符を外して小文字にした family */

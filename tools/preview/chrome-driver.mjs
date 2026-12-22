@@ -170,7 +170,7 @@ export async function devtools(port, path, method = 'GET') {
  * @param {string} selector 対象の css
  * @returns {Promise<string>} `OK ...` または `FAIL ...`
  */
-export async function checkTip(page, selector) {
+export async function checkTip(page, selector, { allowScroll = false } = {}) {
     return page.eval(`(() => {
         const tip = document.getElementById('pe-tip');
         const anchor = document.querySelector(${JSON.stringify(selector)});
@@ -185,7 +185,7 @@ export async function checkTip(page, selector) {
         if (t.left < 8 - 0.5 || t.right > vw - 8 + 0.5 || t.top < top - 0.5 || t.bottom > vh - 8 + 0.5) problems.push('画面の外にはみ出している');
         const ox = Math.min(t.right, a.right) - Math.max(t.left, a.left), oy = Math.min(t.bottom, a.bottom) - Math.max(t.top, a.top);
         if (ox > 0.5 && oy > 0.5) problems.push('対象と重なっている');
-        if (tip.scrollHeight > tip.clientHeight + 1) problems.push('中身が切れている（scrollHeight ' + tip.scrollHeight + ' > ' + tip.clientHeight + '）');
+        if (tip.scrollHeight > tip.clientHeight + 1 && !(${JSON.stringify(allowScroll)} && getComputedStyle(tip).overflowY === 'auto')) problems.push('中身が切れている（scrollHeight ' + tip.scrollHeight + ' > ' + tip.clientHeight + '）');
         const r = (x) => Math.round(x);
         return (problems.length ? 'FAIL ' + problems.join(' / ') : 'OK') + ' tip=' + [r(t.left), r(t.top), r(t.width), r(t.height)] + ' anchor=' + [r(a.left), r(a.top), r(a.width), r(a.height)] + ' view=' + vw + 'x' + vh + ' barBottom=' + r(top - 8);
     })()`);

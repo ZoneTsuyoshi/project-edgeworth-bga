@@ -249,6 +249,7 @@ export class ActionRow {
         // 確定済み（公開前）: 他のプレイヤーは場に裏向きの 1 枚が出る（✓ は廃止。BGA 標準のアクティブ表示に任せる。014 §4.4）。自分の領域には出さない
         if (this.plot.confirmed && !this.mine) {
             const back = createCardBack(this.env, 'AREV', ['pe-action-card', 'pe-action-plot']);
+            this.tips.text(back, _('Planned Action Card (face down). Revealed when all players have chosen.'));
             this.root.append(el('div', { class: 'pe-action-slot pe-action-plotslot' }, [el('div', { class: 'pe-action-box' }, [back])]));
         }
     }

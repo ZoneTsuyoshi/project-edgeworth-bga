@@ -269,7 +269,9 @@ export class SatelliteView {
         const box = el('div', { class: 'pe-sat-plans', role: 'status' }, this.plans.map((plan) => {
             const children = [];
             if (plan.cardKey !== undefined) {
-                children.push(createCard(this.env, plan.cardKey, { classes: ['pe-plan-card'] }));
+                const card = createCard(this.env, plan.cardKey, { classes: ['pe-plan-card'] });
+                this.tips.card(card, plan.cardKey, () => tipLine(plan.text, null, 'pe-tip-note-line'));
+                children.push(card);
             }
             children.push(el('span', { class: 'pe-plan-text' }, [plan.text]));
             return el('div', { class: 'pe-plan' }, children);

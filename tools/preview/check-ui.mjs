@@ -9,7 +9,10 @@
  *   4 #pe-root・パネルの中の自分たちの要素・ツールチップに title 属性が無い（BGA 標準のボタン .bgabutton は例外）
  *   5 文字が 12 px 以上（同じ範囲で、文字を直接持つ見えている要素）
  *   6 実際にスクロールする入れ子の要素は narrow の盤面（#pe-board-viewport）だけ
- *   7 ツールチップが画面内にあり、対象を覆わず、中身が切れていない（1366 × 768・1440 × 900 のホバー、390 × 844 のタップ、844 × 390 のタップ）
+ *   7 ツールチップが画面内にあり、対象を覆わず、中身が切れていない（1366 × 768・1440 × 900 のホバー、390 × 844・390 × 600・844 × 390 のタップ。低い画面のタッチと、タッチの文の多いカードは、中のスクロールを許す）。
+ *     捨て札・配備の予定・ミッションと伏せたアクションの裏も対象。文の多いカードは対象のキーを差し替えて調べる。
+ *     カードのツールチップは、本文が 11 px 以上で読める場所が画像か欄にある（017 §5）。
+ *     カードの絵の要素は data-pe-tip を持つ（表向きは card:。017 §1、§7）
  *   8 卓の上の文字のコントラスト比が 4.5:1 以上（背景の基準色 #0a1122 との比。カードの画像・面の上の文字は対象外）
  *   9 カードの面に重ねた文字（.pe-face-text）が枠に収まる（scrollWidth <= clientWidth、scrollHeight <= clientHeight。1 px の誤差を許す）。手札・ロケット・ツールチップ・トレイ。
  *     疑似翻訳（?pseudo=1。文が約 1.4 倍の長さ）でも調べる（この番号だけ。015 §9）
@@ -144,6 +147,15 @@ const COLLECT = String.raw`(() => {
         if (!visible(e)) continue;
         if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) add(9, e, 'scroll ' + e.scrollWidth + 'x' + e.scrollHeight + ' client ' + e.clientWidth + 'x' + e.clientHeight + ' "' + e.textContent.trim().slice(0, 16) + '"');
     }
+    // 7: カードの絵には必ずツールチップ（表向きはカードのもの。017 §1・§7）
+    for (const e of scope) {
+        const isCard = e.classList.contains('pe-card');
+        if (!isCard && !e.classList.contains('pe-icon-reward')) continue;
+        const tipped = e.closest('[data-pe-tip]');
+        if (!tipped) add(7, e, 'data-pe-tip が無い');
+        // パネルの褒賞のアイコンは絵の切り抜きの目印で、カウンターの文のツールチップ（名前と比較の説明）が付く
+        else if (isCard && !e.classList.contains('pe-card-back') && !tipped.dataset.peTip.startsWith('card:')) add(7, e, '表向きなのに ' + tipped.dataset.peTip);
+    }
     // 6
     for (const e of root.querySelectorAll('*')) {
         const cs = getComputedStyle(e);
@@ -161,6 +173,13 @@ const COLLECT_TIP = String.raw`(() => {
     for (const e of tip.querySelectorAll('.pe-ft')) {
         if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) out.push({ check: 9, selector: '#pe-tip div.pe-ft.pe-ft-' + [...e.classList].find((c) => c.startsWith('pe-ft-') && c !== 'pe-ft-pending')?.slice(6), value: 'scroll ' + e.scrollWidth + 'x' + e.scrollHeight + ' client ' + e.clientWidth + 'x' + e.clientHeight + ' "' + e.textContent.trim().slice(0, 16) + '"' });
     }
+    // 017 §5: 本文が 11 px 以上で読める場所が、画像か欄に 1 つある
+    const faceBodies = [...tip.querySelectorAll('.pe-tip-img :is(.pe-ft-effect, .pe-ft-compare, .pe-ft-amain, .pe-ft-abonus)')];
+    const smallest = Math.min(...faceBodies.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    const fullText = tip.querySelector('.pe-tip-readable-text, .pe-tip-body > .pe-tip-effect');
+    const shown = fullText !== null && fullText.getClientRects().length > 0 && parseFloat(getComputedStyle(fullText).fontSize) >= 12.95;
+    if (faceBodies.length > 0 && smallest < 11 && !shown) out.push({ check: 7, selector: '#pe-tip', value: '読める本文が無い（画像の文 ' + smallest.toFixed(1) + ' px）' });
+    if (faceBodies.length > 0 && smallest >= 11 && tip.querySelector('.pe-tip-readable')?.getClientRects().length > 0) out.push({ check: 7, selector: '#pe-tip', value: '画像が読めるのに欄に全文を繰り返している' });
     // 016 §3.4: 欄の全文は、面の文と違うときだけ（同じ文を繰り返さない）
     const face = tip.querySelector('.pe-ft-effect'), full = tip.querySelector('.pe-tip-effect');
     if (face && full && face.textContent.trim() === full.textContent.trim()) out.push({ check: 7, selector: '#pe-tip .pe-tip-effect', value: '面の文と同じ文を欄に繰り返している' });
@@ -182,12 +201,33 @@ const TIP_TARGETS = [
     ['counter', '.player-board .pe-counter-maya'],
     ['piece', '.pe-sat-piece'],
     ['round', '.pe-round-step:nth-child(3)'],
+    ['discard', '.pe-discard-card'],
+    ['mission-back', '#pe-root .pe-missions .pe-card-back'],
+    ['action-back', '#pe-root .pe-action-plot'],
+    ['plan', '.pe-plan-card', 'deploy-confirmed'],
 ];
+/** 低い画面（017 §5、§7）で調べる対象 */
+const LOW_TARGETS = ['hand', 'paper', 'sat', 'reward', 'action'];
+/** 文の多いカード。対象の要素のツールチップのキーを差し替えて調べる（対象, キー） */
+const HEAVY_TARGETS = [
+    ['hand', 'P034'],
+    ['hand', 'P060'],
+    ['hand', 'P098'],
+    ['sat', 'R005B'],
+    ['sat', 'R011'],
+    ['sat', 'R016'],
+    ['reward', 'T007'],
+    ['action', 'A004'],
+    ['hand', 'M001'],
+];
+const HEAVY_VIEWS = ['1366x768', '390x844', '390x600'];
 const TIP_VIEWS = [
     { width: 1366, height: 768, touch: false },
     { width: 1440, height: 900, touch: false },
     { width: 390, height: 844, touch: true },
-    { width: 844, height: 390, touch: true },
+    // 低い画面のタッチは、収まらなければ中のスクロールを許す（017 §5）
+    { width: 390, height: 600, touch: true, scroll: true, only: LOW_TARGETS },
+    { width: 844, height: 390, touch: true, scroll: true },
 ];
 
 /** @param {import('./chrome-driver.mjs').Page} page */
@@ -273,11 +313,14 @@ async function main() {
         pages++;
         await close();
     };
-    const runTips = async (/** @type {{ width: number, height: number, touch: boolean }} */ view, /** @type {string} */ name, /** @type {string} */ sel, /** @type {string} */ state = 'none', /** @type {string} */ query = '') => {
+    const runTips = async (/** @type {{ width: number, height: number, touch: boolean, scroll?: boolean }} */ view, /** @type {string} */ name, /** @type {string} */ sel, /** @type {string} */ state = 'none', /** @type {string} */ query = '', /** @type {string | null} */ key = null) => {
         const { page, close } = await browser.open();
         const label = `tip-${name}`;
         try {
             await openPage(page, base, view, query, state);
+            if (key !== null) {
+                await page.eval(`document.querySelector(${JSON.stringify(sel)})?.setAttribute('data-pe-tip', ${JSON.stringify(`card:${key}`)})`);
+            }
             const r = await page.rectOf(sel);
             if (r === null) {
                 record(label, view.width, [{ check: 7, selector: sel, value: '対象が見つからない' }]);
@@ -292,7 +335,7 @@ async function main() {
                 await sleep(1100);
             }
             if (r !== null) {
-                const result = await checkTip(page, sel);
+                const result = await checkTip(page, sel, { allowScroll: view.scroll === true });
                 if (!result.startsWith('OK')) {
                     record(label, view.width, [{ check: 7, selector: sel, value: `${view.width}x${view.height} ${result}` }]);
                 }
@@ -328,8 +371,18 @@ async function main() {
     const tipQueue = [];
     if (args['no-tips'] !== true && (typeof args.states !== 'string' || args['only-tips'] === true)) {
         for (const view of TIP_VIEWS) {
-            for (const [name, sel] of TIP_TARGETS) {
-                tipQueue.push(() => runTips(view, `${view.width}x${view.height}-${name}`, sel));
+            const size = `${view.width}x${view.height}`;
+            for (const [name, sel, state] of TIP_TARGETS) {
+                if (view.only === undefined || view.only.includes(name)) {
+                    tipQueue.push(() => runTips(view, `${size}-${name}`, sel, state));
+                }
+            }
+            if (HEAVY_VIEWS.includes(size)) {
+                for (const [name, key] of HEAVY_TARGETS) {
+                    const sel = /** @type {string} */ (TIP_TARGETS.find(([n]) => n === name)?.[1]);
+                    // 文が多いカードは、タッチでは最後の手段の中のスクロールになることがある（017 §5）。マウス（PC）では切れないことを確かめる
+                    tipQueue.push(() => runTips({ ...view, scroll: view.touch }, `${size}-${name}-${key}`, sel, 'none', '', key));
+                }
             }
             // 疑似翻訳: ツールチップの画像の文字の収まり（9 番）
             if (view.width === 1440 || view.width === 390) {

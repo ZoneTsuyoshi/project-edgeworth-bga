@@ -58,7 +58,9 @@ test('カード名の参照（cardInfo・nameOfNameId・ツールチップの HT
     assert.equal(cardInfo('A003')?.name, '[JA]Launch / Turn');
     // 文字を重ねるカード（P・R・T・A）は、名前・効果文・比較の説明がツールチップの本文に出ない（015 §6）
     for (const key of ['P003', 'R001B', 'T001', 'A003']) {
-      assert.doesNotMatch(cardTextHtml(key, () => ''), /Lonesome Rabbit|pe-tip-name|pe-tip-effect|\[JA\]If your|Launch/);
+      // 画像の文が小さいとき用の隠し欄（017 §5）と、注記（017 §4）は除いて調べる
+      const shown = cardTextHtml(key, () => '').replace(/<div class="pe-tip-readable">.*?<\/div>(<p class="pe-tip-readable-text">.*?<\/p>)?<\/div>/, '').replace(/<ul class="pe-tip-notes">.*<\/ul>/, '');
+      assert.doesNotMatch(shown, /Lonesome Rabbit|pe-tip-name|pe-tip-effect|\[JA\]If your|Launch \/ Turn/);
     }
     assert.match(cardTextHtml('T001', () => ''), /Fame by rank/);
   });

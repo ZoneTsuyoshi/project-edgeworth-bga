@@ -6,6 +6,7 @@
  */
 import { projectKey, missionKey } from './sprite-layout.js';
 import { createBadge, createCard, createCardBack } from './CardView.js';
+import { tipLine } from '../ui/Tips.js';
 import { el } from '../ui/dom.js';
 
 export class FieldView {
@@ -71,7 +72,11 @@ export class FieldView {
         if (top === undefined) {
             this.discardBox.append(el('span', { class: 'pe-discard-empty' }, [_('Empty')]));
         } else {
-            this.discardBox.append(createCard(this.env, projectKey(top), { classes: ['pe-discard-card'] }));
+            const card = createCard(this.env, projectKey(top), { classes: ['pe-discard-card'] });
+            this.tips.card(card, projectKey(top), () => tipLine(`${_('Discard pile')}: ${this.discard.length}`, null, 'pe-tip-note-line'));
+            // 押すと一覧が開くボタンの中なので、タッチは長押しで開く（選べる要素と同じ扱い。017 §1）
+            card.dataset.peTipPress = '';
+            this.discardBox.append(card);
         }
         this.discardBox.append(createBadge(ids.length, 'pe-discard-count'));
     }
@@ -118,6 +123,8 @@ export function renderMissions(env, tips, root, mine, count, frames = null) {
         return;
     }
     for (let i = 0; i < count; i++) {
-        root.append(createCardBack(env, 'MREV', ['pe-mission-card']));
+        const back = createCardBack(env, 'MREV', ['pe-mission-card']);
+        tips.text(back, _('Mission card (face down). Revealed at final scoring.'));
+        root.append(back);
     }
 }
