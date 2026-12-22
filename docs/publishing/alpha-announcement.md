@@ -2,25 +2,19 @@
 
 2026-12-22 に BGA の Public Alpha になった。BGA のレビュアーに試遊を頼むための英語の文面と、日本語訳、投稿の前後にすることをまとめる。
 
-**状態: 未投稿の案。投稿は作者が自分で行う。**
+**状態: 投稿済み（2026-12-23）。**
 
-## 投稿の順番の案
+- 文面 A: BGA のグループ「BGA Reviewers」へ投稿した（案のまま）。
+- 文面 B: フォーラムの Alpha games へ投稿した: <https://forum.boardgamearena.com/viewtopic.php?t=52997>
 
-次の順に公開版へ反映してから投稿する。
+文面 B は、投稿の前に次の 2 か所を直した（下の文面は投稿したもの）。
 
-1. カード面の数字の修正（`fix/card-face-numbers`、タスク I-29）
-2. 前の選択の画面が残る不具合の修正（[tasks.md](../tasks.md) の N-19）
-3. ツールチップの不足の解消（仕様書 017、タスク I-28）
+1. 条件を満たさない人の案内を、「返信かメッセージをくれれば、ゲームの専用グループへ招待する」に直した。理由: BGA の Public Alpha のメールの案内では、条件を満たさない人を招待するのは作者で、招待先はゲームの専用グループ。「3 回以上のプレイ」は公式の案内（固定投稿 2 つとメール）に見当たらなかった。
+2. 不具合の報告先を、このスレッドからゲームのバグ報告のページに直した。理由: フォーラムの決まりに、このフォーラムに不具合を書かず、バグの報告のページに書くようにとある。
 
-理由は次のとおり。
+## 公開版への反映
 
-- 試遊を頼んだ後に、分かっている問題の報告が重なるのを避ける。
-- 数字の修正を最初にする。今の公開版は、プロジェクトカード 20 枚の面に印刷前の古い数字が出ていて、遊び方の判断を誤らせる（請求されるコスト・名声は正しい）。
-- ツールチップは、BGA の審査で「ベータの前に足すこと」とされている。
-
-急ぐなら、1 だけを反映して先に投稿してもよい。その場合は「投稿の前に確かめること」に従って文面を直す。
-
-main へのマージで更新されるのは Studio だけ。公開版（アルファ）への反映は、Studio の Manage game のページでビルドして配備する（[tasks.md](../tasks.md) の作業 26）。遊んでいる卓が多い時間帯には出さない。
+投稿の前に、修正（#85〜#88）を公開版へ反映した（[tasks.md](../tasks.md) の作業 26。2026-12-23、版 261223-0029）。手順は [development/cicd.md](../development/cicd.md)。
 
 ## 告知先
 
@@ -34,8 +28,8 @@ main へのマージで更新されるのは Studio だけ。公開版（アル�
 ### レビュアーの条件とベータの条件
 
 - レビュアーの条件: 50 種類以上のゲームを遊んだ、通算 750 回以上、登録 5 か月以上、主な言語が英語、評判 100 %。
-- 条件を満たさない人も、レビュアーのグループへの招待を受ければ遊べる（承認の票は入れられない）。
-- ベータに進む条件: レビュアーの承認 10 件以上と、出版社（作者）の了承。承認には 3 回以上のプレイが要る。
+- 条件を満たさない人は、作者がゲームの専用グループ <https://boardgamearena.com/group?id=21928328> へ招待する。
+- ベータに進む条件: レビュアーの承認 10 件以上と、出版社（作者）の了承。
 
 ## 文面 A（グループ用）
 
@@ -115,7 +109,7 @@ The game ends after a round in which a player has all five satellites active or 
 
 Play here: https://boardgamearena.com/reviewer?game=projectedgeworth
 
-If you do not meet the reviewer requirements, you can still play if you are invited to the BGA Reviewers group, but you cannot cast an approval vote. An approval vote needs at least 3 plays.
+If you do not meet the reviewer requirements, you can still help: reply here or send me a private message if you would like an invitation to the game's private group.
 
 What helps me most:
 - Rule errors, especially when several card effects trigger at the same time
@@ -123,7 +117,7 @@ What helps me most:
 - Anything hard to read or tap on a phone
 - English card text that is unclear
 
-Tap or hover over any card to see it enlarged with an explanation. Please report bugs in this thread with the table number and the move number.
+Tap or hover over any card to see it enlarged with an explanation. Please report bugs and suggestions on the game's bug page, with the table number and the move number: https://boardgamearena.com/bugs?game=3209
 
 Thank you!
 Danjiri Concerto (designer and publisher)
@@ -151,7 +145,7 @@ PROJECT EDGEWORTH が Public Alpha になりました。テストを手伝って
 
 こちらで遊べます: https://boardgamearena.com/reviewer?game=projectedgeworth
 
-レビュアーの条件を満たさない方も、BGA Reviewers のグループに招待されれば遊べます（承認の票は入れられません）。承認の票には 3 回以上のプレイが必要です。
+レビュアーの条件を満たさない方にも手伝っていただけます。このゲームの専用グループ（非公開）への招待を希望される場合は、このスレッドに返信するか、個人メッセージを送ってください。
 
 特に助かる報告:
 - ルールの誤り。とくに複数のカードの効果が同時に発動するとき
@@ -159,7 +153,7 @@ PROJECT EDGEWORTH が Public Alpha になりました。テストを手伝って
 - スマホで読みにくい、押しにくい所
 - 分かりにくい英語のカード文
 
-どのカードも、タップまたはホバーすると拡大と説明が出ます。不具合は、テーブル番号と手番（move）の番号を添えて、このスレッドに書いてください。
+どのカードも、タップまたはホバーすると拡大と説明が出ます。不具合と提案は、テーブル番号と手番（move）の番号を添えて、ゲームのバグ報告のページに書いてください: https://boardgamearena.com/bugs?game=3209
 
 よろしくお願いします。
 だんじり協奏曲（デザイナー・出版社）
@@ -167,23 +161,16 @@ PROJECT EDGEWORTH が Public Alpha になりました。テストを手伝って
 
 ## 投稿の前に確かめること
 
-- [ ] 公開版に反映した修正を確かめた（作業 26。Studio へのマージだけでは公開版は変わらない）。
-- [ ] レビュアー用のページ <https://boardgamearena.com/reviewer?game=projectedgeworth> を開ける。
-- [ ] 初期設定のオプションが文面どおり（盤面の配置 Standard (Earth)、褒賞カード Initial Game、衛星プラン MOON）。
-- [ ] **仕様書 017 のツールチップの修正が公開版に入っている。** 入っていなければ、「Tap or hover over any card to see it enlarged with an explanation.」の 1 文は正しくないので、文面 A・B と日本語訳から消す（「Please report bugs …」は残す）。
-- [ ] 公開版に分かっている問題が残っていれば、次の該当する行を「What helps me most」の前に足す。
-
-```text
-Known issues (no need to report these):
-- Some Project card faces show old numbers. The costs and fame actually applied are correct.
-- Rarely, the player who confirmed a choice last still sees the previous choice screen. Reloading the page fixes it.
-- Card effect text can be too small to read on phones with a low screen.
-```
-
-- [ ] 文面 B は、固定投稿の決まりに合っている。
+- [x] 公開版に反映した修正を確かめた（作業 26。Studio へのマージだけでは公開版は変わらない）。
+- [x] レビュアー用のページ <https://boardgamearena.com/reviewer?game=projectedgeworth> を開ける。
+- [x] 初期設定のオプションが文面どおり（盤面の配置 Standard (Earth)、褒賞カード Initial Game、衛星プラン MOON）。
+- [x] **仕様書 017 のツールチップの修正が公開版に入っている。** 入っていなければ、「Tap or hover over any card to see it enlarged with an explanation.」の 1 文は正しくないので、文面 A・B と日本語訳から消す（「Please report bugs …」は残す）。
+- [x] 公開版に分かっている問題は残っていないので、「Known issues」の行は足していない。
+- [x] 文面 B は、固定投稿の決まりに合っている。
 
 ## 投稿の後にすること
 
+- 招待の希望（フォーラムの返信・メッセージ）が来たら、作者かエージェントがゲームの専用グループへ招待する。
 - 不具合の報告は、テーブル番号と手番の番号をもとに確かめる。番号が無ければ聞く。
 - 直して公開版に反映したら、同じスレッドに書く。
 - 受けた報告と対応は [tasks.md](../tasks.md) に記録する。

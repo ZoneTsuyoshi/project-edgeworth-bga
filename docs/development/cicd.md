@@ -97,3 +97,15 @@ BGA Studio への同期の導入前に、リポジトリオーナー側で SSH �
 - `gameinfos`・`stats`・`gameoptions` は変更のたびに自動で読み込み直される（コントロールパネルの各「Reload …」ボタンは手動で読み込み直すためのもの）。
 - 2026-10-20: 手動の `mode: sync` を実行し、Studio でゲーム画面が開くことを作者が確認した。以後は main へのマージで自動同期する。
 - 2026-10-20: リポジトリで削除した状態クラス（`DeployBonusChoose.php`）が Studio に残り、テーブル作成時に致命的エラーになった。以後、`modules/php` と `modules/js` は同期のたびに `--delete` で src と一致させる（リポジトリに無いファイルは Studio から消える）。`img/`・`modules/` 直下・ルートは削除しない。
+
+## 公開版（アルファ）への配備
+
+main へのマージで更新されるのは Studio だけです。公開版は、Studio の Manage game（<https://studio.boardgamearena.com/studiogame?game=projectedgeworth>）でビルドして配備します。作者の依頼があれば、エージェントがブラウザで行ってかまいません。混む時間帯は避けます（<https://boardgamearena.com/serverstatus?section=moves_played>）。サーバー側（PHP・DB）の変更を含むときは、進行中の卓への影響を先に確かめます。
+
+1. main の同期（`BGA sync`）が済んでいることを確かめる。
+2. `Dry run build` で警告を見る。
+3. リリースノート（英語、250 字まで）を入れて `Commit & build a new version now`。
+4. 結果の窓の `Deploy`（または一覧の `Deploy to production`）。
+5. `Online version` の番号が変わったことと、`https://x.boardgamearena.net/data/themereleases/current/games/projectedgeworth/<版>/` の下のファイルが main と同じことを確かめる（CSS は BGA が圧縮する）。
+
+戻すときは、一覧の前の版の `Deploy to production` を使います。
