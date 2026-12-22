@@ -7,12 +7,12 @@ import { BLEED_MM } from './gs.mjs';
 
 /** 描画（ページ全体。塗り足し込み）への mm 単位の窓口。座標は仕上がりの左上が原点 */
 export class Page {
-  /** @param {Raw} raw @param {number} dpi */
-  constructor(raw, dpi) {
+  /** @param {Raw} raw @param {number} dpi @param {number} [bleedMm] 仕上がりの外の塗り足し（印刷用の画像は 0） */
+  constructor(raw, dpi, bleedMm = BLEED_MM) {
     this.raw = raw;
     this.dpi = dpi;
     this.rs = dpi / 25.4; // 1 mm あたりの描画の画素
-    this.off = BLEED_MM * this.rs;
+    this.off = bleedMm * this.rs;
   }
 
   px(mm) {

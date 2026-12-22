@@ -48,6 +48,23 @@ export const TAG = { x0: 48.6, x1: 60.5, y0: CENTER_Y - 2.6, y1: CENTER_Y + 2.6,
 /** 炎の幅の標準（縦横比 0.77 × 高さ 10）。centerRowLayout の既定 */
 export const FLAME_ASPECT = 0.77;
 
+/**
+ * .ai（= 印刷）の部品の場所と、面の上の置き場所（mm。src = 原本の中心、dst = 面の中心、scale = 拡大率）。
+ * 生成（project.mjs）と照合（check-parts.mjs）が同じ値を使う
+ */
+export const PART_PLACEMENT = {
+  cost: { src: [55.0, 7.65], r: 4.25, dst: [54.5, 6.8], scale: 11.0 / 8.13 },
+  fame: { src: [55.0, 79.3], r: 4.35, dst: [55.0, 79.8], scale: 1.23 },
+  // 3 アイコンのカプセル。crop が切り出す範囲、icons は各アイコンの中心の x、timing は差し替えるときの範囲
+  capsule: {
+    crop: [32.25, 42.05, 47.0, 45.65], src: [39.625, 43.85], dst: [CAPSULE.iconCx, CENTER_Y], scale: CAPSULE.iconScale,
+    icons: { timing: 34.1, kind: 39.45, active: 44.85 }, iconHalf: 1.75, timing: [32.25, 42.05, 36.4, 45.65],
+  },
+  // 効果アイコン: window は原本で図を探す窓、dst は図の外接矩形の中心を置く位置（拡大率は effectIconScale）
+  // printWindow は印刷用の画像から図を切り出すときの窓（枠の角の切り落としの線が入らない大きさ）
+  effect: { window: [16.0, 75.0, 48.4, 85.0], printWindow: [16.0, 75.0, 47.0, 84.6], dst: [(EFFECT_FRAME.x0 + EFFECT_FRAME.x1) / 2, (EFFECT_FRAME.y0 + EFFECT_FRAME.y1) / 2] },
+};
+
 /** 文字を重ねる領域（mm: x0, y0, x1, y1）。名前は名前の帯の中、効果文は効果文の枠の中 */
 export const PROJECT_REGIONS_MM = { name: [10.0, 3.0, 43.0, 8.5], effect: [4.4, 52.6, 58.6, 70.9] };
 export const SAT_REGIONS_MM = { effect: [34.4, 27.2, 73.2, 46.2] };
