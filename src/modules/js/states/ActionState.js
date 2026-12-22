@@ -10,6 +10,8 @@
  *  - 確定すると本人は非アクティブになる（案 B）。args は入場時のままなので、確定した内容は送信に成功した時点でクライアントが覚える。
  *  - 確定済みの人は非アクティブなので、performAction は checkAction: false で送る。
  *  - 空配列は送信で落ちる。送る引数は compact() で空を省く。
+ *  - 最後に確定した人では、performAction の応答より先に次の状態へ進むことがある。await の後は enteredGuard() で同じ入場のままか確かめ、
+ *    違っていれば何も書き換えず・描かない。状態のインスタンスは入り直すので、「入っているか」だけでは区別できない（N-19）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { ChoiceState } from './ChoiceState.js';
@@ -39,6 +41,10 @@ export class ActionState extends ChoiceState {
         /** @type {{ picked: number[], reserved: number[], askAll: boolean } | null} 売却中の状態 */
         this.sellMode = null;
         this.sending = false;
+        /** 入場の番号（入り直すたびに増える） */
+        this.entry = 0;
+        /** 状態を離れて、まだ入り直していないか */
+        this.left = false;
         /** 1 人ずつ順番に操作する状態（_private が無い。11 SetupLaunchPadPlace） */
         this.solo = false;
         /** @type {(() => void) | null} */
@@ -78,6 +84,8 @@ export class ActionState extends ChoiceState {
      * @param {boolean} isActive
      */
     onEnteringState(args, isActive) {
+        this.entry += 1;
+        this.left = false;
         const view = this.game.view;
         if (view === null) {
             return;
@@ -117,6 +125,7 @@ export class ActionState extends ChoiceState {
     }
 
     onLeavingState() {
+        this.left = true;
         this.unsubscribe?.();
         this.unsubscribe = null;
         this.clearUi();
@@ -160,10 +169,23 @@ export class ActionState extends ChoiceState {
     // ---- 共通の流れ ----
 
     /**
+     * await の前に呼ぶ。返る関数は、呼んだときと同じ入場のままなら真。
+     * @returns {() => boolean}
+     */
+    enteredGuard() {
+        const entry = this.entry;
+        return () => !this.left && this.entry === entry;
+    }
+
+    /**
      * 描き直す。描画の途中で例外が起きたら、画面を中途半端なまま止めず、原因をコンソールに出し、ステータスバーに理由と [Reset] を出す
      * （2026-12-09: 衛星を選んだ直後に例外で止まり、衛星と手札には選択の印、ステータスバーは前の文のまま [Confirm] も出ない状態になった）。
+     * 状態を離れている間は何も描かない（遅れて届いた応答や通知が、次の状態の画面を上書きしないように。N-19）。
      */
     refresh() {
+        if (this.left) {
+            return;
+        }
         runGuarded(() => this.renderAll(), (error) => this.recoverFromRenderError(error));
     }
 
@@ -337,12 +359,18 @@ export class ActionState extends ChoiceState {
         if (this.sending) {
             return;
         }
+        const stillEntered = this.enteredGuard();
         this.sending = true;
         try {
             await this.bga.actions.performAction(action, args, { checkAction: false });
         } catch {
             // エラーは BGA が表示する。選択はそのまま残す
-            this.sending = false;
+            if (stillEntered()) {
+                this.sending = false;
+            }
+            return;
+        }
+        if (!stillEntered()) {
             return;
         }
         this.sending = false;
@@ -569,11 +597,17 @@ export class ActionState extends ChoiceState {
         if (sell === null || sell.picked.length === 0 || this.sending) {
             return;
         }
+        const stillEntered = this.enteredGuard();
         this.sending = true;
         try {
             await this.bga.actions.performAction('actSell', { cardIds: sell.picked }, { checkAction: false });
         } catch {
-            this.sending = false;
+            if (stillEntered()) {
+                this.sending = false;
+            }
+            return;
+        }
+        if (!stillEntered()) {
             return;
         }
         this.sending = false;
