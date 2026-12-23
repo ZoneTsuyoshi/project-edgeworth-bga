@@ -178,7 +178,12 @@
         "cell": 22,
         "cost": 8,
         "areaCost": 5,
-        "pioneer": 3,
+        "pioneer": [
+         {
+          "to": 2310002,
+          "amount": 3
+         }
+        ],
         "special": 0,
         "costWithMods": 8
        },
@@ -187,7 +192,16 @@
         "cell": 34,
         "cost": 26,
         "areaCost": 20,
-        "pioneer": 6,
+        "pioneer": [
+         {
+          "to": 2310002,
+          "amount": 3
+         },
+         {
+          "to": 2310003,
+          "amount": 3
+         }
+        ],
         "special": 0,
         "costWithMods": 26
        }
