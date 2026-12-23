@@ -1324,13 +1324,16 @@ body {
     z-index: 2;
 }
 
+/* 位置はカード面の歯車の中心（014 §4.1。左 30.8 %・上 51.1 %。面の配置は scripts/lib/bga-cards/geometry.mjs）。
+   大きさはカードの幅の 14 %（× の線が幅 約 8.6 % の歯車を覆う）で、下限 10px */
 .pe-paper-used {
     position: absolute;
-    top: 86%;
-    left: 60%;
+    top: 51.1%;
+    left: 30.8%;
     z-index: 2;
-    width: 18px;
-    height: 18px;
+    width: max(10px, 14%);
+    height: auto;
+    aspect-ratio: 1;
     color: #d32f2f;
     pointer-events: none;
     transform: translate(-50%, -50%);
