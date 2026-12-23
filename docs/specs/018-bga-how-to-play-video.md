@@ -425,7 +425,7 @@ v4（2026-12-23）は、使用済みの × の表示位置の修正（tasks.md N
 - フル HD の MP4
 - 英語の SRT
 - 章の一覧
-- YouTube のタイトルと説明文
+- YouTube のタイトルと説明文（アルファの間は、レビュアー向けの注記を入れた `EDGEWORTH_bga_howto_en_v4_youtube_alpha.txt` を使い、限定公開にする。注記は動画の中には入れない。ベータになったら `EDGEWORTH_bga_howto_en_v4_youtube.txt` に替えて公開する。作者の決定、2026-12-23）
 - サムネイル
 
 ## エッジケース
