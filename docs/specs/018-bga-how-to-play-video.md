@@ -36,7 +36,7 @@ BGA で初めて PROJECT EDGEWORTH を遊ぶ英語話者が、この 1 本を見
 
 - 話し手は Leo（視聴者の代わりの質問役、緑）と Nova（説明役、赤）。卓にはもう 1 人 Teresa（青）がいる。人物を指す代名詞は they を使う。
 - 3 人の卓。ゲームオプションはすべて初期設定（Board layout: Standard (Earth)、Board size: 2x4、Award cards: Initial Game、Satellite plan: MOON、Starting hand: None、Public fame (except missions): Hidden）。根拠は `src/gameoptions.jsonc`。
-- 画面は Leo の席から見せる。
+- 画面は Leo の席から見せる（完成版 v1 では、47 行だけ Teresa の席の画面を使った。§8）。
 - 話の順序は「何が起きるか → どこを押すか」。
 - Leo の行は質問か、画面での操作の実況だけにする。
 
@@ -368,7 +368,7 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 ### 8. 編集と音声
 
 - 制作は既存の環境 `~/Developments/project-edgeworth-movie/work` を流用する。新しいファイルは `work/bga/` に足し、**既存のファイルは変えない。**
-- 音声は `engine_en.py` の Kokoro TTS（手元で実行し、外部のサービスへ送らない）。Leo = `am_fenrir`（速さ 0.84）、Nova = `af_heart`（速さ 0.91）。元の指定の 0.88 / 1.0 ではルールを聞き取るには速く、全体も 10 分ほどになって 11 分 30 秒に届かないため、約 1 割までゆっくりにした。行の間は 0.85 秒。
+- 音声は `engine_en.py` の Kokoro TTS（手元で実行し、外部のサービスへ送らない）。Leo = `am_fenrir`（速さ 0.84）、Nova = `af_heart`（速さ 0.91）。元の指定の 0.88 / 1.0 ではルールを聞き取るには速く、全体も 10 分ほどになって 11 分 30 秒に届かないため、Leo を約 5%、Nova を約 9% ゆっくりにした。行の間は 0.85 秒。
 - 全体の音量は -16 LUFS。
 - 字幕の文と読み上げの文を分けて持つ。読み上げでは `II Deploy` などのローマ数字を読み方に直し、`PROJECT EDGEWORTH` は `Project Edgeworth`、`Budget +1` は `Budget plus one`、`×2` は `times two` とする。
 - 字幕（SRT）と章の一覧は `engine_en.py` の書き出しを使う。
