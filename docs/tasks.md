@@ -40,6 +40,7 @@
 | 28 | `data/ai/` の .ai の原本のうち、印刷前の数字や番号が残る 20 枚を直す（任意。直れば差し替えの表を外せる。[specs/015-bga-card-faces.md](specs/015-bga-card-faces.md) の追補 2026-12-22 を参照） | いつでも（任意） | 不要（2026-12-23 作者回答。原本は直さない。BGA 版は差し替えの表で足りており、エージェントが原本の修正を必要としない） |
 | 29 | [specs/018-bga-how-to-play-video.md](specs/018-bga-how-to-play-video.md) の英語台本を確認する。収録用の Chrome で BGA Studio に 1 回ログインする | 台本の確認は 018 の PR で、ログインは収録の前 | 済（2026-12-23。台本を承認し、収録用の Chrome でログインした） |
 | 30 | BGA 版の遊び方動画 v4 を YouTube に限定公開で投稿する（作者の決定 2026-12-23。ベータになったら公開に切り替え、タイトルと説明文を `EDGEWORTH_bga_howto_en_v4_youtube.txt` に替える） | いつでも | 済（2026-12-23。エージェントが作者の Chrome を操作して投稿し、ゲームページの動画欄にも登録した。レビュアーへの案内（文面 C）もフォーラムとグループに投稿した。限定公開の URL はこのリポジトリに書かない） |
+| 31 | BGA 版が Public Alpha になったことを X で知らせる（文面 D は [publishing/alpha-announcement.md](publishing/alpha-announcement.md)） | いつでも | 済（2026-12-23。エージェントが作者の Chrome を操作し、[@danjiriconcerto に投稿](https://x.com/danjiriconcerto/status/2135657843407945910)した。X での募集はベータまでしない） |
 
 ## フェーズ 1: 仕様の整備
 
