@@ -9,7 +9,7 @@
 
 ## 目的
 
-BGA で初めて PROJECT EDGEWORTH を遊ぶ英語話者が、この 1 本を見れば最初のゲームを始められる動画（約 12 分）の内容と作り方を決める。
+BGA で初めて PROJECT EDGEWORTH を遊ぶ英語話者が、この 1 本を見れば最初のゲームを始められる動画（約 13 分）の内容と作り方を決める。
 中心は、そのまま音声合成と収録に使える英語台本である。
 紙版の英語解説（31 分、<https://www.youtube.com/watch?v=Fik4noHm1Tc>）は公開済みだが、BGA の画面の操作は扱っていない。
 
@@ -81,19 +81,19 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | 9:17 | The end and scoring |
 | 10:41 | Last tips |
 
-v3（カードの読み方の章を追加）の実際の時刻は次のとおりである。全体は TOTAL_V3。
+v3（カードの読み方の章を追加）の実際の時刻は次のとおりである。全体は 13 分 17 秒。
 
 | 開始 | 章 |
 | --- | --- |
-| TIME_V3 | The goal and your first table |
-| TIME_V3 | Finding your way around |
-| TIME_V3 | Launch base and first cards |
-| TIME_V3 | Planning |
-| TIME_V3 | The five actions |
-| TIME_V3 | Orbit |
-| TIME_V3 | The end and scoring |
-| TIME_V3 | Reading a Project card |
-| TIME_V3 | Last tips |
+| 0:00 | The goal and your first table |
+| 1:06 | Finding your way around |
+| 2:23 | Launch base and first cards |
+| 3:39 | Planning |
+| 4:34 | The five actions |
+| 8:05 | Orbit |
+| 9:17 | The end and scoring |
+| 10:41 | Reading a Project card |
+| 12:30 | Last tips |
 
 ### 5. 台本
 
@@ -458,4 +458,4 @@ v3（カードの読み方の章を追加）の実際の時刻は次のとおり
 - [x] 章の一覧の時刻が映像の章の始まりと一致する
 - [x] 得点の場面が、最後まで進めた卓のものである
 - [x] このリポジトリに動画、音声、収録素材が入っていない
-- [ ] 新しい章（カードの読み方）のアイコンの意味が、仕様書 002 §3.2〜3.5 と BGA の拡大表示の文と一致する
+- [x] 新しい章（カードの読み方）のアイコンの意味が、仕様書 002 §3.2〜3.5 と BGA の拡大表示の文と一致する
