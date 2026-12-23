@@ -66,11 +66,7 @@ export class GameView {
         this.pieces = new PieceLayer(this.board, {
             playerName: (id) => this.model?.players[id]?.name ?? '',
             satelliteTip: (satId) => this.satelliteTip(satId),
-            onSatelliteClick: (satId) => {
-                if (this.satelliteHandler?.(satId) !== true) {
-                    this.focusSatellite(satId);
-                }
-            },
+            onSatelliteClick: (satId) => this.onSatelliteClick(satId),
         });
         // 設定 100 の印: コマの色 → 席順
         this.pieces.orderOfColor = (colorIndex) => Object.values(this.model?.players ?? {}).find((p) => p.colorIndex === colorIndex)?.order ?? 0;
@@ -320,6 +316,22 @@ export class GameView {
         for (const id of this.m.playerOrder) {
             this.refreshPlayer(id);
         }
+    }
+
+    /**
+     * 盤面の衛星コマのクリック。操作中の状態の衛星の選択が優先。区域を選ぶ場面では、コマの下の区域を押したのと同じに扱う
+     * （コマが区域のタップを隠すため。014 §7）。どちらでもなければ区域を強調する。
+     * @param {number} satId
+     */
+    onSatelliteClick(satId) {
+        if (this.satelliteHandler?.(satId) === true) {
+            return;
+        }
+        const cell = this.pieces.satelliteCell(satId);
+        if (cell !== null && this.stateFrame.handleCellPick(cell)) {
+            return;
+        }
+        this.focusSatellite(satId);
     }
 
     /**

@@ -108,18 +108,25 @@ export class StateFrame {
 
     /**
      * 盤面のタップ。選べる区域なら選ぶ。選べない区域なら理由を出す（014 §6.3。選択中でないときは何も出さない）。
+     * 衛星コマのクリックも、下の区域を押したものとしてここに来る（GameView.onSatelliteClick）。
      * @param {number} cell
+     * @returns {boolean} 区域の選択として受けたか。選択中でない・選べる区域も選択中の印も無いときは false
      */
     handleCellPick(cell) {
         if (!this.selecting || this.pickHandler === null) {
-            return;
+            return false;
         }
         const highlights = this.view.highlights;
-        if (highlights.pickable().includes(cell)) {
+        const pickable = highlights.pickable();
+        if (pickable.length === 0 && !this.baseHighlights.some((e) => e.kind === 'selected')) {
+            return false;
+        }
+        if (pickable.includes(cell)) {
             this.pickHandler(cell);
-        } else if (highlights.pickable().length > 0 && highlights.kindOf(cell) === undefined) {
+        } else if (pickable.length > 0 && highlights.kindOf(cell) === undefined) {
             refuse(this.view.env, this.offReason);
         }
+        return true;
     }
 
     /**
