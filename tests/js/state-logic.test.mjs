@@ -264,6 +264,17 @@ test('通信確立: 区域のハイライトの種類、コストの内訳、送
   assert.deepEqual(linkActionArgs({ op: 'pass', cell: 5 }), { op: 'pass' });
 });
 
+test('通信確立: サーバーの先駆コスト（受け取り人ごとの配列）は amount の合計を内訳に出す（008 §3-4）', () => {
+  const link = (/** @type {{ to: number, amount: number }[]} */ pioneer, /** @type {number} */ total) => {
+    const [option] = parseLinkable([{ cell: 20, selectable: true, sats: [{ satId: 11, cost: { area: 5, pioneer, total }, minSales: 0 }] }]);
+    return linkBreakdown(option, total, 28);
+  };
+  assert.deepEqual(link([{ to: 2, amount: 3 }], 8), { area: 5, pioneer: 3, modsReduction: 0, total: 8, left: 20, free: false });
+  assert.equal(link([{ to: 2, amount: 3 }, { to: 3, amount: 3 }], 11).pioneer, 6);
+  assert.equal(link([{ to: 2, amount: 1 }, { to: 3, amount: 3 }], 9).pioneer, 4, '効果で一部が引かれた受け取り人がいても合計する');
+  assert.equal(link([], 5).pioneer, 0);
+});
+
 test('マリガンの選択とボタン', () => {
   assert.deepEqual(mulliganButton(0), { kind: 'keep', count: 0 });
   assert.deepEqual(mulliganButton(2), { kind: 'mulligan', count: 2 });

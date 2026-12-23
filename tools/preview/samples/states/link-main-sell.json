@@ -32,7 +32,12 @@
        "satId": 11,
        "cost": {
         "area": 5,
-        "pioneer": 3,
+        "pioneer": [
+         {
+          "to": 2310002,
+          "amount": 3
+         }
+        ],
         "total": 8
        },
        "minSales": 0
@@ -41,7 +46,12 @@
        "satId": 14,
        "cost": {
         "area": 5,
-        "pioneer": 3,
+        "pioneer": [
+         {
+          "to": 2310002,
+          "amount": 3
+         }
+        ],
         "total": 8
        },
        "minSales": 0
@@ -56,7 +66,7 @@
        "satId": 11,
        "cost": {
         "area": 9,
-        "pioneer": 0,
+        "pioneer": [],
         "total": 9
        },
        "minSales": 0,
@@ -83,7 +93,16 @@
        "satId": 14,
        "cost": {
         "area": 20,
-        "pioneer": 6,
+        "pioneer": [
+         {
+          "to": 2310002,
+          "amount": 3
+         },
+         {
+          "to": 2310003,
+          "amount": 3
+         }
+        ],
         "total": 26
        },
        "minSales": 0
@@ -98,7 +117,7 @@
        "satId": 12,
        "cost": {
         "area": 6,
-        "pioneer": 0,
+        "pioneer": [],
         "total": 6
        },
        "minSales": 0
@@ -113,7 +132,7 @@
        "satId": 14,
        "cost": {
         "area": 40,
-        "pioneer": 0,
+        "pioneer": [],
         "total": 40
        },
        "minSales": null

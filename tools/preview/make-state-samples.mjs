@@ -11,6 +11,8 @@ const ME = 2310001;
 const OTHERS = [2310002, 2310003];
 const ALL = [ME, ...OTHERS];
 const HAND = [3, 18, 44, 51, 70, 88];
+/** 先駆コストの内訳（サーバーの形。受け取り人 1 人につき 3） */
+const pioneer = (...to) => to.map((id) => ({ to: id, amount: 3 }));
 const baseCost = (no) => CARD_INFO.projects[`P${String(no).padStart(3, '0')}`].cost;
 
 /** 同時選択の共通の args（公開部分）。私的な部分を _private に入れる */
@@ -321,11 +323,11 @@ sample('launch-bonus', {
 
 // ---- 81 / 82 通信確立 ----
 const linkable = [
-  { cell: 22, selectable: true, sats: [{ satId: 11, cost: { area: 5, pioneer: 3, total: 8 }, minSales: 0 }, { satId: 14, cost: { area: 5, pioneer: 3, total: 8 }, minSales: 0 }] },
-  { cell: 32, selectable: true, sats: [{ satId: 11, cost: { area: 9, pioneer: 0, total: 9 }, minSales: 0, useMods: { options: [{ hostKey: 'S:11', cardKey: 'hammer_ganymede', reduction: 2, cost: 7 }], all: 7, total: 9 } }] },
-  { cell: 34, selectable: true, sats: [{ satId: 14, cost: { area: 20, pioneer: 6, total: 26 }, minSales: 0 }] },
-  { cell: 9, selectable: true, sats: [{ satId: 12, cost: { area: 6, pioneer: 0, total: 6 }, minSales: 0 }] },
-  { cell: 47, selectable: false, sats: [{ satId: 14, cost: { area: 40, pioneer: 0, total: 40 }, minSales: null }] },
+  { cell: 22, selectable: true, sats: [{ satId: 11, cost: { area: 5, pioneer: pioneer(OTHERS[0]), total: 8 }, minSales: 0 }, { satId: 14, cost: { area: 5, pioneer: pioneer(OTHERS[0]), total: 8 }, minSales: 0 }] },
+  { cell: 32, selectable: true, sats: [{ satId: 11, cost: { area: 9, pioneer: [], total: 9 }, minSales: 0, useMods: { options: [{ hostKey: 'S:11', cardKey: 'hammer_ganymede', reduction: 2, cost: 7 }], all: 7, total: 9 } }] },
+  { cell: 34, selectable: true, sats: [{ satId: 14, cost: { area: 20, pioneer: pioneer(...OTHERS), total: 26 }, minSales: 0 }] },
+  { cell: 9, selectable: true, sats: [{ satId: 12, cost: { area: 6, pioneer: [], total: 6 }, minSales: 0 }] },
+  { cell: 47, selectable: false, sats: [{ satId: 14, cost: { area: 40, pioneer: [], total: 40 }, minSales: null }] },
 ];
 sample('link-main', {
   state: 'LinkMainChoose',
@@ -516,7 +518,7 @@ sample('effects-fields', {
     effectQ(22, 'ground_link', {
       cost: { kind: 'DISCARD_COST', amount: 2, canPay: true },
       fields: [{ key: 'pairs', type: 'PAIRS', min: 1, max: 1, candidates: [[11, 22], [14, 34]], default: null }],
-      preview: { links: [{ sat: 11, cell: 22, cost: 8, areaCost: 5, pioneer: 3, special: 0, costWithMods: 8 }, { sat: 14, cell: 34, cost: 26, areaCost: 20, pioneer: 6, special: 0, costWithMods: 26 }] },
+      preview: { links: [{ sat: 11, cell: 22, cost: 8, areaCost: 5, pioneer: pioneer(OTHERS[0]), special: 0, costWithMods: 8 }, { sat: 14, cell: 34, cost: 26, areaCost: 20, pioneer: pioneer(...OTHERS), special: 0, costWithMods: 26 }] },
     }),
   ]),
   steps: [

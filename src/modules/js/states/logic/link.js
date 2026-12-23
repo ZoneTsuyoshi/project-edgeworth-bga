@@ -1,6 +1,6 @@
 /**
  * 通信確立（状態 81・82）の args の解釈、選択の検証、コストの内訳の行、送信する引数の組み立て（008 §3-4、§3-5、009 §3.7）。
- * args（`_private`）: `linkable`（`[{ cell, selectable, sats: [{ satId, cost: { area, pioneer, total }, minSales, useMods? }] }]`）、`hand`、`sellValue`。
+ * args（`_private`）: `linkable`（`[{ cell, selectable, sats: [{ satId, cost: { area, pioneer: [{ to, amount }], total }, minSales, useMods? }] }]`）、`hand`、`sellValue`。
  * 売却すれば払える区域は破線、払えない区域はハイライトしない（012 §3.9）。コストの値はサーバーが計算したもの。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -11,10 +11,20 @@ import { cheapest, compact, costWith, jsonParam, parseMods, payState, validMods 
  * @property {number} cell
  * @property {number} satId
  * @property {number} area 区域コスト（特殊通信確立の分を含む）
- * @property {number} pioneer 先駆コスト（すでに置かれているキューブに対する最悪値）
+ * @property {number} pioneer 先駆コストの合計（すでに置かれているキューブに対する最悪値）
  * @property {number} total
  * @property {import('./common.js').ModsInfo | null} mods
  */
+
+/**
+ * 先駆コストの合計。サーバーは受け取り人ごとの内訳（`[{ to, amount }]`。なければ `[]`）を送る。数値も読める。
+ * @param {any} raw `cost.pioneer`
+ * @returns {number}
+ */
+function pioneerTotal(raw) {
+  const amounts = Array.isArray(raw) ? raw.map((share) => share?.amount) : [raw];
+  return amounts.reduce((sum, amount) => sum + (Number.parseInt(String(amount), 10) || 0), 0);
+}
 
 /**
  * @param {any} raw `_private.linkable`
@@ -29,7 +39,7 @@ export function parseLinkable(raw) {
         cell: Number.parseInt(String(c.cell), 10),
         satId: Number.parseInt(String(s.satId), 10),
         area: Number.parseInt(String(s.cost?.area), 10) || 0,
-        pioneer: Number.parseInt(String(s.cost?.pioneer), 10) || 0,
+        pioneer: pioneerTotal(s.cost?.pioneer),
         total: Number.parseInt(String(s.cost?.total), 10) || 0,
         mods: parseMods(s.useMods),
       });
