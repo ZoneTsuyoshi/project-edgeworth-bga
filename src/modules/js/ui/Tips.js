@@ -7,6 +7,7 @@
  * 描画の部品が管理役の実体を持たないときは、同じ名前のモジュール関数（`tipCard` / `tipText` / `tipCustom`）を使う（印と WeakMap だけで動く）。
  * 出し方: マウス = 350 ms のホバー（選べる / 選択中は 700 ms。クリックを奪わないよう `pointer-events: none`）。
  * タッチ = 選べない要素はタップ、選べる / 選択中は長押し 400 ms（8 px を超えて動いたら取り消す）。
+ * 盤面の衛星コマは、区域を選ぶ間（`.pe-board-selecting`）だけ「選べる」扱い（コマのクリックが下の区域を選ぶので、長押しで見ても選ばれないように）。
  * タッチ端末では、選択中のカードの左上に 32 × 32 px の情報の印（ⓘ）を出し、押すと開く（選択は変えない）。
  * 消し方: マウスが離れる、外側を押す、スクロール、Esc、`hide()`（状態の切り替え）、対象が DOM から消えたとき。
  * 位置と大きさ: `placeTip`（tip-placement.js）が決める。画像と文を横に並べる → 幅を最大 640 px まで広げる → 画像を縮める（最小 220 px）の順で、
@@ -48,10 +49,11 @@ const BODY_TEXT_SELECTOR = '.pe-tip-img :is(.pe-ft-effect, .pe-ft-compare, .pe-f
 /**
  * 選べる / 選択中の要素を表すクラスの一覧（ここ 1 か所）。014 §6.1 の `pe-can`・`pe-can-sell`・`pe-picked`。
  * 旧クラスは PR 4 で消したので、`LEGACY_ACTIONABLE`・`LEGACY_PICKED` は空にした（互換の置き場は残さない）。
+ * 区域を選ぶ間の盤面の衛星コマも含める（`.pe-board-selecting` は Highlights.draw が、選べる区域があるときだけ付ける）。
  */
 const PICKED_CLASSES = ['pe-picked'];
 const ACTIONABLE_CLASSES = ['pe-can', 'pe-can-sell', ...PICKED_CLASSES];
-const ACTIONABLE_SELECTOR = [...ACTIONABLE_CLASSES.map((c) => `.${c}`), '[data-pe-tip-press]'].join(',');
+const ACTIONABLE_SELECTOR = [...ACTIONABLE_CLASSES.map((c) => `.${c}`), '[data-pe-tip-press]', '.pe-board-selecting .pe-sat-piece'].join(',');
 const PICKED_SELECTOR = PICKED_CLASSES.map((c) => `.${c}`).join(',');
 
 /**
