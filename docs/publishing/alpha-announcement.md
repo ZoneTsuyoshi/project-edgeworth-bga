@@ -161,7 +161,10 @@ PROJECT EDGEWORTH が Public Alpha になりました。テストを手伝って
 
 ## 文面 C（遊び方動画と更新の案内）
 
-**状態: 案（未投稿）。** 動画は 2026-12-23 に YouTube へ限定公開で投稿済み。作者の了承を得てから投稿する。投稿先は、文面 B のスレッドへの返信と、BGA のグループ「BGA Reviewers」。`<VIDEO URL>` を動画の URL に置き換える。
+**状態: 投稿済み（2026-12-23）。** `<VIDEO URL>` は動画の URL に置き換えて投稿した（このリポジトリは公開なので、ここには書かない）。
+
+- フォーラム: 文面 B のスレッドへの返信（案のまま）: <https://forum.boardgamearena.com/viewtopic.php?p=276579#p276579>
+- BGA のグループ「BGA Reviewers」: 新しい投稿。単独では何のゲームか分からないため、1 文目を「I have made a how-to-play video for the BGA version of PROJECT EDGEWORTH.」に変えた。
 
 ```text
 Hello reviewers,
