@@ -159,6 +159,52 @@ PROJECT EDGEWORTH が Public Alpha になりました。テストを手伝って
 だんじり協奏曲（デザイナー・出版社）
 ```
 
+## 文面 C（遊び方動画と更新の案内）
+
+**状態: 案（未投稿）。** 動画を YouTube に限定公開で投稿し、URL が決まってから、作者の了承を得て投稿する。投稿先は、文面 B のスレッドへの返信と、BGA のグループ「BGA Reviewers」。`<VIDEO URL>` を動画の URL に置き換える。
+
+```text
+Hello reviewers,
+
+I have made a how-to-play video for the BGA version. It is in English with subtitles, and takes about 13 minutes. It covers the rules and the controls together, on the real game screen:
+
+<VIDEO URL>
+
+You can use the chapters to jump to one part, for example "Orbit" (8:05) or "Reading a Project card" (10:41).
+
+I have also updated the game (version 261223-0721):
+- The link cost details no longer show the pioneer cost as 0
+- When you choose an area to link, you can now also tap your satellite above it
+- The mark on a used card is now on its gear icon
+
+If something is still unclear after the video, please tell me here.
+
+Thank you!
+Danjiri Concerto (designer and publisher)
+```
+
+### 文面 C の日本語訳
+
+```text
+レビュアーの皆さん、こんにちは。
+
+BGA 版の遊び方動画を作りました。英語音声・英語字幕で、約 13 分です。実際のゲーム画面を使って、ルールと操作をまとめて説明しています。
+
+<VIDEO URL>
+
+章を使って、見たい所へ飛べます。たとえば「Orbit」（8:05）や「Reading a Project card」（10:41）です。
+
+ゲームも更新しました（版 261223-0721）:
+- 通信確立の費用の内訳で、先駆コストが 0 と表示されなくなりました
+- 通信確立する区域を選ぶとき、その上にいる自分の衛星をタップしても選べるようになりました
+- 使用済みのカードの印が、歯車のアイコンの上に出るようになりました
+
+動画を見ても分かりにくい所があれば、ここで知らせてください。
+
+よろしくお願いします。
+だんじり協奏曲（デザイナー・出版社）
+```
+
 ## 投稿の前に確かめること
 
 - [x] 公開版に反映した修正を確かめた（作業 26。Studio へのマージだけでは公開版は変わらない）。
