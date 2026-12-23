@@ -47,6 +47,7 @@ BGA で初めて PROJECT EDGEWORTH を遊ぶ英語話者が、この 1 本を見
 - 説明する場所へ拡大・移動する。撮影の解像度が 2 倍なので、2 倍までは画質を落とさずに拡大できる。
 - カーソルの動きとクリックの波紋は撮影後に描く（撮影した画像にはカーソルが写らないため）。
 - 字幕は 2 行までに収める。話者名の色は Leo = 緑、Nova = 赤（紙版の動画と同じ）。
+- 字幕の帯は、Leo を左、Nova を右に置いて両方を常に出し、聞いている側は暗くする（紙版の動画と同じ。作者の指示、2026-12-23）。章の名前は帯の上の中央に小さく出す。
 - 盤面と手札は 1 画面に入らないので、場面の移動はページのスクロールと拡大で見せる。BGA のステータスバーがスクロール時に画面の上に残るかは、収録時に確かめる。
 
 ### 4. 章と時間
@@ -60,11 +61,12 @@ BGA で初めて PROJECT EDGEWORTH を遊ぶ英語話者が、この 1 本を見
 | 4:50 | アクション I〜V とボーナス（配備と通信確立に長めの時間） |
 | 8:50 | 循環フェイズ（移動、燃料、ニアミス、着陸・着水） |
 | 10:05 | 終了条件と得点計算 |
-| 11:35 | 選び直し、カードの売却、効果の順番、締め |
+| 11:35 | カードの読み方: 種別、発動タイミング、効果の種類、効果に関わるルール |
+| 13:00 | 選び直し、カードの売却、効果の順番、締め |
 
 開始時刻は目安である。
 YouTube の章の時刻は、合成した音声の長さから `engine_en.py` が書き出した値を使う。
-全体の長さは 11 分 30 秒〜13 分に収める。超えるときは、台本の行を減らす前に作者に相談する。
+全体の長さは 11 分 30 秒〜13 分 30 秒に収める（章の追加で上限を 13 分から延ばした。作者が承認、2026-12-23）。超えるときは、台本の行を減らす前に作者に相談する。
 
 完成版（v1、2026-12-23）の実際の章の時刻は次のとおりである。全体は 11 分 33 秒。
 
@@ -78,6 +80,20 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | 8:05 | Orbit |
 | 9:17 | The end and scoring |
 | 10:41 | Last tips |
+
+v3（カードの読み方の章を追加）の実際の時刻は次のとおりである。全体は TOTAL_V3。
+
+| 開始 | 章 |
+| --- | --- |
+| TIME_V3 | The goal and your first table |
+| TIME_V3 | Finding your way around |
+| TIME_V3 | Launch base and first cards |
+| TIME_V3 | Planning |
+| TIME_V3 | The five actions |
+| TIME_V3 | Orbit |
+| TIME_V3 | The end and scoring |
+| TIME_V3 | Reading a Project card |
+| TIME_V3 | Last tips |
 
 ### 5. 台本
 
@@ -99,10 +115,11 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | 5 | 4:50 | 31 | 549 |
 | 6 | 8:50 | 11 | 188 |
 | 7 | 10:05 | 12 | 218 |
-| 8 | 11:35 | 8 | 120 |
-| 合計 | — | 101 | 1787 |
+| 8 | 11:35 | 16 | 276 |
+| 9 | 13:00 | 7 | 109 |
+| 合計 | — | 116 | 2052 |
 
-話者ごとの語数は Nova 1471 語、Leo 316 語（Leo 17.7%）。最長の行は 29 語。語は英数字の連なりで数え、アポストロフィの短縮形と `{…}` は 1 語とする。
+話者ごとの語数は Nova 1700 語、Leo 352 語（Leo 17.2%）。最長の行は 29 語。語は英数字の連なりで数え、アポストロフィの短縮形と `{…}` は 1 語とする。
 
 #### 5.3 本文
 
@@ -234,18 +251,38 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | 92 | Nova | Click a player's name to outline their mission shapes on the map. | プレイヤーの名前をクリックすると、その人のミッションの形が盤面に枠で出ます。 | 列の見出しをクリック → 盤面の枠 |
 | 93 | Leo | And there's my total, {total} fame. | 合計は、名声 {total} です。 | 自分の列の Total の行 |
 
-#### 第 8 章 11:35 選び直し、カードの売却、効果の順番、締め
+#### 第 8 章 11:35 カードの読み方
 
 | No. | 話者 | 英語（読み上げと字幕の原文） | 日本語訳 | 画面 |
 | --- | --- | --- | --- | --- |
-| 94 | Nova | A few last tips. While choosing actions, you can change your choice until everyone confirms. Card effect choices, though, are final. | 最後にいくつかのコツです。アクションの選択は、全員が確定するまで変えられます。ただしカードの効果の選択は、確定すると変えられません。 | Change my choice を拡大 → 効果の窓 |
-| 95 | Leo | What if I'm short of Maya? | マヤが足りないときは、どうすればいいですか。 | 所持金の少ないパネル |
-| 96 | Nova | You can sell Project cards for 3 Maya each, while you're making your own choices. A sale can't be undone. | 自分の選択中は、プロジェクトカードを 1 枚 3 マヤで売れます。売却は取り消せません。 | Sell cards ボタンを拡大 |
-| 97 | Leo | So I press Sell cards, pick a card, and check the button before I sell. | Sell cards を押してカードを選び、売る前にボタンの内容を確かめます。 | Sell cards → カードを 1 枚クリック → 売却のボタンを示して Cancel |
-| 98 | Nova | Some cards ask you to Use or Skip an effect. If several trigger together, you may be asked to set their order, then press Confirm order. | カードの効果では、Use か Skip を選ぶことがあります。複数が同時に発動すると、順番を決めて Confirm order を押すこともあります。 | Use と Skip の画面 → 順番の画面の Confirm order |
-| 99 | Nova | Activated effects work once per round, and they're marked once used. | 起動の効果は各ラウンド 1 回で、使うと印が付きます。 | 使用済みの印が付いたカードを拡大 |
-| 100 | Leo | Deploy, launch, link, and watch my fuel. I'm ready. | 配備して、打ち上げて、通信確立して、燃料に気をつける。準備できました。 | 自分の領域 → 盤面 |
-| 101 | Nova | Then create a table and have fun. Good luck building your network. | では卓を作って楽しんでください。網づくりがんばって。 | 盤面の全景。タイトルと公式サイトの URL |
+| 94 | Leo | I follow the game now. But what do all the little icons on the Project cards mean? | 流れは分かりました。でも、カードの小さなアイコンはどういう意味ですか。 | 手札 |
+| 95 | Nova | Let's read one. The top left shows the card's type, by icon and color. There are three types: Crew, Device and Software. | 1 枚読んでみましょう。左上のアイコンと色が種別です。Crew、Device、Software の 3 つです。 | カードを拡大し、種別 3 つの図 |
+| 96 | Nova | Each type has its own job. Crew cards are about Planning, Budget and deploying. Device cards are about launching, turning and linking. | 種別ごとに役割があります。Crew は計画・予算発行・配備、Device は打ち上げ・転回・通信確立です。 | 種別とタイミングの対応図 |
+| 97 | Nova | And most Software cards work during Proposal and Orbit. | Software の多くは企画と循環で働きます。 | 同じ図 |
+| 98 | Nova | Now the row under the picture. The first icon is the timing. It tells you when the effect can happen. | 絵の下の列です。最初のアイコンは発動タイミングです。 | 左のアイコンに枠 |
+| 99 | Nova | Four icons are steps of the round: Planning, Budget, Proposal and Orbit. | 4 つはラウンドの段階です。計画、予算発行、企画、循環です。 | タイミング 8 種の図（4 つを強調） |
+| 100 | Nova | The other four are events: when you deploy a card, and when your satellite launches, turns or establishes a link. | 残りの 4 つは出来事です。カードの配備、衛星の打ち上げ・転回・通信確立です。 | 残り 4 つを強調 |
+| 101 | Nova | The second icon is the effect type. The infinity sign is a constant effect. It applies every time. | 2 つ目は効果の種類です。∞ は常時で、毎回働きます。 | 効果の種類 4 つの図 |
+| 102 | Nova | The gear is an activated effect. You can use it once per round, and then it's crossed out until the next round. | 歯車は起動です。各ラウンド 1 回使え、使うと次のラウンドまで × が付きます。 | 4 つの図 → 使用済みのカード |
+| 103 | Nova | The other two are On Deploy, when you place this card, and On Launch, each time its satellite launches. | 残りは、このカードを置いたときの配備時と、衛星を打ち上げるたびの打ち上げ時です。 | 4 つの図 |
+| 104 | Leo | And the double circle means the satellite has to be flying. | 二重丸は、衛星が飛んでいるときだけという意味ですね。 | 二重丸に枠 |
+| 105 | Nova | Right. Without the circle, the effect works on standby, too. The flame beside it is the fuel this card adds. | はい。丸がなければ待機中でも働きます。隣の炎は、このカードで増える燃料です。 | 炎に枠 |
+| 106 | Leo | Do I have to memorize all of that? | 全部覚えないといけませんか。 | カード全体 |
+| 107 | Nova | No. The large version of the card spells it out: type, timing, effect type and condition. | いいえ。拡大表示に、種別・タイミング・効果の種類・条件が文字で出ます。 | BGA の拡大表示 |
+| 108 | Nova | Three rules help with card effects. If a card adds areas you can link, you still place only one cube. | 効果に関わるルールを 3 つ。通信確立できる区域が増えても、置くキューブは 1 個だけです。 | 拡大表示の注記 |
+| 109 | Nova | A special link cost means the normal link cost plus 5 Maya. And discounts never take a cost below zero. | 特殊通信確立コストは、通常のコストに 5 マヤを足した額です。割引でコストが 0 を下回ることはありません。 | 「special link cost」と書かれたカード |
+
+#### 第 9 章 13:00 選び直し、カードの売却、効果の順番、締め
+
+| No. | 話者 | 英語（読み上げと字幕の原文） | 日本語訳 | 画面 |
+| --- | --- | --- | --- | --- |
+| 110 | Nova | A few last tips. While choosing actions, you can change your choice until everyone confirms. Card effect choices, though, are final. | 最後にいくつかのコツです。アクションの選択は、全員が確定するまで変えられます。ただしカードの効果の選択は、確定すると変えられません。 | Change my choice を拡大 → 効果の窓 |
+| 111 | Leo | What if I'm short of Maya? | マヤが足りないときは、どうすればいいですか。 | 所持金の少ないパネル |
+| 112 | Nova | You can sell Project cards for 3 Maya each, while you're making your own choices. A sale can't be undone. | 自分の選択中は、プロジェクトカードを 1 枚 3 マヤで売れます。売却は取り消せません。 | Sell cards ボタンを拡大 |
+| 113 | Leo | So I press Sell cards, pick a card, and check the button before I sell. | Sell cards を押してカードを選び、売る前にボタンの内容を確かめます。 | Sell cards → カードを 1 枚クリック → 売却のボタンを示して Cancel |
+| 114 | Nova | Some cards ask you to Use or Skip an effect. If several trigger together, you may be asked to set their order, then press Confirm order. | カードの効果では、Use か Skip を選ぶことがあります。複数が同時に発動すると、順番を決めて Confirm order を押すこともあります。 | Use と Skip の画面 → 順番の画面の Confirm order |
+| 115 | Leo | Deploy, launch, link, and watch my fuel. I'm ready. | 配備して、打ち上げて、通信確立して、燃料に気をつける。準備できました。 | 自分の領域 → 盤面 |
+| 116 | Nova | Then create a table and have fun. Good luck building your network. | では卓を作って楽しんでください。網づくりがんばって。 | 盤面の全景。タイトルと公式サイトの URL |
 
 ### 6. 根拠
 
@@ -342,7 +379,7 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | 場面 | 章 | 必要な局面 |
 | --- | --- | --- |
 | S01 | 1 | Studio の卓の作成画面（オプションが初期設定のまま見える） |
-| S02 | 1・8 | 中盤以降の盤面の全景（衛星とキューブが複数ある） |
+| S02 | 1・9 | 中盤以降の盤面の全景（衛星とキューブが複数ある） |
 | S03 | 2 | 手札とパネルが見える自分の画面、手札のツールチップ |
 | S04 | 3 | 発射拠点を置く直前と直後（Leo の番） |
 | S05 | 3 | セットアップの配備: 1 枚目を選んだ状態、ボーナスの 3 ボタン、2 枚目の確定 |
@@ -360,7 +397,7 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | S17 | 6 | ニアミス（2 機が同じ区域に入る） |
 | S18 | 6 | 燃料 0 で残る衛星、超えて着陸する衛星、海への着水（10 マヤ）、待機に戻った衛星 |
 | S19 | 7 | 終了した卓: 5 機稼働またはキューブの置き切り、`Final fame` の表、ミッションの枠 |
-| S20 | 8 | 効果の窓（`Use` / `Skip`）、順番の画面（`Confirm order`）、使用済みの印、`Sell cards` |
+| S20 | 9 | 効果の窓（`Use` / `Skip`）、順番の画面（`Confirm order`）、使用済みの印、`Sell cards` |
 
 循環の移動のように一瞬で終わる場面は、連続した画像（画面の録画）で撮る。
 通知のアニメーションが短すぎて説明に足りないときは、撮った画像を止めて拡大する。
@@ -372,6 +409,7 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 - 全体の音量は -16 LUFS。
 - 字幕の文と読み上げの文を分けて持つ。読み上げでは `II Deploy` などのローマ数字を読み方に直し、`PROJECT EDGEWORTH` は `Project Edgeworth`、`Budget +1` は `Budget plus one`、`×2` は `times two` とする。
 - 字幕（SRT）と章の一覧は `engine_en.py` の書き出しを使う。
+- カードの読み方の章の図は、タイミングと効果の種類のアイコンに紙版の動画の素材（`materials/icons`）を使う。カードは、紙版の画像が日本語で燃料の位置も違うため、BGA の英語のカード面を使う。
 - 画面に手を加えた箇所は次のとおり。
   - カードの拡大表示（ツールチップ）は、撮り直した実物の画像を、実際に出る位置に合成した。
   - 通信確立の費用の行は、収録の後に直した表示（PR #93。先駆コストの内訳が 0 と出ていた）に合わせて「0」を「3」に差し替えた（台本の 61 行と 66 行の場面）。
@@ -405,12 +443,13 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 | No. | 質問 | 暫定案 | 回答 |
 | --- | --- | --- | --- |
 | 1 | PR #31 の「配備・打ち上げ時の効果の選択」の実装を待ってから収録するか | 待たずに今の UI で撮る。実装したら該当の場面を撮り直す | 暫定案で了承（2026-12-23。台本も承認） |
+| 2 | カードの読み方の章（第 8 章）を足すか | 足して、全体の長さの上限を 13 分 30 秒にする | 2026-12-23、作者が新しい章の台本を承認 |
 
 ## 受け入れ条件
 
 - [ ] 完成した MP4 を最初から最後まで通して見て、崩れ、映り込み（本当のアカウント名、Studio の開発用の表示）、字幕と画面のずれがない（各行 3 時点の画像と、1.5 秒ごとの画面の文字の読み取りでは確認済み。再生しての確認は作者）
 - [x] 映像が 1920×1080・30fps で、字幕の帯が BGA の画面を隠していない
-- [x] 全体の長さが 11 分 30 秒〜13 分で、章が §4 の順である
+- [x] 全体の長さが 11 分 30 秒〜13 分 30 秒で、章が §4 の順である
 - [x] 台本のボタン名・見出し・操作の順が、映っている画面と一致する
 - [x] `{…}` がすべて画面の実際の値に置き換わっている
 - [x] 音声認識で全行の読みを確かめ、用語（Maya、pioneer cost、splashdown など）の読み違いがない
@@ -419,3 +458,4 @@ YouTube の章の時刻は、合成した音声の長さから `engine_en.py` �
 - [x] 章の一覧の時刻が映像の章の始まりと一致する
 - [x] 得点の場面が、最後まで進めた卓のものである
 - [x] このリポジトリに動画、音声、収録素材が入っていない
+- [ ] 新しい章（カードの読み方）のアイコンの意味が、仕様書 002 §3.2〜3.5 と BGA の拡大表示の文と一致する
