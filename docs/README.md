@@ -12,7 +12,7 @@ PROJECT EDGEWORTH の BGA 実装に関する開発用ドキュメントの索引
 | [development/task-workflow.md](development/task-workflow.md) | タスクの進め方とサブエージェントへの委託方法 |
 | [development/cicd.md](development/cicd.md) | CI/CD の方針（lint の段階導入、マージの運用、Studio 同期の予定） |
 | [development/rule-questions.md](development/rule-questions.md) | 作者への質問（処理順・同時処理・アナログ特有の操作）と回答 |
-| [development/faq-workflow.md](development/faq-workflow.md) | FAQ（サイト側の `faq.xlsx`）の起票・改修の手順 |
+| [development/faq-workflow.md](development/faq-workflow.md) | FAQ（専用サイトのリポジトリの `faq.xlsx`）の起票・改修の手順 |
 | [development/ui-conventions.md](development/ui-conventions.md) | UI を変えるときの決まり（使わないもの、5 つのクラス、ツールチップとトレイ、`preview:shots` と `check:ui`） |
 | [publishing/game-description.md](publishing/game-description.md) | 英語のゲーム紹介文と BGG 登録の手順 |
 | [publishing/bga-license.md](publishing/bga-license.md) | BGA のライセンス申請（作者が権利者として許諾する）の手順とメールの文面 |
@@ -26,8 +26,8 @@ PROJECT EDGEWORTH の BGA 実装に関する開発用ドキュメントの索引
 
 - ルールブック: `data/rulebooks/`（ページ画像。作者の手元だけにあり、Git では管理しない）
 - カード画像: `data/cards/`（同上）
-- FAQ: <https://danjiri-concerto.github.io/project-edgeworth/faq.html>（原本は `../danjiri-concerto.github.io/project-edgeworth/data/faq.xlsx`）
-- エラッタ: <https://danjiri-concerto.github.io/project-edgeworth/errata.html>
+- FAQ: <https://project-edgeworth.pages.dev/faq/>（原本は `../project-edgeworth-homepage/data/faq.xlsx`）
+- エラッタ: <https://project-edgeworth.pages.dev/errata/>
 - BGA Studio 公式ドキュメント: <https://en.doc.boardgamearena.com/Studio>
 - 姉妹リポジトリ（運用・CI/CD・BGA の知見）: `../minimum-journey-bga`
 
