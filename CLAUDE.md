@@ -59,8 +59,8 @@ git fetch --prune && git pull --ff-only origin main
 ## 一次情報と優先順位
 
 1. 印刷物（カード画像 `data/cards/`、ボード画像 `data/boards/`、ルールブックのページ画像 `data/rulebooks/`）
-2. エラッタ: <https://danjiri-concerto.github.io/project-edgeworth/errata.html>
-3. FAQ: `../danjiri-concerto.github.io/project-edgeworth/data/faq.xlsx` の `faq` シート（公開版 <https://danjiri-concerto.github.io/project-edgeworth/faq.html>）
+2. エラッタ: <https://project-edgeworth.pages.dev/errata/>
+3. FAQ: `../project-edgeworth-homepage/data/faq.xlsx` の `faq` シート（公開版 <https://project-edgeworth.pages.dev/faq/>）
 4. 仕様書 `docs/specs/`
 
 - 仕様書と印刷物・FAQ が食い違う場合は印刷物・FAQ を正とする。どれにも書かれていない点は推測で埋めず作者に確認する。
@@ -68,12 +68,12 @@ git fetch --prune && git pull --ff-only origin main
 
 ## FAQ の新規起票・改修
 
-作者の方針: **新しい裁定は `../danjiri-concerto.github.io/project-edgeworth/data/faq.xlsx` を直接編集して追加・改修する。** 手順は [docs/development/faq-workflow.md](docs/development/faq-workflow.md)。
+作者の方針: **新しい裁定は `../project-edgeworth-homepage/data/faq.xlsx` を直接編集して追加・改修する。** 手順は [docs/development/faq-workflow.md](docs/development/faq-workflow.md)。
 
 - 編集するのは `faq` シートのみ。列は `main_card_ids, sub_card_ids, question, answer, importance, category, status, note`。
 - 作者の回答で確定した裁定を追記するときの `status` は `追加`（既存行を直すときは `修正`）。作者の確認前の下書きは `要確認` にする（公開ページには出ない）。
 - 編集は openpyxl で `faq` シートの行だけを変更する。他のシートの数式・書式を壊さないよう、保存前後で他シートに差分がないことを確認する。Excel で開いている場合は編集しない。
-- FAQ を足すたびに `faq.json` を再生成し、`faq.xlsx` と `faq.json` だけをサイト側の `gh-pages` にコミット・push して随時公開してよい（作者の方針、2026-10-19。このリポジトリの Git ルールの対象外）。エラッタは `errata.html` に手で追記する。
+- FAQ を足すたびに、専用サイトのリポジトリ（`../project-edgeworth-homepage`）で組み立て、`main` にコミット・push し、`wrangler` で公開してよい（作者の方針、2026-10-19。このリポジトリの Git ルールの対象外）。エラッタは、専用サイトの `content/errata.toml` に書く。
 
 ## ゲームの用語
 

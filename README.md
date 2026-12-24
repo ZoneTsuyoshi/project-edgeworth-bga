@@ -22,7 +22,7 @@
 - **循環フェイズ**: 稼働中の衛星が向きに沿って 1 区域進み、燃料を消費する。ニアミスで燃料を余分に失い、燃料切れで着陸 / 着水する
 - 誰かの衛星 5 機が全て稼働中になるか、通信確立のキューブ 16 個を置き切ったラウンドで終了し、名声の合計が最も高いプレイヤーが勝利
 
-ルールの一次情報は `data/rulebooks/`（ルールブックのページ画像）、[FAQ](https://danjiri-concerto.github.io/project-edgeworth/faq.html)、[エラッタ](https://danjiri-concerto.github.io/project-edgeworth/errata.html) です。
+ルールの一次情報は `data/rulebooks/`（ルールブックのページ画像）、[FAQ](https://project-edgeworth.pages.dev/faq/)、[エラッタ](https://project-edgeworth.pages.dev/errata/) です。
 
 ## リポジトリ構成
 
