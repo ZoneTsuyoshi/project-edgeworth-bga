@@ -236,6 +236,8 @@ v4（2026-12-23）は、使用済みの × の表示位置の修正（tasks.md N
 | 80 | Leo | Do I lose the satellite? | 衛星はなくなってしまいますか。 | 戻った衛星カードを拡大 |
 | 81 | Nova | No. It goes back to standby with its cards still on it, and you can launch it again with full fuel. | いいえ。カードを載せたまま待機に戻り、燃料満タンでもう一度打ち上げられます。 | Standby の表示と配備カードを拡大 |
 
+> 注記（2026-12-25）: 78 行の「Reaching zero isn't enough. It has to go past it.」は誤り。燃料切れの判定を、燃料庫の数だけ消費したとき（画面の残りの燃料が 0 になったとき）に直したため（tasks.md N-23、001 §4-4）。v1〜v4 はこの誤りを含む。直すときは、台詞・字幕と、「燃料 0 の衛星（残る）」の画面を差し替える。差し替えの案: 「Last, any satellite with no fuel left lands.」（最後に、燃料が残っていない衛星は着陸します）
+
 #### 第 7 章 10:05 終了条件と得点計算
 
 | No. | 話者 | 英語（読み上げと字幕の原文） | 日本語訳 | 画面 |
