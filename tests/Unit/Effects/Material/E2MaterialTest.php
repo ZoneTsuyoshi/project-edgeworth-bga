@@ -74,7 +74,7 @@ final class E2MaterialTest extends TestCase
             'P041' => ['P041', 'LE', PartId::ChangeBudget, ['amount' => 1]],
             'P042' => ['P042', 'LE', PartId::ChangeBudget, ['amount' => 1, 'perDevice' => true]],
             'P043' => ['P043', 'TE', PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS']],
-            'P049' => ['P049', 'KE', PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS']],
+            'P048' => ['P048', 'KE', PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS']],
             'P075' => ['P075', 'PA', PartId::GainMaya, ['perCardDrawn' => 1]],
             'P078' => ['P078', 'O4', PartId::DrawCards, ['count' => 1]],
             'P083' => ['P083', 'O1', PartId::RecoverFuel, ['amount' => 2, 'target' => 'THIS']],
@@ -82,7 +82,7 @@ final class E2MaterialTest extends TestCase
             'P088' => ['P088', 'O4', PartId::GainMaya, ['amount' => 8]],
             'P089' => ['P089', 'O4', PartId::GainMaya, ['amount' => 15]],
             'P092' => ['P092', 'O4', PartId::GainMaya, ['amount' => 10]],
-            'P093' => ['P093', 'O1', PartId::GainMaya, ['amount' => 3]],
+            'P093' => ['P093', 'O1', PartId::GainMaya, ['amount' => 2]],
         ];
     }
 

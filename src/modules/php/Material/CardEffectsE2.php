@@ -67,8 +67,8 @@ final class CardEffectsE2
             self::spec('P042', Hook::Launched, EffectKind::OnLaunch, false, true, PartId::ChangeBudget, ['amount' => 1, 'perDevice' => true], [], [new ResourceTouch($b), new ResourceTouch(ResourceSymbol::CompositionRead, $host)]),
             // P043 回生推進機: この衛星が転回したとき燃料 1 回復
             self::spec('P043', Hook::Turned, EffectKind::Activated, true, false, PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS'], [$this_], [new ResourceTouch(ResourceSymbol::FuelRecover, $host)]),
-            // P049 太陽電池パネル: この衛星が通信確立するたび燃料 1 回復（常時）
-            self::spec('P049', Hook::Linked, EffectKind::Constant, true, false, PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS'], [$this_], [new ResourceTouch(ResourceSymbol::FuelRecover, $host)]),
+            // P048 太陽電池パネル: この衛星が通信確立するたび燃料 1 回復（常時）
+            self::spec('P048', Hook::Linked, EffectKind::Constant, true, false, PartId::RecoverFuel, ['amount' => 1, 'target' => 'THIS'], [$this_], [new ResourceTouch(ResourceSymbol::FuelRecover, $host)]),
 
             // ---- SOFTWARE ----
             // P075 ファラデー: 企画フェイズでカードを引いたとき、引いた枚数 1 枚につき +1 マヤ（常時）
@@ -83,8 +83,8 @@ final class CardEffectsE2
             // P089 ランディングダウン: 陸区域に着陸したとき +15 マヤ / P092 スプラッシュダウン: 海区域に着水したとき +10 マヤ
             self::spec('P089', Hook::Landed, EffectKind::Activated, true, false, PartId::GainMaya, ['amount' => 15], [$any, new EffectCondition(ConditionId::LandedAreaKind, ['kind' => 'LAND'])], [new ResourceTouch($m)]),
             self::spec('P092', Hook::Landed, EffectKind::Activated, true, false, PartId::GainMaya, ['amount' => 10], [$any, new EffectCondition(ConditionId::LandedAreaKind, ['kind' => 'SEA'])], [new ResourceTouch($m)]),
-            // P093 オービタル72: 自分の通信確立済みの区域に突入したとき +3 マヤ。印刷・002 は「起動」（011 §7・007 §10 の「常時」は誤り。各ラウンド 1 回）
-            self::spec('P093', Hook::OrbitEntered, EffectKind::Activated, true, false, PartId::GainMaya, ['amount' => 3], [$this_, new EffectCondition(ConditionId::EnteredOwnLinkedArea)], [new ResourceTouch($m)]),
+            // P093 オービタル72: 自分の通信確立済みの区域に突入したとき +2 マヤ。印刷・002 は「起動」（011 §7・007 §10 の「常時」は誤り。各ラウンド 1 回）
+            self::spec('P093', Hook::OrbitEntered, EffectKind::Activated, true, false, PartId::GainMaya, ['amount' => 2], [$this_, new EffectCondition(ConditionId::EnteredOwnLinkedArea)], [new ResourceTouch($m)]),
 
             // ---- 衛星カード ----
             // R001〜R004 MOON: 打ち上げ時（再打ち上げでも）、1 枚引く / 予算 +2 / 3 枚引く / 予算 +3

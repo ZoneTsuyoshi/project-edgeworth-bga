@@ -56,7 +56,7 @@ final class FameCalculatorTest extends TestCase
                 Fixtures::sat(12, 'R002B', true, ['P017', 'P018']),             // 3+3 = 6
                 Fixtures::sat(13, 'R004B', true, ['P026', 'P005']),             // 6+2 = 8
                 // 非稼働: SCALLOP（1+1+1、3 種そろう）、STEALTH（6+1）。合計 10 の半分 = 5
-                Fixtures::sat(14, 'R003B', false, ['P003', 'P041', 'P075']),
+                Fixtures::sat(14, 'R003B', false, ['P003', 'P050', 'P075']),
                 Fixtures::sat(15, 'R005B', false, ['P033', 'P010']),
             ],
             missions: [3, 9],

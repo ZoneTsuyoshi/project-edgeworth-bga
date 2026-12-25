@@ -81,13 +81,13 @@ test('002 の翻訳対象の文がすべて、card-info.js の `_()` から出�
   assert.deepEqual([...expected].filter((s) => !seen.has(s)), []);
 });
 
-test('面の文は faceText ?? text。短縮のあるカードは 13 文・16 面だけ', () => {
+test('面の文は faceText ?? text。短縮のあるカードは 14 文・17 面だけ', () => {
   assert.equal(faceTextOf({ faceText: 'short', text: 'full' }), 'short');
   assert.equal(faceTextOf({ text: 'full' }), 'full');
   const shortened = Object.entries({ ...info.projects, ...info.satellites }).filter(([, c]) => 'faceText' in c).map(([id]) => id);
-  assert.deepEqual(shortened, ['P001', 'P002', 'P034', 'P035', 'P038', 'P081', 'R005B', 'R005G', 'R005R', 'R005Y', 'R014', 'R016', 'R017', 'R018', 'R019', 'R020']);
+  assert.deepEqual(shortened, ['P001', 'P002', 'P004', 'P034', 'P035', 'P038', 'P081', 'R005B', 'R005G', 'R005R', 'R005Y', 'R014', 'R016', 'R017', 'R018', 'R019', 'R020']);
   withTranslation(() => {
-    assert.equal(new Set(shortened.map((id) => (info.projects[id] ?? info.satellites[id]).faceText)).size, 13);
+    assert.equal(new Set(shortened.map((id) => (info.projects[id] ?? info.satellites[id]).faceText)).size, 14);
     const p038 = faceItems('P038').find((i) => i.id === 'effect');
     assert.equal(p038?.text, info.projects.P038.faceText);
     assert.equal(p038?.group, 'project');

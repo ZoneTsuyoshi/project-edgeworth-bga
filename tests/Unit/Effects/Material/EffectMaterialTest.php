@@ -91,7 +91,7 @@ final class EffectMaterialTest extends TestCase
             'P041' => ['P041', 'LAUNCHED', 'ACTIVATED', ['B+']],
             'P042' => ['P042', 'LAUNCHED', 'ON_LAUNCH', ['B+', 'Cr']],
             'P043' => ['P043', 'TURNED', 'ACTIVATED', ['F+']],
-            'P049' => ['P049', 'LINKED', 'CONSTANT', ['F+']],
+            'P048' => ['P048', 'LINKED', 'CONSTANT', ['F+']],
             'P075' => ['P075', 'PROPOSAL_DRAWN', 'CONSTANT', ['M+']],
             'P078' => ['P078', 'LANDED', 'ACTIVATED', ['H+']],
             'P083' => ['P083', 'ORBIT_ENTERED', 'ACTIVATED', ['F+']],

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { readCardSpec } from './lib/card-spec.mjs';
 import { checkFaces } from './lib/bga-cards/check-parts.mjs';
 import { fitPrintColor, loadPrintPage, readPartFixes } from './lib/bga-cards/part-fixes.mjs';
-import { readProjectCsv } from './lib/bga-cards/csv.mjs';
+import { artImageName, readArtRows, readProjectCsv } from './lib/bga-cards/csv.mjs';
 import { ACTION_REGIONS_MM, ACTION_ERASE_MM, REWARD_ERASE_MM, REWARD_REF_MM, projectType, cropCenter } from './lib/bga-cards/geometry.mjs';
 import { renderAi, loadRaw } from './lib/bga-cards/gs.mjs';
 import { Page } from './lib/bga-cards/image-ops.mjs';
@@ -190,13 +190,14 @@ async function buildFace(key, ctx) {
     const ai = sources.project[key].ai;
     const fuel = ctx.spec[key].fuelSlots;
     if (row.fuel !== fuel) console.warn(`\n警告: ${key} の燃料庫の数が CSV（${row.fuel}）と 002（${fuel}）で違います。002 の ${fuel} を使います`);
+    const imageName = artImageName(csv, ctx.artRows, key);
     const parts = await partSources(key, ctx);
     const [F, N, F12] = await Promise.all([render(dir, ai, 600, false), render(dir, ai, 600, true), render(dir, ai, TAG.glyphDpi, false)]);
     const r = await buildProject({
-      type: projectType(Number(key.slice(1))), F, N, F12, artPath: path.join(dir, 'ai/images', row.imageName), cropCy: cropCenter(crop, key), fuel, assets, parts,
+      type: projectType(Number(key.slice(1))), F, N, F12, artPath: path.join(dir, 'ai/images', imageName), cropCy: cropCenter(crop, key), fuel, assets, parts,
     });
     png = r.png;
-    info = { ...r.info, imageName: row.imageName, fuel };
+    info = { ...r.info, imageName, fuel };
   } else if (key[0] === 'R') {
     const ent = sources.rocket[key];
     const [fp, np] = await Promise.all([
@@ -253,9 +254,10 @@ async function main() {
   });
   const crop = await readJson(CROP_FILE);
   const csv = await readProjectCsv(dir);
+  const artRows = await readArtRows();
   const extents = await readExtents();
 
-  if (opts.sheet) return makeSheets({ sources, crop, csv, spec: projectSpec(), extents, regions: opts.regions });
+  if (opts.sheet) return makeSheets({ sources, crop, csv, artRows, spec: projectSpec(), extents, regions: opts.regions });
 
   const t0 = Date.now();
   if (opts.verify) {
@@ -268,7 +270,7 @@ async function main() {
   const color = assets ? await fitPrintColor(dir, sources) : null;
   const spec = assets ? projectSpec() : null;
   await pool(keys, async (key) => {
-    infos[key] = await buildFace(key, { dir, sources, csv, crop, assets, fixes, color, spec });
+    infos[key] = await buildFace(key, { dir, sources, csv, artRows, crop, assets, fixes, color, spec });
     process.stdout.write(`\r${Object.keys(infos).length}/${keys.length} ${key}   `);
   });
   console.log(`\n生成: ${keys.length} 面（${((Date.now() - t0) / 1000).toFixed(1)} 秒）→ ${path.relative(process.cwd(), BUILD_DIR)}`);
@@ -306,13 +308,12 @@ async function updateRegions(infos) {
   console.log(`card-regions.js を書きました（褒賞の個別の領域: ${ov.length ? ov.join(', ') : 'なし。24 面とも共通の領域に収まる'}）`);
 }
 
-async function makeSheets({ sources, crop, csv, spec, extents, regions }) {
+async function makeSheets({ sources, crop, csv, artRows, spec, extents, regions }) {
   const suffix = regions ? '-regions' : '';
   const mk = (key, line2, withRects = regions) => ({ key, rects: withRects ? regionRectsMm(key, extents) : undefined, line2 });
   const proj = PROJECT_KEYS.map((k) => {
-    const row = csv.get(k);
     const cy = cropCenter(crop, k);
-    const it = mk(k, `${row.imageName}  crop ${Math.round(cy * 100)}%  fuel ${spec[k].fuelSlots}`);
+    const it = mk(k, `${artImageName(csv, artRows, k)}  crop ${Math.round(cy * 100)}%  fuel ${spec[k].fuelSlots}`);
     it.line1 = `${k}  ${sources.project[k].ai.replace('project/', '').replace('000.ai', '')}`;
     return it;
   });

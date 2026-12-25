@@ -79,9 +79,9 @@ final class ProjectCardsTest extends TestCase
         self::assertSame(EffectTiming::Anytime, ProjectCards::get('P077')->timing);
         // P098 はエラッタで循環フェイズ中が正（印刷は企画フェイズのアイコン）
         self::assertSame(EffectTiming::OrbitPhase, ProjectCards::get('P098')->timing);
-        // 印刷では P048 が可変軌道装置、P049 が太陽電池パネル（マスター・FAQ とは逆）
-        self::assertSame('variable_orbit_unit', ProjectCards::get('P048')->nameId);
-        self::assertSame('solar_panel', ProjectCards::get('P049')->nameId);
+        // 入稿データでは P048 が太陽電池パネル、P049 が可変軌道装置（002 の追補 2026-12-25）
+        self::assertSame('solar_panel', ProjectCards::get('P048')->nameId);
+        self::assertSame('variable_orbit_unit', ProjectCards::get('P049')->nameId);
     }
 
     public function testByNameIdAndUnknownId(): void
@@ -101,7 +101,7 @@ final class ProjectCardsTest extends TestCase
             $fuel += $card->fuelSlots;
         }
         // 002 §5 の表から集計した値（定義の書き換えを検知するための控え）
-        self::assertSame(698, $cost);
+        self::assertSame(701, $cost);
         self::assertSame(214, $fame);
         self::assertSame(231, $fuel);
     }

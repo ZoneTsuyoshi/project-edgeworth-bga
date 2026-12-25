@@ -34,7 +34,7 @@ final class ProjectCards
         ],
         'P005' => [
             '調達担当官', 'Supply Officer', 'procurement_officer',
-            'CREW', 5, 2, 2, 'BUDGET_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
+            'CREW', 4, 2, 2, 'BUDGET_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P006' => [
             '予算折衝官', 'Budget Broker', 'budget_negotiator',
@@ -46,7 +46,7 @@ final class ProjectCards
         ],
         'P008' => [
             '統合運用士', 'Unified Operator', 'integrated_operator',
-            'CREW', 10, 2, 2, 'BUDGET_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
+            'CREW', 11, 2, 2, 'BUDGET_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P009' => [
             'ファーストペンギン', 'First Penguin', 'first_penguin',
@@ -66,7 +66,7 @@ final class ProjectCards
         ],
         'P013' => [
             'クルー指揮官', 'Crew Chief', 'crew_commander',
-            'CREW', 7, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
+            'CREW', 6, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P014' => [
             'クルー調整官', 'Crew Coordinator', 'crew_coordinator',
@@ -134,15 +134,15 @@ final class ProjectCards
         ],
         'P030' => [
             '人材育成官', 'Talent Developer', 'talent_development_officer',
-            'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
+            'CREW', 14, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P031' => [
             '機器投資官', 'Device Investor', 'equipment_investment_officer',
-            'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
+            'CREW', 14, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P032' => [
             'IT投資官', 'IT Investor', 'it_investment_officer',
-            'CREW', 12, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
+            'CREW', 14, 2, 2, 'DEPLOYED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P033' => [
             '第七王子', 'Seventh Prince', 'seventh_prince',
@@ -150,7 +150,7 @@ final class ProjectCards
         ],
         'P034' => [
             '加速ブースター', 'Speed Booster', 'acceleration_booster',
-            'DEVICE', 5, 2, 2, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
+            'DEVICE', 5, 2, 3, 'LAUNCHED', 'ON_LAUNCH', 'ANY',
         ],
         'P035' => [
             'ギャンブルシステム', 'Gamble System', 'gamble_system',
@@ -178,7 +178,7 @@ final class ProjectCards
         ],
         'P041' => [
             '打ち上げ契約装置', 'Launch Contract', 'launch_contract_unit',
-            'DEVICE', 12, 1, 3, 'LAUNCHED', 'ACTIVATED', 'ANY',
+            'DEVICE', 13, 0, 2, 'LAUNCHED', 'ACTIVATED', 'ANY',
         ],
         'P042' => [
             'ダンスドッグロボット', 'Dancing Dog', 'dancing_dog_robot',
@@ -186,7 +186,7 @@ final class ProjectCards
         ],
         'P043' => [
             '回生推進機', 'Regen Thruster', 'regenerative_thruster',
-            'DEVICE', 5, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
+            'DEVICE', 4, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P044' => [
             '編隊同期装置', 'Formation Sync', 'formation_sync_unit',
@@ -205,12 +205,12 @@ final class ProjectCards
             'DEVICE', 9, 2, 3, 'TURNED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P048' => [
-            '可変軌道装置', 'Flex Orbit Unit', 'variable_orbit_unit',
-            'DEVICE', 5, 2, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
+            '太陽電池パネル', 'Solar Panel', 'solar_panel',
+            'DEVICE', 4, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P049' => [
-            '太陽電池パネル', 'Solar Panel', 'solar_panel',
-            'DEVICE', 6, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
+            '可変軌道装置', 'Flex Orbit Unit', 'variable_orbit_unit',
+            'DEVICE', 5, 2, 3, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P050' => [
             '欧阿中継ネットワーク', 'Eurafrica Relay', 'euro_africa_relay_network',
@@ -237,12 +237,12 @@ final class ProjectCards
             'DEVICE', 7, 2, 3, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P056' => [
-            '前方広域送信機', 'Fore Broadcaster', 'forward_wide_area_transmitter',
+            '後方広域送信機', 'Aft Broadcaster', 'rear_wide_area_transmitter',
             'DEVICE', 8, 2, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P057' => [
-            '後方広域送信機', 'Aft Broadcaster', 'rear_wide_area_transmitter',
-            'DEVICE', 8, 2, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
+            '前方広域送信機', 'Fore Broadcaster', 'forward_wide_area_transmitter',
+            'DEVICE', 8, 3, 2, 'LINKED', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P058' => [
             '真紅遠隔通信装置', 'Crimson Uplink', 'crimson_remote_comm_unit',
@@ -270,7 +270,7 @@ final class ProjectCards
         ],
         'P064' => [
             '前方ビームアンテナ', 'Fore Beam', 'forward_beam_antenna',
-            'DEVICE', 10, 2, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
+            'DEVICE', 9, 3, 2, 'LINKED', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P065' => [
             '後方ビームアンテナ', 'Aft Beam', 'rear_beam_antenna',
@@ -306,11 +306,11 @@ final class ProjectCards
         ],
         'P073' => [
             'テスラメモリー', 'Tesla Memory', 'tesla_memory',
-            'SOFTWARE', 8, 2, 3, 'PROPOSAL_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
+            'SOFTWARE', 9, 2, 3, 'PROPOSAL_PHASE', 'CONSTANT', 'ACTIVE_ONLY',
         ],
         'P074' => [
             'ゼロデイデプロイ', 'Zero-Day Deploy', 'zero_day_deploy',
-            'SOFTWARE', 9, 3, 3, 'PROPOSAL_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
+            'SOFTWARE', 10, 2, 2, 'PROPOSAL_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P075' => [
             'ファラデー', 'Faraday', 'faraday',
@@ -378,7 +378,7 @@ final class ProjectCards
         ],
         'P091' => [
             'カスケードブースト', 'Cascade Boost', 'cascade_boost',
-            'SOFTWARE', 5, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
+            'SOFTWARE', 5, 2, 3, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P092' => [
             'スプラッシュダウン', 'Splashdown', 'splashdown',
@@ -406,7 +406,7 @@ final class ProjectCards
         ],
         'P098' => [
             'バックリンク', 'Back Link', 'back_link',
-            'SOFTWARE', 9, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
+            'SOFTWARE', 8, 2, 2, 'ORBIT_PHASE', 'ACTIVATED', 'ACTIVE_ONLY',
         ],
         'P099' => [
             'フライバイリンク', 'Flyby Link', 'flyby_link',
