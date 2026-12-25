@@ -38,7 +38,7 @@ abstract class ActionTestCase extends DatabaseTestCase
     /** @var list<int> */
     protected array $ids = [];
 
-    protected function startGame(int $playerCount = 3, bool $advancedBoard = false): void
+    protected function startGame(int $playerCount = 3, bool $advancedBoard = false, int $actionPicks = 1): void
     {
         $colors = [SatelliteColor::Red, SatelliteColor::Green, SatelliteColor::Blue, SatelliteColor::Yellow];
         $this->ids = [];
@@ -50,11 +50,12 @@ abstract class ActionTestCase extends DatabaseTestCase
         $this->addPlayers($this->ids);
         $this->globals = new GlobalValues(new ArrayGlobals());
         $values = $advancedBoard ? [OptionId::BOARD_LAYOUT => 4] : [];
+        $values[OptionId::ACTION_CARDS] = $actionPicks;
         $options = GameOptions::fromTableOptions($playerCount, static fn(int $id): ?int => $values[$id] ?? null);
         $rng = new SeededRandom(7);
         $this->layout = (new GameSetup($this->db, $this->globals, $rng))->run($players, $options);
         $this->hooks = new ConfigurableHooks();
-        $this->phases = ActionPhases::load($this->db, $this->globals, $rng, $this->hooks);
+        $this->phases = ActionPhases::load($this->db, $this->globals, $rng, $this->hooks, actionPicks: $actionPicks);
         $this->globals->setRoundNo(1);
     }
 

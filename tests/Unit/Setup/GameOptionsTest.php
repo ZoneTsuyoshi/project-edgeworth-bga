@@ -11,6 +11,7 @@ namespace ProjectEdgeworthTests\Unit\Setup;
 
 use Bga\Games\projectedgeworth\Board\BoardFace;
 use Bga\Games\projectedgeworth\Board\BoardPlacement;
+use Bga\Games\projectedgeworth\Setup\ActionPicks;
 use Bga\Games\projectedgeworth\Setup\GameOptions;
 use Bga\Games\projectedgeworth\Setup\RewardSelection;
 use Bga\Games\projectedgeworth\Setup\SatellitePlanOption;
@@ -68,6 +69,32 @@ final class GameOptionsTest extends TestCase
         $this->assertSame(PublicFame::Hidden, self::options(2, [105 => 1])->publicFame);
         $this->expectException(\InvalidArgumentException::class);
         self::options(2, [105 => 3]);
+    }
+
+    /** 仕様書 019 §2: ゲームオプション 106 は 2 人だけ値 2 を選べる */
+    public function testActionPicksOption(): void
+    {
+        $this->assertSame(ActionPicks::One, self::options(2, [])->actionPicks);
+        $this->assertSame(ActionPicks::One, self::options(4, [106 => 1])->actionPicks);
+        $this->assertSame(ActionPicks::Two, self::options(2, [106 => 2])->actionPicks);
+    }
+
+    public function testTwoActionCardsAreOnlyForTwoPlayers(): void
+    {
+        foreach ([3, 4] as $players) {
+            try {
+                self::options($players, [106 => 2]);
+                $this->fail("expected an exception for {$players} players");
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testUnknownActionPicksValueIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        self::options(2, [106 => 3]);
     }
 
     public function testBoardSizeByPlayerCount(): void

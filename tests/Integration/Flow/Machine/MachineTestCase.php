@@ -14,6 +14,7 @@ use Bga\Games\projectedgeworth\Data\PlayerValues;
 use Bga\Games\projectedgeworth\Data\ProjectCardRepository;
 use Bga\Games\projectedgeworth\Flow\Machine\FlowContext;
 use Bga\Games\projectedgeworth\Flow\Machine\Machine;
+use Bga\Games\projectedgeworth\Material\OptionId;
 use Bga\Games\projectedgeworth\Setup\StartingHand;
 use ProjectEdgeworthTests\Integration\Setup\SetupTestCase;
 use ProjectEdgeworthTests\Support\SeededRandom;
@@ -38,6 +39,7 @@ abstract class MachineTestCase extends SetupTestCase
             $this->globals,
             new SeededRandom($seed),
             static fn(int $id): string => "Player$id",
+            actionPicks: $optionValues[OptionId::ACTION_CARDS] ?? 1,
         ));
         $this->walker = new StateWalker($this->machine, $hand);
         $this->playerValues = new PlayerValues($this->db);

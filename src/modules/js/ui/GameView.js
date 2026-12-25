@@ -14,6 +14,7 @@ import { COLOR_LETTERS } from '../cards/sprite-layout.js';
 import { el } from './dom.js';
 import { Layout } from './Layout.js';
 import { normalizeGamedatas } from './normalize.js';
+import { setActionPicks } from '../cards/action-picks.js';
 import { PlayerArea } from './PlayerArea.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { RoundTrack } from './RoundTrack.js';
@@ -136,6 +137,8 @@ export class GameView {
     setup(raw) {
         const model = normalizeGamedatas(raw, this.env.currentPlayerId());
         this.model = model;
+        // カードの説明の出し分け（019 §6.4）。カードを作る前に決める
+        setActionPicks(model.actionPicks);
         const cols = model.board?.cols ?? 12;
         this.root.classList.toggle('pe-spectator', model.me === null);
         if (model.board !== null) {

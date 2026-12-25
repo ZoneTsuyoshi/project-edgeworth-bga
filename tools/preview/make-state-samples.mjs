@@ -85,6 +85,42 @@ sample('planning', {
   steps: [{ click: '.pe-action-card[data-no="2"]' }],
 });
 
+// ---- 22 2 人用オプションルール（2 枚ずつ選ぶ。019）。盤面の見本は 2 人・6 列。自分は 2320002、相手は 2320001 ----
+const TWO = { me: 2320002, other: 2320001 };
+/** 状態 0 = 手札、1 = 縦、2 = 横 */
+const actionStates = (upright, sideways) => Object.fromEntries([1, 2, 3, 4, 5].map((no) => [no, upright.includes(no) ? 1 : sideways.includes(no) ? 2 : 0]));
+const twoCards = (mine, body) => ({
+  sample: 'two-players-standard-6col',
+  actionPicks: 2,
+  actionCards: { [TWO.me]: actionStates([], mine), [TWO.other]: actionStates([], [1, 4]) },
+  ...body,
+});
+const twoArgs = (myChoice, confirmed) => ({
+  participants: [TWO.other, TWO.me],
+  confirmed,
+  _private: { myChoice, selectable: [1, 4, 5], reusable: [2, 3] },
+});
+sample('planning-two', twoCards([2, 3], {
+  state: 'PlanningPlot',
+  active: true,
+  args: twoArgs(null, [TWO.other]),
+  notifications: [['choiceMarked', { player_id: TWO.other }]],
+  steps: [{ click: '.pe-action-card[data-no="2"]' }],
+}));
+sample('planning-two-confirmed', twoCards([2, 3], {
+  state: 'PlanningPlot',
+  active: false,
+  args: twoArgs({ actions: [2, 4] }, [TWO.other, TWO.me]),
+  notifications: [['choiceMarked', { player_id: TWO.other }], ['choiceMarked', { player_id: TWO.me }]],
+  steps: [],
+}));
+sample('planning-two-revealed', twoCards([2, 3], {
+  state: null,
+  phase: 'BUDGET',
+  notifications: [[TWO.other, 1], [TWO.other, 5], [TWO.me, 2], [TWO.me, 4]].map(([player_id, action_no]) => ['actionRevealed', { player_id, action_no }]),
+  steps: [],
+}));
+
 // ---- 61 配備（ボーナス保持者は同じ確定で追加の配備か 1 枚引くも選ぶ。62 は欠番）----
 const deployTargets = () => {
   const sats = [

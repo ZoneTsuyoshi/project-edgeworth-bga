@@ -51,10 +51,12 @@ final class FlowContext
         public readonly ?EffectRuntime $effects = null,
         /** ゲームオプション 105 が Visible か（ミッション以外の名声を公開する） */
         public readonly bool $publicFame = false,
+        /** 計画フェイズで 1 人が選ぶアクションカードの枚数（ゲームオプション 106。1 か 2。仕様書 019） */
+        public readonly int $actionPicks = 1,
     ) {
         $this->gate = $effects === null ? $gate : $effects->gate;
         $this->orbitMods = $effects === null ? new NoOrbitModifiers() : $effects->orbitMods;
-        $this->phases = ActionPhases::load($db, $globals, $random, $effects === null ? $hooks : $effects->hooks, $effects?->layout);
+        $this->phases = ActionPhases::load($db, $globals, $random, $effects === null ? $hooks : $effects->hooks, $effects?->layout, $actionPicks);
         $this->services = $this->phases->services();
         $effects?->attach($this->services);
         $this->notices = new Notices($nameOf);

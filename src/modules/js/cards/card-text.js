@@ -5,6 +5,7 @@
  */
 import { CARD_INFO } from './card-info.js';
 import { escapeHtml } from '../ui/dom.js';
+import { actionPicks } from './action-picks.js';
 import { faceGroup } from './card-face-text.js';
 import { noteTexts } from './card-notes.js';
 import { pieceSprite } from './sprite-layout.js';
@@ -187,7 +188,7 @@ export function cardTextHtml(key, imgUrl) {
   let readable = '';
   if (overlaid) {
     // 短縮の面は欄に全文（.pe-tip-effect）がもうあるので、名前だけにする（017 §5）
-    const full = shortened ? '' : faceFullText(c);
+    const full = shortened ? '' : faceFullText(key, c);
     readable = `<div class="pe-tip-readable">${title}${full === '' ? '' : `<p class="pe-tip-readable-text">${effectTextHtml(full, imgUrl)}</p>`}</div>`;
   }
   const notes = noteTexts(key);
@@ -199,13 +200,25 @@ export function cardTextHtml(key, imgUrl) {
 }
 
 /**
+ * アクションカードのメインの文。I 予算発行の 2 文目（連続してプロットできる）は、2 枚ずつ選ぶオプション（019 §6.4）では正しくないので出さない。
+ * @param {string} key A001 など
+ * @param {Record<string, any>} info
+ * @returns {string}
+ */
+export function actionMain(key, info) {
+  // card-info.js の A001 の 1 文目と同じ原文（翻訳は同じものを使う）
+  return key === 'A001' && actionPicks() === 2 ? _('Gain [Maya] equal to your [Budget].') : info.main;
+}
+
+/**
  * 面に文を重ねるカードの全文: プロジェクト・衛星は効果文、褒賞は比較の説明、アクションはメインとボーナス。
+ * @param {string} key
  * @param {Record<string, any>} c
  * @returns {string}
  */
-function faceFullText(c) {
+function faceFullText(key, c) {
   if (c.group === 'reward') {
     return c.compare ?? '';
   }
-  return c.group === 'action' ? `${c.main}\n${_('Action Selection Bonus')}: ${c.bonus}` : (c.text ?? '');
+  return c.group === 'action' ? `${actionMain(key, c)}\n${_('Action Selection Bonus')}: ${c.bonus}` : (c.text ?? '');
 }

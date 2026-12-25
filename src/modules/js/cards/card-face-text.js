@@ -8,7 +8,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { cardRegions } from './card-regions.js';
-import { cardInfo, effectTextHtml } from './card-text.js';
+import { actionMain, cardInfo, effectTextHtml } from './card-text.js';
 import { searchFit, shrinkRegion } from './card-fit.js';
 import { el } from '../ui/dom.js';
 
@@ -83,7 +83,7 @@ export function faceItems(key) {
     add('compare', 'compare', info.compare, true);
   } else {
     add('name', 'aname', info.name, false);
-    add('main', 'amain', info.main, true);
+    add('main', 'amain', actionMain(key, info), true);
     add('bonus', 'abonus', info.bonus, true);
   }
   return items;

@@ -16,7 +16,9 @@ final class ActionCardRepository
 {
     /** I 予算発行（A001）〜 V 企画（A005） */
     public const ACTION_NUMBERS = [1, 2, 3, 4, 5];
-    /** 回収しても手札に戻る（横にならない）I 予算発行 */
+    /**
+     * 回収しても手札に戻る（横にならない）I 予算発行。2 枚ずつ選ぶオプション（仕様書 019）では I も横向きになる。
+     */
     public const BUDGET_ACTION = 1;
 
     public function __construct(private readonly Database $db)
@@ -54,6 +56,16 @@ final class ActionCardRepository
     }
 
     /**
+     * 横向き（前のラウンドに選んだ）アクションの番号（昇順）。
+     *
+     * @return list<int>
+     */
+    public function sidewaysOf(int $playerId): array
+    {
+        return $this->numbersIn($playerId, ActionCardState::Sideways);
+    }
+
+    /**
      * 全員分の状態。
      *
      * @return array<int, array<int, ActionCardState>> プレイヤー ID => (アクション番号 => 状態)
@@ -71,32 +83,37 @@ final class ActionCardRepository
     }
 
     /**
-     * 公開（23）。手札のカードを縦にする。縦のカードが既にあるプレイヤーは例外（縦は 1 人 1 枚）。
+     * 公開（23）。カードを縦にする。縦のカードが `$picks` 枚あるプレイヤーは例外。
+     * `$picks` が 1 なら手札のカードだけ。2（仕様書 019）なら横向きのカードからも公開できる（横向きを 1 枚までにする検査は PlanningPhase が行う）。
      */
-    public function reveal(int $playerId, int $actionNo): void
+    public function reveal(int $playerId, int $actionNo, int $picks = 1): void
     {
-        if ($this->state($playerId, $actionNo) !== ActionCardState::Hand) {
+        $state = $this->state($playerId, $actionNo);
+        if ($state !== ActionCardState::Hand && !($picks === 2 && $state === ActionCardState::Sideways)) {
             throw new \DomainException("action $actionNo is not in the hand of player $playerId");
         }
-        if ($this->numbersIn($playerId, ActionCardState::Upright) !== []) {
-            throw new \DomainException("player $playerId already has an upright action card");
+        if (count($this->numbersIn($playerId, ActionCardState::Upright)) >= $picks) {
+            throw new \DomainException("player $playerId already has $picks upright action card(s)");
         }
         $this->setState($playerId, $actionNo, ActionCardState::Upright);
     }
 
     /**
      * 計画フェイズの回収（21。001 §6-1）。この順に: 横 → 手札、縦の I → 手札、残りの縦 → 横。
+     * `$returnBudget` が false（仕様書 019 §3）なら「縦の I → 手札」を行わず、I も横向きになる。
      */
-    public function retrieve(): void
+    public function retrieve(bool $returnBudget = true): void
     {
         $sideways = ActionCardState::Sideways->value;
         $upright = ActionCardState::Upright->value;
         $hand = ActionCardState::Hand->value;
         $this->db->execute("UPDATE `action_card` SET `action_state` = $hand WHERE `action_state` = $sideways");
-        $this->db->execute(
-            "UPDATE `action_card` SET `action_state` = $hand WHERE `action_state` = $upright AND `action_no` = "
-            . self::BUDGET_ACTION,
-        );
+        if ($returnBudget) {
+            $this->db->execute(
+                "UPDATE `action_card` SET `action_state` = $hand WHERE `action_state` = $upright AND `action_no` = "
+                . self::BUDGET_ACTION,
+            );
+        }
         $this->db->execute("UPDATE `action_card` SET `action_state` = $sideways WHERE `action_state` = $upright");
     }
 

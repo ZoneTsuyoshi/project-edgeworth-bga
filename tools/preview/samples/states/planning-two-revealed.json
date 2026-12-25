@@ -1,0 +1,53 @@
+{
+ "sample": "two-players-standard-6col",
+ "actionPicks": 2,
+ "actionCards": {
+  "2320001": {
+   "1": 2,
+   "2": 0,
+   "3": 0,
+   "4": 2,
+   "5": 0
+  },
+  "2320002": {
+   "1": 0,
+   "2": 2,
+   "3": 2,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "state": null,
+ "phase": "BUDGET",
+ "notifications": [
+  [
+   "actionRevealed",
+   {
+    "player_id": 2320001,
+    "action_no": 1
+   }
+  ],
+  [
+   "actionRevealed",
+   {
+    "player_id": 2320001,
+    "action_no": 5
+   }
+  ],
+  [
+   "actionRevealed",
+   {
+    "player_id": 2320002,
+    "action_no": 2
+   }
+  ],
+  [
+   "actionRevealed",
+   {
+    "player_id": 2320002,
+    "action_no": 4
+   }
+  ]
+ ],
+ "steps": []
+}

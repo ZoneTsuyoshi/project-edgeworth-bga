@@ -33,6 +33,7 @@ body {
     --pe-coin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23f2c75c' stroke='%230a1122' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%230a1122' stroke-width='1.6'/%3E%3C/svg%3E");
     --pe-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%23ffd23f'/%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%230a1122' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --pe-pick: #ffd23f;
+    --pe-check-side: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%23ffd23f'/%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' transform='rotate(-90 12 12)' fill='none' stroke='%230a1122' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --pe-warn: #ff8f80;
     --pe-ok: #6fdc9a;
     --pe-hex-h: calc(var(--pe-hex-w, 52px) * 503 / 435);
@@ -1143,6 +1144,37 @@ body {
 .pe-actions-other .pe-sideways,
 .pe-root[data-layout="narrow"] .pe-sideways {
     transform: rotate(90deg) scale(0.7157);
+}
+
+/* 2 枚ずつ選ぶオプション（019 §6.1）: 横向きのカードも選べる。灰色にせず、持ち上げるときも回したままにする */
+.pe-sideways.pe-can,
+.pe-sideways.pe-picked,
+.pe-sideways.pe-planned {
+    filter: none;
+}
+
+.notouch-device .pe-card.pe-action-card.pe-sideways.pe-can:hover {
+    transform: translateY(-4px) rotate(90deg);
+}
+
+.notouch-device .pe-root[data-layout="narrow"] .pe-card.pe-action-card.pe-sideways.pe-can:hover {
+    transform: translateY(-4px) rotate(90deg) scale(0.7157);
+}
+
+/* 横向きの札の上の印は、回した後に直立して、情報の印が左上、選択のチェックが右上に来るように置く（回す前の左下と左上） */
+.pe-card.pe-action-card.pe-sideways.pe-picked::after {
+    background-image: var(--pe-check-side);
+    background-position: left 4px top 4px;
+}
+
+/* narrow は回した札を 0.7157 倍にするので、印はその分大きくする（見た目と押せる範囲を 32 px にそろえる） */
+.pe-root[data-layout="narrow"] .pe-card.pe-action-card.pe-sideways.pe-picked::after {
+    background-size: 34px 34px;
+}
+
+/* 横向きのカードの Planned の印は、回さないように箱の側に置く */
+.pe-action-slot-side .pe-action-box {
+    position: relative;
 }
 
 .pe-action-state-1 {
@@ -2731,4 +2763,21 @@ html[data-theme="dark"] .pe-tip-facts dt {
 
 .pe-marks-on .pe-round-mark::after {
     content: attr(data-order);
+}
+
+/* 横向きの札の情報の印（上の「横向きの札の上の印」と同じ組。詳細度の順（stylelint）のため末尾に置く） */
+.pe-action-card.pe-sideways > .pe-tip-info {
+    top: auto;
+    bottom: 0;
+    transform: rotate(-90deg);
+}
+
+.pe-root[data-layout="narrow"] .pe-action-card.pe-sideways > .pe-tip-info {
+    width: 45px;
+    height: 45px;
+}
+
+.pe-root[data-layout="narrow"] .pe-action-card.pe-sideways > .pe-tip-info svg {
+    width: 34px;
+    height: 34px;
 }

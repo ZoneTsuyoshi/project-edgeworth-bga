@@ -7,6 +7,8 @@ import { actionKey, projectKey } from './sprite-layout.js';
 import { createCard, createCardBack } from './CardView.js';
 import { el } from '../ui/dom.js';
 import { refuse } from '../ui/refuse.js';
+import { actionPicks } from './action-picks.js';
+import { plotBlock, togglePick } from '../states/logic/plot.js';
 import { tipLine } from '../ui/Tips.js';
 import { stepLabels } from '../ui/RoundTrack.js';
 
@@ -168,12 +170,14 @@ export class ActionRow {
         /** @type {Record<string, number>} */
         this.states = {};
         /** 確定済み（公開前）か。本人は選んだアクション番号も分かる */
-        this.plot = { confirmed: false, actionNo: /** @type {number | null} */ (null) };
+        this.plot = { confirmed: false, actionNos: /** @type {number[] | null} */ (null) };
         /** @type {Set<number> | null} */
         this.allowed = null;
-        /** @type {number | null} */
-        this.chosen = null;
-        /** @type {(no: number | null) => void} */
+        /** 横向きのまま選べる番号（2 枚ずつ選ぶとき。019 §6.1） @type {number[]} */
+        this.reusable = [];
+        /** @type {number[]} */
+        this.chosen = [];
+        /** @type {(nos: number[]) => void} */
         this.onChange = () => {};
     }
 
@@ -187,28 +191,31 @@ export class ActionRow {
 
     /**
      * @param {boolean} confirmed
-     * @param {number | null} [actionNo] 本人だけ分かる選択（010 §9）。null は「分からない」で、確定済みのままなら前の値を保つ
+     * @param {number[] | null} [actionNos] 本人だけ分かる選択（010 §9）。null は「分からない」で、確定済みのままなら前の値を保つ
      */
-    setPlot(confirmed, actionNo = null) {
-        this.plot = { confirmed, actionNo: this.mine && confirmed ? (actionNo ?? this.plot.actionNo) : null };
+    setPlot(confirmed, actionNos = null) {
+        this.plot = { confirmed, actionNos: this.mine && confirmed ? (actionNos ?? this.plot.actionNos) : null };
         this.render();
     }
 
     /**
-     * 計画フェイズで選べるアクション（args の `_private.selectable`）。null で解除。
+     * 計画フェイズで選べるアクション（args の `_private.selectable` と、2 枚ずつのときは `reusable`）。null で解除。
      * @param {number[] | null} nos
-     * @param {(no: number | null) => void} [onChange]
+     * @param {(nos: number[]) => void} [onChange]
+     * @param {number[]} [reusable] 横向きのまま選べる番号
      */
-    setSelectable(nos, onChange = () => {}) {
-        this.allowed = nos === null ? null : new Set(nos);
+    setSelectable(nos, onChange = () => {}, reusable = []) {
+        this.reusable = nos === null ? [] : reusable;
+        this.allowed = nos === null ? null : new Set([...nos, ...this.reusable]);
         this.onChange = onChange;
         if (nos === null) {
-            this.chosen = null;
+            this.chosen = [];
         }
         this.render();
     }
 
     render() {
+        const two = actionPicks() === 2;
         this.root.replaceChildren();
         for (let no = 1; no <= 5; no++) {
             const state = this.states[no] ?? ACTION_HAND;
@@ -219,40 +226,61 @@ export class ActionRow {
             if (sideways) {
                 card.classList.add('pe-sideways');
             }
-            this.tips.card(card, actionKey(no), () => (sideways ? tipLine(_('Used last round. Returns to your hand next round.'), null, 'pe-tip-reason') : null));
-            if (this.allowed?.has(no)) {
+            this.tips.card(card, actionKey(no), () => (sideways ? tipLine(two ? _('Used last round. Only 1 such card can be chosen again each round.') : _('Used last round. Returns to your hand next round.'), null, 'pe-tip-reason') : null));
+            const blocked = two && this.allowed?.has(no) ? plotBlock(this.chosen, no, this.reusable) : null;
+            if (this.allowed?.has(no) && blocked === null) {
                 card.classList.add('pe-can');
                 card.tabIndex = 0;
                 card.addEventListener('click', () => {
-                    this.chosen = this.chosen === no ? null : no;
+                    this.chosen = two ? togglePick(this.chosen, no) : this.chosen.includes(no) ? [] : [no];
                     this.render();
                     this.onChange(this.chosen);
                 });
             } else if (this.allowed !== null) {
-                // 選べない（横向き = 前のラウンドに使った）。押すと理由を出す（014 §6.3）
+                // 選べない（横向き = 前のラウンドに使った。2 枚ずつのときは、もう選べない組み合わせ）。押すと理由を出す（014 §6.3）
                 card.classList.add('pe-off');
-                card.addEventListener('click', () => refuse(this.env, sideways ? _('Used last round. Returns to your hand next round.') : undefined));
+                card.addEventListener('click', () => refuse(this.env, offReason(blocked, sideways)));
             }
-            card.classList.toggle('pe-picked', this.chosen === no);
-            // 確定済みの本人: 選んだ札に Planned の印（自分の領域には 6 枚目の裏向きのスロットを出さない。014 §2.3）
-            if (this.mine && this.plot.confirmed && this.plot.actionNo === no) {
+            card.classList.toggle('pe-picked', this.chosen.includes(no));
+            const box = el('div', { class: 'pe-action-box' }, [card]);
+            // 確定済みの本人: 選んだ札に Planned の印（自分の領域には裏向きのスロットを出さない。014 §2.3）
+            if (this.mine && this.plot.confirmed && this.plot.actionNos?.includes(no)) {
                 card.classList.add('pe-planned');
-                card.append(el('span', { class: 'pe-plan-badge' }, [_('Planned')]));
+                // 横向きのカード（2 枚ずつのときは選び直せる）は、文字が回らないよう箱の側に付ける
+                (sideways ? box : card).append(el('span', { class: 'pe-plan-badge' }, [_('Planned')]));
             }
-            slot.append(el('div', { class: 'pe-action-box' }, [card]));
+            slot.append(box);
             if (this.mine) {
                 // 自分のアクションカードの下に英語名のキャプション（I Budget 形。014 §2.3）
                 slot.append(el('span', { class: 'pe-card-name' }, [actionCaption(no)]));
             }
             this.root.append(slot);
         }
-        // 確定済み（公開前）: 他のプレイヤーは場に裏向きの 1 枚が出る（✓ は廃止。BGA 標準のアクティブ表示に任せる。014 §4.4）。自分の領域には出さない
+        // 確定済み（公開前）: 他のプレイヤーは場に裏向きのカードが選ぶ枚数だけ出る（✓ は廃止。BGA 標準のアクティブ表示に任せる。014 §4.4）。自分の領域には出さない
         if (this.plot.confirmed && !this.mine) {
-            const back = createCardBack(this.env, 'AREV', ['pe-action-card', 'pe-action-plot']);
-            this.tips.text(back, _('Planned Action Card (face down). Revealed when all players have chosen.'));
-            this.root.append(el('div', { class: 'pe-action-slot pe-action-plotslot' }, [el('div', { class: 'pe-action-box' }, [back])]));
+            for (let i = 0; i < actionPicks(); i++) {
+                const back = createCardBack(this.env, 'AREV', ['pe-action-card', 'pe-action-plot']);
+                this.tips.text(back, _('Planned Action Card (face down). Revealed when all players have chosen.'));
+                this.root.append(el('div', { class: 'pe-action-slot pe-action-plotslot' }, [el('div', { class: 'pe-action-box' }, [back])]));
+            }
         }
     }
+}
+
+/**
+ * 選べないアクションカードを押したときの理由。
+ * @param {'reusable' | 'full' | null} blocked 2 枚ずつ選ぶときの理由（states/logic/plot.js）
+ * @param {boolean} sideways
+ * @returns {string | undefined}
+ */
+function offReason(blocked, sideways) {
+    if (blocked === 'reusable') {
+        return _('You can choose only 1 Action Card used last round. Cancel it to choose this one.');
+    }
+    if (blocked === 'full') {
+        return _('You can choose only 2 Action Cards. Cancel one to choose another.');
+    }
+    return sideways ? _('Used last round. Returns to your hand next round.') : undefined;
 }
 
 /**

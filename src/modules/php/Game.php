@@ -40,6 +40,7 @@ use Bga\Games\projectedgeworth\Flow\StateId;
 use Bga\Games\projectedgeworth\Material\OptionId;
 use Bga\Games\projectedgeworth\Setup\GameOptions;
 use Bga\Games\projectedgeworth\Setup\PublicFame;
+use Bga\Games\projectedgeworth\Setup\ActionPicks;
 use Bga\Games\projectedgeworth\Setup\GameSetup;
 use Bga\Games\projectedgeworth\Setup\SetupPlayer;
 use Bga\Games\projectedgeworth\Stats\BgaStatStore;
@@ -78,6 +79,7 @@ class Game extends \Bga\GameFramework\Table
             fn(int $playerId): string => $this->getPlayerNameById($playerId),
             effects: new EffectRuntime($this->peDatabase, $this->peGlobals),
             publicFame: $this->pePublicFame(),
+            actionPicks: $this->peActionPicks(),
         ));
     }
 
@@ -87,6 +89,14 @@ class Game extends \Bga\GameFramework\Table
     private function pePublicFame(): bool
     {
         return PublicFame::tryFrom($this->bga->tableOptions->get(OptionId::PUBLIC_FAME) ?? 1) === PublicFame::Visible;
+    }
+
+    /**
+     * ゲームオプション 106: 計画フェイズで 1 人が選ぶアクションカードの枚数。オプションが無い進行中の卓は 1。
+     */
+    private function peActionPicks(): int
+    {
+        return (ActionPicks::tryFrom($this->bga->tableOptions->get(OptionId::ACTION_CARDS) ?? 1) ?? ActionPicks::One)->value;
     }
 
     /**

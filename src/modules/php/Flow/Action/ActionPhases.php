@@ -37,9 +37,9 @@ final class ActionPhases
     private readonly ProposalPhase $proposal;
     private readonly StepRunner $runner;
 
-    public function __construct(private readonly ActionServices $services)
+    public function __construct(private readonly ActionServices $services, int $actionPicks = 1)
     {
-        $this->planning = new PlanningPhase($services);
+        $this->planning = new PlanningPhase($services, $actionPicks);
         $this->budget = new BudgetPhase($services);
         $this->deploy = new DeployPhase($services);
         $this->launch = new LaunchPhase($services);
@@ -54,8 +54,9 @@ final class ActionPhases
         RandomSource $random,
         ?ActionHooks $hooks = null,
         ?\Bga\Games\projectedgeworth\Board\BoardLayout $layout = null,
+        int $actionPicks = 1,
     ): self {
-        return new self(ActionServices::load($db, $globals, $random, $hooks, $layout));
+        return new self(ActionServices::load($db, $globals, $random, $hooks, $layout), $actionPicks);
     }
 
     public function services(): ActionServices
