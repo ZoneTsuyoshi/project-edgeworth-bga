@@ -28,5 +28,6 @@
 | 016 | [BGA 用カード面の改訂（カード番号・3 アイコン・効果アイコンの枠、英語名の意訳、効果文の短縮）](016-bga-card-faces-v2.md) | Implemented | I-25 |
 | 017 | [カードのツールチップ](017-card-tooltips.md) | Approved | I-28 |
 | 018 | [BGA 版の遊び方動画（英語）](018-bga-how-to-play-video.md) | Approved | I-30 |
+| 019 | [2 人用オプションルール（アクションカードを 2 枚ずつ選ぶ）](019-two-action-cards.md) | Approved | I-32 |
 
 各仕様書は別ブランチ（`docs/spec-NNN-<slug>`）で作成し、PR のマージで `main` に入る。
