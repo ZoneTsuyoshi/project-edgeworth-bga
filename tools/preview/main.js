@@ -202,6 +202,14 @@ const bga = {
     },
 };
 
+// 状態の見本の actionPicks・actionCards（2 枚ずつ選ぶオプション。019）は、盤面の見本を差し替える（カードを作る前に）
+if (statePlan?.actionPicks !== undefined) {
+    raw.actionPicks = statePlan.actionPicks;
+}
+for (const [id, cards] of Object.entries(statePlan?.actionCards ?? {})) {
+    raw.playerData[id].actionCards = cards;
+}
+
 const view = new GameView(env, /** @type {HTMLElement} */ (document.getElementById('game_play_area')));
 view.setup(raw);
 Object.assign(window, { peView: view, peNotify: (/** @type {string} */ name, /** @type {Record<string, any>} */ args) => dispatchNotification(view, name, args) });

@@ -4,6 +4,8 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 
+import { actionPicks } from './action-picks.js';
+
 /** 注記の id → 翻訳済みの文。ゲッターの中で、文字列のリテラルを _() に渡す（card-info.js と同じ） */
 export const NOTES = {
   get SPECIAL_COST() { return _('Special link cost: the link cost plus 5 [Maya].'); },
@@ -73,7 +75,11 @@ export const NOTES = {
   get MISSION_BASE() { return _('Your launch base counts. One area cannot be used for both of your missions.'); },
   get MISSION_CENTER() { return _('The center area may also be linked.'); },
   get EVERYONE_MAIN() { return _('If any player chose this, all players act. The Bonus is only for choosers.'); },
-  get NO_REPEAT() { return _('You cannot choose it again next round, unless a card effect returns it.'); },
+  get NO_REPEAT() {
+    return actionPicks() === 2
+      ? _('Next round, only 1 of your 2 chosen cards can be chosen again (card effects aside).')
+      : _('You cannot choose it again next round, unless a card effect returns it.');
+  },
   get MAX_FOUR() { return _('A satellite holds at most 4 Project cards.'); },
   get LAUNCH_NEEDS() { return _('Launching needs a deployed card. The launch cost is on the satellite card.'); },
   get LINK_COST() { return _('Link cost: area cost, plus 3 [Maya] to each player already linked there.'); },
@@ -216,5 +222,8 @@ export const CARD_NOTES = {
  * @returns {string[]}
  */
 export function noteTexts(key) {
-  return (CARD_NOTES[key.replace(/^(R\d{3})[A-Z]$/, '$1')] ?? []).map((id) => NOTES[id]);
+  const ids = CARD_NOTES[key.replace(/^(R\d{3})[A-Z]$/, '$1')] ?? [];
+  // 2 枚ずつ選ぶオプション（019 §6.4）では、I 予算発行も続けて選べるとは限らない
+  const extra = key === 'A001' && actionPicks() === 2 ? [NOTES.NO_REPEAT] : [];
+  return [...ids.map((id) => NOTES[id]), ...extra];
 }

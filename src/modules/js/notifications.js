@@ -100,9 +100,9 @@ export const HANDLERS = {
     }
     m.players[m.me].confirmed = true;
     view.refreshMarks();
-    const no = a.summary?.action;
-    if (no !== undefined) {
-      view.areas.get(m.me)?.actions.setPlot(true, int(no));
+    const nos = a.summary?.actions ?? (a.summary?.action === undefined ? undefined : [a.summary.action]);
+    if (Array.isArray(nos)) {
+      view.areas.get(m.me)?.actions.setPlot(true, nos.map((/** @type {unknown} */ no) => int(no)));
     }
   },
 

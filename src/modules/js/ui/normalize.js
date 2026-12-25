@@ -75,6 +75,7 @@ export function colorOfSatelliteCard(card) {
  * @typedef {object} GameModel
  * @property {number} round
  * @property {string} phase SETUP / PLANNING / BUDGET / DEPLOY / LAUNCH_TURN / LINK / PROPOSAL / ORBIT / END
+ * @property {number} actionPicks 計画フェイズで 1 人が選ぶアクションカードの枚数（1 か 2。ゲームオプション 106。019）
  * @property {number | null} basePlayer
  * @property {number[]} playerOrder
  * @property {number | null} me 観戦者は null
@@ -154,6 +155,7 @@ export function normalizeGamedatas(raw, me) {
   return {
     round: int(raw.round),
     phase: String(raw.phase ?? 'SETUP'),
+    actionPicks: int(raw.actionPicks) === 2 ? 2 : 1,
     basePlayer: raw.basePlayer === undefined || raw.basePlayer === null ? null : int(raw.basePlayer),
     playerOrder: order,
     me: me !== null && order.includes(me) ? me : null,
