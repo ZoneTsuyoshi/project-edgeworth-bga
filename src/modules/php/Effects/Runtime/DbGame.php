@@ -167,7 +167,9 @@ final class DbGame implements GameView, GameMutator
     {
         $sat = $this->s()->satellites->get($satelliteId);
 
-        return $sat->isActive() && $sat->fuelUsed >= 1 && $sat->fuelUsed <= $this->s()->fuelCapacity($satelliteId);
+        return $sat->isActive()
+            && $sat->fuelUsed >= 1
+            && !FuelMath::isOutOfFuel($sat->fuelUsed, $this->s()->fuelCapacity($satelliteId));
     }
 
     public function satelliteIds(int $playerId): array

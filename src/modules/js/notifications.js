@@ -376,7 +376,7 @@ export const HANDLERS = {
     view.refreshAllPlayers();
   },
 
-  // N19: 燃料コマを動かす。燃料切れは fuel_used > fuel_capacity
+  // N19: 燃料コマを動かす。燃料切れは fuel_used >= fuel_capacity
   fuelChanged(view, a) {
     const found = findSat(view, a.sat_id);
     if (found === null) {

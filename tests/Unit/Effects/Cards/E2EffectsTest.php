@@ -462,10 +462,10 @@ final class E2EffectsTest extends TestCase
         $this->assertSame([], $game->journal, '満タンでは問いも使用済みもない');
         $this->assertSame([], $game->used);
 
-        $game->fuelUsed[$sat] = $game->fuelCapacity($sat) + 1;
+        $game->fuelUsed[$sat] = $game->fuelCapacity($sat);
         $this->open($game, 'TE', [$this->turned($sat)]);
         $this->assertSame([], $game->used, '庫外も同じ');
-        $this->assertSame($game->fuelCapacity($sat) + 1, $game->fuelUsed[$sat]);
+        $this->assertSame($game->fuelCapacity($sat), $game->fuelUsed[$sat]);
     }
 
     // ---- 通信確立: P049 ----
@@ -541,12 +541,12 @@ final class E2EffectsTest extends TestCase
         $game = $this->game();
         $sat = $this->sat($game, self::P1, SatelliteShape::Hammer, true, 'hammer_moon');
         $game->deploy($sat, 'P084');
-        $game->fuelUsed[$sat] = 4;
+        $game->fuelUsed[$sat] = 3; // 燃料庫 4 の 1 番上
 
         $this->open($game, 'O1', [$this->entered($sat, 3, 'A', 'C')]);
-        $this->assertSame(4, $game->fuelUsed[$sat]);
+        $this->assertSame(3, $game->fuelUsed[$sat]);
         $this->open($game, 'O1', [$this->entered($sat, 3, 'A', 'F')]);
-        $this->assertSame(2, $game->fuelUsed[$sat]);
+        $this->assertSame(1, $game->fuelUsed[$sat]);
     }
 
     public function testT06P083DoesNotMoveAFuelMarkerThatIsOutsideTheDepot(): void
@@ -554,11 +554,11 @@ final class E2EffectsTest extends TestCase
         $game = $this->game();
         $sat = $this->sat($game, self::P1, SatelliteShape::Hammer, true, 'hammer_moon');
         $game->deploy($sat, 'P083');
-        $game->fuelUsed[$sat] = $game->fuelCapacity($sat) + 1; // 燃料切れ（c > C）
+        $game->fuelUsed[$sat] = $game->fuelCapacity($sat); // 燃料切れ（c = C）
 
         $this->open($game, 'O1', [$this->entered($sat, 3, 'B', 'C')]);
 
-        $this->assertSame($game->fuelCapacity($sat) + 1, $game->fuelUsed[$sat], '庫外のコマは回復しても戻らない（FAQ 行 14）');
+        $this->assertSame($game->fuelCapacity($sat), $game->fuelUsed[$sat], '庫外のコマは回復しても戻らない（FAQ 行 14）');
         $this->assertSame([], $game->used, '回復しないので発動した扱いにならない');
     }
 

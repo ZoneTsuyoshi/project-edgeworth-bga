@@ -33,33 +33,36 @@ final class FuelMath
         return $sum;
     }
 
-    /** 燃料切れ（c > C） */
+    /**
+     * 燃料切れ（c >= C）。c = C − 1 が 1 番上の燃料庫で、燃料庫の数だけ消費すると外に出る（FAQ 行 97）。
+     */
     public static function isOutOfFuel(int $used, int $capacity): bool
     {
-        return $used > $capacity;
+        return $used >= $capacity;
     }
 
     /**
-     * 燃料の増減（delta > 0 で消費、< 0 で回復）。0 〜 C + 1 に丸める。
-     * 庫外（c > C）の衛星は増減しない（燃料庫に戻らず、それ以上進まない）。
+     * 燃料の増減（delta > 0 で消費、< 0 で回復）。0 〜 C に丸める。
+     * 庫外（c >= C）の衛星は増減しない（燃料庫に戻らず、それ以上進まない）。受け取った `$used` をそのまま返すのは、
+     * 以前の実装で c = C + 1 を保存したゲームで、C に丸めた差が「1 回復」のログと統計にならないようにするため。
      */
     public static function change(int $used, int $delta, int $capacity): int
     {
         if (self::isOutOfFuel($used, $capacity)) {
-            return $capacity + 1;
+            return $used;
         }
-        return max(0, min($capacity + 1, $used + $delta));
+        return max(0, min($capacity, $used + $delta));
     }
 
     /**
      * 燃料庫の数が変わったとき（配備・除去・付け替え）の消費量。庫外だった衛星は庫外のまま（U-6）。
-     * 庫外は c = C + 1 で保存するため、C が増えると c <= C になって庫内に戻ってしまう。それを防ぐ。
+     * 庫外は c = C で保存するため、C が増えると c < C になって庫内に戻ってしまう。それを防ぐ。
      */
     public static function afterCapacityChange(int $used, int $oldCapacity, int $newCapacity): int
     {
         if (self::isOutOfFuel($used, $oldCapacity)) {
-            return $newCapacity + 1;
+            return $newCapacity;
         }
-        return min($used, $newCapacity + 1);
+        return min($used, $newCapacity);
     }
 }

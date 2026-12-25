@@ -86,7 +86,8 @@ final class AreaBonusTest extends ActionTestCase
         $satellites = $this->phases->services()->satellites;
         $this->pad(103, $deep);
         $a = $this->place(101, 0, $deep);
-        $satellites->addFuelUsed($a, 2, 2);
+        $this->deployDirect(101, 3, $a); // 燃料庫 2 + 3 = 5（庫内に保つ）
+        $satellites->addFuelUsed($a, 2, 5);
         $first = $this->phases->link()->resolve(StepMode::Main, [101 => $this->link($deep, $a)]);
         $this->assertSame(1, $first->outcomeOf(101)?->details['bonus']->fuelRecovered);
         $this->assertSame(1, $satellites->get($a)->fuelUsed);
@@ -145,8 +146,10 @@ final class AreaBonusTest extends ActionTestCase
         $a = $this->place(101, 0, $deep);
         $b = $this->place(102, 0, $deep);
         $c = $this->place(103, 0, $deep);
-        $satellites->addFuelUsed($a, 2, 2);
-        $satellites->addFuelUsed($b, 2, 2);
+        $this->deployDirect(101, 3, $a);  // 燃料庫 2 + 3 = 5
+        $this->deployDirect(102, 26, $b); // 燃料庫 2 + 4 = 6
+        $satellites->addFuelUsed($a, 2, 5);
+        $satellites->addFuelUsed($b, 2, 6);
         $satellites->addFuelUsed($c, 1, 2);
         $link = $this->phases->link();
 
@@ -171,15 +174,15 @@ final class AreaBonusTest extends ActionTestCase
         $a = $this->place(101, 0, $deep);
         $b = $this->place(102, 0, $deep);
         $satellites->addFuelUsed($a, 1, 2);
-        // 燃料切れ（消費 > 容量 2）の衛星は回復で動かせない
-        $satellites->addFuelUsed($b, 5, 2);
-        $this->assertSame(3, $satellites->get($b)->fuelUsed);
+        // 燃料切れ（消費 = 容量 2）の衛星は回復で動かせない
+        $satellites->addFuelUsed($b, 2, 2);
+        $this->assertSame(2, $satellites->get($b)->fuelUsed);
 
         $first = $this->phases->link()->resolve(StepMode::Main, [101 => $this->link($deep, $a)]);
         $this->assertSame(1, $first->outcomeOf(101)?->details['bonus']->fuelRecovered);
         $second = $this->phases->link()->resolve(StepMode::Main, [102 => $this->link($deep, $b)]);
         $this->assertSame(0, $second->outcomeOf(102)?->details['bonus']->fuelRecovered);
-        $this->assertSame(3, $satellites->get($b)->fuelUsed);
+        $this->assertSame(2, $satellites->get($b)->fuelUsed);
     }
 
     public function testDeployedFuelTanksRaiseTheCapacity(): void

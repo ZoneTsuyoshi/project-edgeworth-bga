@@ -362,16 +362,16 @@ final class E5EffectsTest extends TestCase
 
     public function testP035KeepsAnOutOfFuelSatelliteOutOfFuelWhenTheTankGrows(): void
     {
-        // N-1: 燃料切れ（c = C + 1）の衛星の燃料庫が増えても、燃料切れのまま
+        // N-1: 燃料切れ（c = C）の衛星の燃料庫が増えても、燃料切れのまま
         $f = new E5Fixture(30);
-        $a = $f->active(26, Direction::NE, ['P035'], 2, 5);        // C = 2 + 2 = 4、c = 5（燃料切れ）
+        $a = $f->active(26, Direction::NE, ['P035'], 2, 4);        // C = 2 + 2 = 4、c = 4（燃料切れ）
         $f->game->deck = [40];                                     // P040: 燃料庫 3 → C = 2 + 3 = 5
         $engine = $f->engine();
         $engine->openWindow('LE', [$this->launched($a)]);
 
         $s = $f->game->satelliteState($a);
         $this->assertSame(5, $s?->capacity);
-        $this->assertSame(6, $s?->fuelUsed);
+        $this->assertSame(5, $s?->fuelUsed);
         $this->assertTrue($s?->isOutOfFuel());
     }
 
@@ -391,16 +391,16 @@ final class E5EffectsTest extends TestCase
     public function testDeployingToAnOutOfFuelSatelliteKeepsItOutOfFuel(): void
     {
         $f = new E5Fixture(30);
-        $a = $f->active(26, Direction::NE, ['P011', 'P034'], 2, 7);   // C = 2 + 2 + 2 = 6、c = 7: 燃料切れ
+        $a = $f->active(26, Direction::NE, ['P011', 'P034'], 2, 6);   // C = 2 + 2 + 2 = 6、c = 6: 燃料切れ
         $f->game->hand[self::P1] = [40];                              // 燃料庫 3
         $engine = $f->engine();
         $engine->openWindow('DE', [$this->deployed($a, 'P034')]);
-        $this->assertSame(7, $f->game->satelliteState($a)?->fuelUsed);
+        $this->assertSame(6, $f->game->satelliteState($a)?->fuelUsed);
         $this->use($engine, 'twin_deploy_technician', ['pairs' => [[40, $a]]]);
 
         $s = $f->game->satelliteState($a);
         $this->assertSame(9, $s?->capacity);
-        $this->assertSame(10, $s?->fuelUsed, 'C が増えても燃料切れ（c = C + 1）のまま');
+        $this->assertSame(9, $s?->fuelUsed, 'C が増えても燃料切れ（c = C）のまま');
         $this->assertTrue($s?->isOutOfFuel());
     }
 

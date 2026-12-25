@@ -145,8 +145,8 @@ final class RewardComparisonTest extends TestCase
         $p = Fixtures::player(1, satellites: [
             // 容量 2 + 2 + 2 + 2 = 8、消費 3 → 残り 5
             Fixtures::sat(1, 'R001B', true, ['P001', 'P002', 'P034'], 3),
-            // 容量 2、消費 3（= C + 1、庫外）→ 0（FAQ 行 85）
-            Fixtures::sat(2, 'R002B', true, [], 3),
+            // 容量 2、消費 2（= C、庫外）→ 0（FAQ 行 85）
+            Fixtures::sat(2, 'R002B', true, [], 2),
             // 非稼働は残燃料に数えない。容量は 2 + 2 + 2 + 3 = 9
             Fixtures::sat(3, 'R003B', false, ['P067', 'P035', 'P003'], 0),
         ]);

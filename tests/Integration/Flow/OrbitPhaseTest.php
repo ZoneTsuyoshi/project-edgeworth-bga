@@ -73,7 +73,7 @@ final class OrbitPhaseTest extends FlowTestCase
         $concorde = $this->satellite(101, SatelliteShape::Concorde);
         $hammer = $this->satellite(102, SatelliteShape::Hammer);
         $this->satellites->launch($concorde->id, $dest, Direction::NE);
-        $this->satellites->addFuelUsed($concorde->id, 2, 2); // 容量 2 を使い切った状態（c = C）
+        $this->satellites->addFuelUsed($concorde->id, 1, 2); // 容量 2 の 1 番上の燃料庫（c = C - 1）
         $this->satellites->launch($hammer->id, $fromB[0], $fromB[1]);
         $mayaBefore = $this->playerValues->maya(101);
         $otherBefore = $this->playerValues->maya(102);
@@ -83,9 +83,9 @@ final class OrbitPhaseTest extends FlowTestCase
         $this->orbit->stepFuel($mods);
         $nearMiss = $this->orbit->stepNearMiss($mods);
         self::assertSame([$concorde->id, $hammer->id], $nearMiss);
-        // HAMMER（容量 2）はこの循環で計 3 消費して庫外。CONCORDE は庫外のまま増えない
-        self::assertSame(3, $this->satellites->get($hammer->id)->fuelUsed);
-        self::assertSame(3, $this->satellites->get($concorde->id)->fuelUsed);
+        // HAMMER（容量 2）はこの循環の移動とニアミスで庫外。どちらも c = C で止まり、増えない
+        self::assertSame(2, $this->satellites->get($hammer->id)->fuelUsed);
+        self::assertSame(2, $this->satellites->get($concorde->id)->fuelUsed);
         $landings = $this->orbit->stepLanding($this->scoringBoard());
         $this->orbit->finish();
         $report = new OrbitReport($nearMiss, $landings);
@@ -105,7 +105,7 @@ final class OrbitPhaseTest extends FlowTestCase
         $cell = $this->cellWithNextSea(false, Direction::NE);
         $sat = $this->satellite(101, SatelliteShape::Hammer);
         $this->satellites->launch($sat->id, $cell, Direction::NE);
-        $this->satellites->addFuelUsed($sat->id, 2, 2);
+        $this->satellites->addFuelUsed($sat->id, 1, 2);
         $before = $this->playerValues->maya(101);
 
         $report = $this->orbit->run($this->geometry(), $this->scoringBoard());
@@ -121,7 +121,7 @@ final class OrbitPhaseTest extends FlowTestCase
         $cell = $this->cellWithNextSea(true, Direction::NE);
         $sat = $this->satellite(101, SatelliteShape::Hammer);
         $this->satellites->launch($sat->id, $cell, Direction::NE);
-        $this->satellites->addFuelUsed($sat->id, 2, 2);
+        $this->satellites->addFuelUsed($sat->id, 1, 2);
 
         $this->orbit->stepMove($this->geometry(), new NoOrbitModifiers());
         $this->orbit->stepFuel(new NoOrbitModifiers());
@@ -157,17 +157,32 @@ final class OrbitPhaseTest extends FlowTestCase
     }
 
     /** FAQ 行 13・U-6: 庫外の衛星は消費が増えない。次の判定で着陸する。 */
-    public function testOutOfFuelSatelliteStaysAtCapacityPlusOne(): void
+    public function testOutOfFuelSatelliteStaysAtCapacity(): void
     {
         $cell = $this->cellWithNextSea(true, Direction::NE);
         $sat = $this->satellite(101, SatelliteShape::Hammer);
         $this->satellites->launch($sat->id, $cell, Direction::NE);
         $this->satellites->addFuelUsed($sat->id, 3, 2);
-        self::assertSame(3, $this->satellites->get($sat->id)->fuelUsed);
+        self::assertSame(2, $this->satellites->get($sat->id)->fuelUsed);
 
         $this->orbit->stepMove($this->geometry(), new NoOrbitModifiers());
         $this->orbit->stepFuel(new NoOrbitModifiers());
-        self::assertSame(3, $this->satellites->get($sat->id)->fuelUsed);
+        self::assertSame(2, $this->satellites->get($sat->id)->fuelUsed);
+        $this->orbit->stepNearMiss(new NoOrbitModifiers());
+        self::assertSame(2, $this->satellites->get($sat->id)->fuelUsed);
+        self::assertCount(1, $this->orbit->stepLanding($this->scoringBoard()));
+    }
+
+    /** 以前の実装で c = C + 1 を保存したゲームは、移行せずに燃料切れとして読み、値を変えない。 */
+    public function testValueBeyondCapacityInDatabaseIsOutOfFuelAndUnchanged(): void
+    {
+        $cell = $this->cellWithNextSea(true, Direction::NE);
+        $sat = $this->satellite(101, SatelliteShape::Hammer);
+        $this->satellites->launch($sat->id, $cell, Direction::NE);
+        $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = 3 WHERE `sat_id` = {$sat->id}");
+
+        $this->orbit->stepMove($this->geometry(), new NoOrbitModifiers());
+        $this->orbit->stepFuel(new NoOrbitModifiers());
         $this->orbit->stepNearMiss(new NoOrbitModifiers());
         self::assertSame(3, $this->satellites->get($sat->id)->fuelUsed);
         self::assertCount(1, $this->orbit->stepLanding($this->scoringBoard()));

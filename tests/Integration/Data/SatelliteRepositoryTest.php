@@ -81,12 +81,12 @@ final class SatelliteRepositoryTest extends DatabaseTestCase
         $this->sats->launch($sat->id, 4, Direction::NE);
     }
 
-    public function testFuelIsClampedBetweenZeroAndCapacityPlusOne(): void
+    public function testFuelIsClampedBetweenZeroAndCapacity(): void
     {
         $sat = $this->sats->create(10, SatelliteColor::Blue, SatelliteShape::Hammer, SatellitePlan::Moon, 'R001B');
         $this->sats->launch($sat->id, 3, Direction::NE);
         $this->assertSame(4, $this->sats->addFuelUsed($sat->id, 4, 5));
-        $this->assertSame(6, $this->sats->addFuelUsed($sat->id, 10, 5));
+        $this->assertSame(5, $this->sats->addFuelUsed($sat->id, 10, 5));
         $this->assertSame(0, $this->sats->addFuelUsed($sat->id, -10, 5));
     }
 

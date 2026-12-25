@@ -23,7 +23,7 @@ use Bga\Games\projectedgeworth\Effects\Question\FieldType;
  * 打ち上げ・着陸のイベントは起こさない。入れ替えで燃料庫の数を超えても、その場では着陸しない（循環フェイズの着陸 / 着水判定で着陸。FAQ 行 12〜14）。
  *
  * 消費量 c は数値のまま移すが、燃料庫の外に出ている衛星（燃料切れ）は燃料切れのまま移る（FAQ 行 13: 庫外のコマは配備でも回復でも戻らない）。
- * 移った先の燃料庫の数 C を超える c は C + 1（燃料切れ）に丸める。
+ * 燃料切れの衛星は移った先の c = C になり、燃料庫の中の衛星は c = min(c, 移った先の C)（C に届けば燃料切れ）。
  */
 final class SwapSatellitesPart extends AbstractResultPart
 {
@@ -64,7 +64,7 @@ final class SwapSatellitesPart extends AbstractResultPart
     /** `$from` の燃料の状態を `$into` の燃料庫に移したときの消費量 */
     private static function carried(SatelliteState $from, SatelliteState $into): int
     {
-        return $from->isOutOfFuel() ? $into->capacity + 1 : min($from->fuelUsed, $into->capacity + 1);
+        return $from->isOutOfFuel() ? $into->capacity : min($from->fuelUsed, $into->capacity);
     }
 
     /**

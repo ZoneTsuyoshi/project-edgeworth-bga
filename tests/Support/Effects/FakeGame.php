@@ -345,7 +345,7 @@ final class FakeGame implements GameView, GameMutator
     {
         $used = $this->fuelUsed[$satelliteId] ?? 0;
 
-        return $used >= 1 && $used <= $this->fuelCapacity($satelliteId);
+        return $used >= 1 && $used < $this->fuelCapacity($satelliteId);
     }
 
     public function discardFromHand(int $playerId, array $cardIds): void

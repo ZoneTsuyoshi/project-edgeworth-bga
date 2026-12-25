@@ -64,7 +64,7 @@ interface GameView
     public function declaredBonus(int $playerId, string $action): bool;
 
     /**
-     * 燃料の回復で実際に動くか（消費量 c が 1 以上で、燃料庫の中 c <= C にある）。満タン（c = 0）と庫外（燃料切れ c > C）の衛星は
+     * 燃料の回復で実際に動くか（消費量 c が 1 以上で、燃料庫の中 c < C にある）。満タン（c = 0）と庫外（燃料切れ c >= C）の衛星は
      * 回復しても動かないので偽（R05。燃料回復の効果は発動した扱いにしない）。
      */
     public function canRecoverFuel(int $satelliteId): bool;

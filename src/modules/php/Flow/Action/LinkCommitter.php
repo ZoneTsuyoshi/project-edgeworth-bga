@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Bga\Games\projectedgeworth\Flow\Action;
 
 use Bga\Games\projectedgeworth\Board\AreaType;
+use Bga\Games\projectedgeworth\Flow\FuelMath;
 
 /**
  * 通信確立を全員分まとめて一斉に反映する（007 §7-3、001 U-11・§7-5）。メイン・ボーナス・窓のステージで共通。
@@ -119,7 +120,7 @@ final class LinkCommitter
     }
 
     /**
-     * 燃料の回復（001 §4-4）。初期燃料庫より下には動かず、燃料切れ（消費 > 容量）の衛星は回復で動かせない。
+     * 燃料の回復（001 §4-4）。初期燃料庫より下には動かず、燃料切れ（消費 >= 容量）の衛星は回復で動かせない。
      *
      * @return int 実際に回復した量
      */
@@ -130,7 +131,7 @@ final class LinkCommitter
         }
         $sat = $this->services->satellites->get($satId);
         $capacity = $this->services->fuelCapacity($satId);
-        if (!$sat->isActive() || $sat->fuelUsed > $capacity) {
+        if (!$sat->isActive() || FuelMath::isOutOfFuel($sat->fuelUsed, $capacity)) {
             return 0;
         }
         $after = $this->services->satellites->addFuelUsed($satId, -$amount, $capacity);

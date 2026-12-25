@@ -158,13 +158,13 @@ final class E4EffectsTest extends TestCase
     {
         // FAQ 59: 燃料コマが庫外に出ても、その時点では着陸しない（循環フェイズの O4 で判定）
         $f = new E4Fixture(10);
-        $mover = $f->active(26, Direction::NE, ['P004'], 2, 4);   // C = 2 + 2 = 4、c = 4（庫内の最後）
+        $mover = $f->active(26, Direction::NE, ['P004'], 2, 3);   // C = 2 + 2 = 4、c = 3（1 番上の燃料庫）
         $engine = $f->engine();
         $engine->openWindow('B3', [$this->budgetFree()]);
         $this->use($engine, 'course_corrector', ['satellite' => $mover]);
 
         $s = $f->game->satelliteState($mover);
-        $this->assertSame(5, $s?->fuelUsed);
+        $this->assertSame(4, $s?->fuelUsed);
         $this->assertTrue($s?->isOutOfFuel());
         $this->assertTrue($s?->isActive(), '着陸は O4 の判定だけ');
         $this->assertSame(14, $s?->cell);
@@ -174,7 +174,7 @@ final class E4EffectsTest extends TestCase
     {
         $f = new E4Fixture(10);
         $f->satellite(self::P1, ['P004'], false);                  // 非稼働
-        $f->active(26, Direction::NE, [], 2, 3);                   // C = 2、c = 3: 燃料切れ
+        $f->active(26, Direction::NE, [], 2, 2);                   // C = 2、c = 2: 燃料切れ
         $engine = $f->engine();
         $report = $engine->openWindow('B3', [$this->budgetFree()]);
 
@@ -219,9 +219,9 @@ final class E4EffectsTest extends TestCase
 
     public function testP034LimitsTheAreasToWhereTheFuelLeavesTheTank(): void
     {
-        // FAQ 15・T07: 燃料庫 8・消費 6 なら 3 区域まで（3 消費で庫外）。4 区域（5 マヤ）は選べない
+        // FAQ 15・T07: 燃料コマが上から 3 番目（燃料庫 8・消費 5）なら 3 区域まで（3 消費で庫外）。4 区域（5 マヤ）は選べない
         $f = new E4Fixture(10);
-        $sat = $f->active(26, Direction::NE, ['P034'], 6, 6);      // C = 6 + 2 = 8
+        $sat = $f->active(26, Direction::NE, ['P034'], 6, 5);      // C = 6 + 2 = 8
         $engine = $f->engine();
         $engine->openWindow('LE', [$this->launched($sat)]);
         $q = $this->ask($engine->questionsFor(self::P1), 'acceleration_booster');
@@ -236,9 +236,9 @@ final class E4EffectsTest extends TestCase
         }
         $this->use($engine, 'acceleration_booster', ['tier' => 4]);
 
-        // 26 → 14 → 3 → 反射して 15（南東）。3 区域で 3 消費 → c = 9 = C + 1（庫外）。着陸はしない（FAQ 59）
+        // 26 → 14 → 3 → 反射して 15（南東）。3 区域で 3 消費 → c = 8 = C（庫外）。着陸はしない（FAQ 59）
         $s = $f->game->satelliteState($sat);
-        $this->assertSame([15, Direction::SE, 9], [$s?->cell, $s?->direction, $s?->fuelUsed]);
+        $this->assertSame([15, Direction::SE, 8], [$s?->cell, $s?->direction, $s?->fuelUsed]);
         $this->assertTrue($s?->isOutOfFuel());
         $this->assertTrue($s?->isActive());
         $this->assertSame(6, $f->game->maya[self::P1]);
@@ -302,7 +302,9 @@ final class E4EffectsTest extends TestCase
         }
         $this->use($engine, 'fuel_transfer_pipe', ['amount' => 4, 'satellite' => $recipient]);
 
-        $this->assertSame(4, $f->game->satelliteState($launched)?->fuelUsed, '4 減らした（庫外には出ない）');
+        $this->assertSame(4, $f->game->satelliteState($launched)?->fuelUsed, '残り 4 をすべて減らした');
+        $this->assertTrue($f->game->satelliteState($launched)?->isOutOfFuel(), '燃料コマは庫外に出る');
+        $this->assertTrue($f->game->satelliteState($launched)?->isActive(), '着陸は循環の判定');
         $this->assertSame(0, $f->game->satelliteState($recipient)?->fuelUsed, '3 しか消費していないので 0 で止まる');
         $this->assertSame(['P:38' => true], $f->game->used);
     }
@@ -361,7 +363,7 @@ final class E4EffectsTest extends TestCase
         $host = $f->game->satelliteState($standby);
         $this->assertTrue($host?->isActive());
         $this->assertSame([26, Direction::NE], [$host?->cell, $host?->direction]);
-        $this->assertSame(3, $host?->fuelUsed, 'c = 3 > C = 2: 燃料切れだが着陸していない');
+        $this->assertSame(2, $host?->fuelUsed, 'c = 3 は C = 2 で止まる: 燃料切れだが着陸していない');
         $this->assertTrue($host?->isOutOfFuel());
         $this->assertFalse($f->game->satelliteState($active)?->isActive(), '入れ替え先は非稼働になる');
         $this->assertSame(0, $f->game->satelliteState($active)?->fuelUsed);
@@ -373,13 +375,13 @@ final class E4EffectsTest extends TestCase
         // FAQ 13: 庫外に出た燃料コマは配備でも回復効果でも戻らない
         $f = new E4Fixture(10);
         $host = $f->active(14, Direction::SE, ['P024'], 8);        // C = 10、c = 0
-        $out = $f->active(26, Direction::NE, [], 2, 3);            // C = 2、c = 3 = C + 1（燃料切れ）
+        $out = $f->active(26, Direction::NE, [], 2, 2);            // C = 2、c = 2 = C（燃料切れ）
         $engine = $f->engine();
         $engine->openWindow('DE', [$this->deployed($host, 'P024')]);
         $this->use($engine, 'swap_technician', ['satellite' => $out]);
 
         $this->assertTrue($f->game->satelliteState($host)?->isOutOfFuel());
-        $this->assertSame(11, $f->game->satelliteState($host)?->fuelUsed);
+        $this->assertSame(10, $f->game->satelliteState($host)?->fuelUsed);
         $this->assertSame([14, Direction::SE], [$f->game->satelliteState($out)?->cell, $f->game->satelliteState($out)?->direction]);
         $this->assertSame(0, $f->game->satelliteState($out)?->fuelUsed);
     }
@@ -572,7 +574,7 @@ final class E4EffectsTest extends TestCase
     public function testP081CannotBeUsedOutOfFuel(): void
     {
         $f = new E4Fixture(10);
-        $sat = $f->active(14, Direction::NE, ['P081'], 1, 4);      // C = 3、c = 4: 燃料切れ
+        $sat = $f->active(14, Direction::NE, ['P081'], 1, 3);      // C = 3、c = 3: 燃料切れ
         $f->game->linkedCells[self::P1] = [14];
         $engine = $f->engine();
         $report = $engine->openWindow('O1', [$this->entered($sat, 14)]);
