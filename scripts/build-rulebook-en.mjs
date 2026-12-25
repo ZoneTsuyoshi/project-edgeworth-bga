@@ -1,6 +1,6 @@
 // 英語版ルールブック PDF のビルド。使い方・方針は tools/rulebook-en/README.md、docs/publishing/rulebook-en.md。
 //   node scripts/build-rulebook-en.mjs [--only p04,p12] [--png] [--debug] [--scale 0.8] [--quality 80]
-// 原本ページ画像（data/rulebooks/、Git 管理外）を下地にし、tools/rulebook-en/pages/<id>.html の断片を重ね、
+// 最終の入稿データから描いたページ画像（build/rulebook-en/src/、Git 管理外）を下地にし、tools/rulebook-en/pages/<id>.html の断片を重ね、
 // ヘッドレス Chrome（DevTools プロトコル）で PDF にする。出力は build/rulebook-en/（Git 管理外）。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -15,6 +15,8 @@ import { mergePdfs } from './lib/pdf-merge.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const toolsDir = path.join(root, 'tools/rulebook-en');
 const dataDir = path.join(root, 'data');
+// 下地は data/rulebooks/（8/1 より前の書き出し）ではなく、最終の入稿データから描いた絵を使う（tools/rulebook-en/draw-underlay.py）
+const underlayDir = path.join(root, 'build/rulebook-en/src');
 // 部品の試験用に、出力先と原稿の置き場を環境変数で切り替えられる（担当者の出力を上書きしないため。通常は使わない）
 const outDir = process.env.RULEBOOK_OUT_DIR ? path.resolve(process.env.RULEBOOK_OUT_DIR) : path.join(root, 'build/rulebook-en');
 const pagesDir = process.env.RULEBOOK_PAGES_DIR ? path.resolve(process.env.RULEBOOK_PAGES_DIR) : path.join(root, 'tools/rulebook-en/pages');
@@ -71,6 +73,9 @@ if (!fs.existsSync(path.join(dataDir, 'rulebooks'))) fail('data/rulebooks/ が�
 if (!fs.existsSync(CHROME)) fail(`Chrome が見つかりません: ${CHROME}\n環境変数 CHROME_PATH に Google Chrome の実行ファイルのパスを指定してください。`);
 
 const targets = onlyIds ? SHEETS.filter((s) => onlyIds.includes(s.id)) : SHEETS;
+// アイコンはシート以外のページ画像からも切り出すので、全シート分がそろっていることを確かめる
+const noUnderlay = SHEETS.filter((s) => !fs.existsSync(path.join(underlayDir, s.file)));
+if (noUnderlay.length) fail(`下地がありません: build/rulebook-en/src/（${noUnderlay.map((s) => s.id).join(' ')}）\n先に tools/rulebook-en/draw-underlay.py を実行してください（README の「下地を描く」）。`);
 for (const d of ['bg', 'assets', 'partial', 'preview', 'tmp']) fs.mkdirSync(path.join(outDir, d), { recursive: true });
 
 // 同時に別の担当者がビルドしても壊れないよう、成果物は一時名に書いてから置き換える
@@ -82,7 +87,7 @@ function writeAtomic(file, buf) {
 
 // ---------- 下地（JPEG）と縞の見本 ----------
 async function prepareBackground(sheet) {
-  const src = path.join(dataDir, 'rulebooks', sheet.file);
+  const src = path.join(underlayDir, sheet.file);
   const jpg = path.join(outDir, 'bg', `${sheet.id}.jpg`);
   const meta = path.join(outDir, 'bg', `${sheet.id}.json`);
   const stat = fs.statSync(src);
@@ -262,7 +267,7 @@ async function prepareAssets() {
     } else {
       const sheet = SHEETS.find((s) => s.id === def.page);
       if (!sheet) fail(`assets.mjs の ${name}: 不明なシートID ${def.page}`);
-      img = sharp(path.join(dataDir, 'rulebooks', sheet.file)).extract({ left: def.x, top: def.y, width: def.w, height: def.h });
+      img = sharp(path.join(underlayDir, sheet.file)).extract({ left: def.x, top: def.y, width: def.w, height: def.h });
     }
     if (def.keyOut) img = await keyOutBackground(img);
     const buf = await img.resize({ height: ICON_HEIGHT, fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer();
