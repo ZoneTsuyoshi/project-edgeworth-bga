@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| ステータス | Draft |
+| ステータス | Approved |
 | 対応タスク | I-32 |
 | 作成日 | 2026-12-25 |
 | 関連仕様書 | 001（§3、§6、§7-1）、004（§7）、007（`PL1`・`PL2`）、008（§2、§3-1、§9）、009（状態 20〜23）、010（§6.1、§9.3）、011（条件 K10）、014、017。参照: rule-questions Q-27〜Q-31 |
@@ -29,6 +29,8 @@
 | 「ロンサムラビット」（P003）の 2 マヤは、自分が選んだ 2 枚が、どちらも相手の選んだ 2 枚と被らなかったラウンドに獲得できる。1 枚でも被ったら獲得できない | FAQ 行 277 |
 
 作者の元の言葉（2026-12-25）:「2人プレイの場合はお互いにアクションカードを２枚選択し、ラウンド終了時にそのうち１枚を手札に戻せるオプションルール」
+
+作者の回答（Q-28、2026-12-25）:「これはこのオプションルールでは予算発行を選ばないと戻せないようにしましょう」。意味は確認済み（作者「合っている」）: このオプションでは **I 予算発行も自動では手札に戻らない**。戻す 1 枚に I を選んだときだけ戻る（例: I と IV を選んだら、次のラウンドも続けて選べるのはどちらか 1 枚だけ）。
 
 以下、値 2 のときの動きを書く。選ぶ 2 枚は別のアクション（各 1 枚しか持たない）で、2 枚とも必ず選ぶ。
 
@@ -63,16 +65,27 @@
 | 3 | III・V | I・III・V（II・IV は不可）→ V を戻す | I・III・V / II・IV |
 | 4 | V・II | I・II・IV・V（III は不可）→ … | I・II・IV / III・V（V を使う） |
 
+I を含む例:
+
+| ラウンド | 選んだ 2 枚 | 終わりに戻す方式: このラウンドに選べるカード → 終わりに戻す 1 枚 | 本書の方式: 手札 / 横向き（1 枚まで選べる） |
+| --- | --- | --- | --- |
+| 1 | I・IV | I〜V → I を戻す | I〜V / なし |
+| 2 | I・II | I・II・III・V（IV は不可）→ 戻さない | II・III・V / I・IV（I を使う） |
+| 3 | III・IV | III・IV・V（I・II は不可）→ … | III・IV・V / I・II |
+| 4 | — | I・II・V と、戻した 1 枚（III か IV） | I・II・V / III・IV |
+
 - 戻したが次に選ばなかったカードと、戻さなかったカードは、どちらもその次のラウンドの回収で手札にある。
 - 違いは、**どのカードを戻したかが公開の時まで相手に見えない**こと（戻して選ばなかったカードは最後まで分からない）。終わりに戻す方式では、相手はそれを知ってから次の 2 枚を選べる。Q-27 で作者に確認する。
 - 同じカードを毎ラウンド続けて選んでもよい（毎ラウンドの終わりに戻せるため）。
-- 回収の順（001 §6-1: 横 → 手札、縦の I → 手札、残りの縦 → 横）は変えない。I は必ず手札に戻るので、戻す 1 枚に数えない（Q-28）。
+- **値 2 の回収（21）は「横 → 手札、縦は I も含めて全部 → 横」**。001 §6-1 の手順 2（縦の I → 手札）は行わない。値 1 は変えない。
+- したがって I も「戻す 1 枚」に選んだときだけ続けて選べる（Q-28）。
 
 ### 4. データとサーバー
 
 #### 4.1 データ
 
-- **DB のスキーマは変えない**。回収（21）と窓 `PL1` の後に横向き（`ActionCardState::Sideways` = 2）のカードは「前のラウンドに選んだ、I 以外で、P001・P002 で戻らなかったカード」そのものなので、それを使う。
+- **DB のスキーマは変えない**。回収（21）と窓 `PL1` の後に横向き（`ActionCardState::Sideways` = 2）のカードは「前のラウンドに選んだカード（I を含む）で、P001・P002 で戻らなかったもの」そのものなので、それを使う。別の値の保存は要らない。
+- `ActionCardRepository::retrieve()` に `bool $returnBudget = true` を足し、false のときは「縦の I → 手札」の `UPDATE` を行わない。`PlanningPhase::collect` が `retrieve($this->actionPicks === 1)` を呼ぶ。通知 `actionCardsCollected` の動きは `RoundFlow::collect` が前後の差から作るので、I は `toSideways` に入る（変更なし）。窓 `PL1` も変更なし。
 - 1 人の縦向き（`Upright`）が 2 枚になる。`ActionCardRepository::reveal(int $playerId, int $actionNo)` は「手札にある」「縦向きが無い」を検査しているので、`int $picks = 1` を足し、縦向きが `$picks` 枚未満であることを検査する。`$picks` が 2 のときは横向きからも公開できる（横向き 1 枚までの検査は `PlanningPhase::validate` が行う）。
 - `choice_data`（状態 22）: 値 1 は `{"action": n}`（変更なし）、値 2 は `{"actions": [n, m]}`（昇順）。
 
@@ -94,7 +107,7 @@
 | どちらも `selectable` か `reusable` にある | `Select an action card`（既存） |
 | `reusable` のカードは 1 枚まで | `You can choose only 1 Action Card used last round. Cancel it to choose this one.` |
 
-- 横向きは最大 2 枚（前のラウンドに選んだ分だけ）なので、手札は常に 3 枚以上。選べるカードが足りなくなることはない。`canAct` は変えない。
+- 横向きは最大 2 枚（前のラウンドに選んだ分だけ。I を含む）なので、手札は常に 3 枚以上。選べるカードが足りなくなることはない。`canAct` は変えない。
 - 値 1 の `validate` は今のまま（`action` だけを読む。`actions` だけの内容は `Select an action card` になる）。
 
 #### 4.3 状態・args・通知
@@ -111,13 +124,14 @@
 今と同じく **I 予算発行だけを選ぶ（1 枚。2 枚目は選ばない）**。コストも失敗のリスクもなく、残った人の選べるものを変えないため（技術的な判断）。
 
 - `StepRunner::zombie` は検証せず保存し、`resolve` で検証するので、`resolve` は `defaultChoice` と一致する内容を検証から外す。クライアントからの `actions: [1]` は確定の時の `validate`（`peConfirm`）で拒否される。
+- zombie は毎ラウンド I の 1 枚。2 ラウンド目からは I が横向きで `selectable`（手札）に無いが、`resolve` が既定の選択を検証から外し、`reveal` は `$picks` = 2 なら横向きからも公開できるので、そのまま進む。`canAct` は手札が 4 枚あるので真。
 - P003 の比較では、zombie の 1 枚も「相手の選んだカード」に数える。
 
 ### 5. カードへの影響
 
 | カード | 値 2 の動き | コードの変更 |
 | --- | --- | --- |
-| P001・P002 | 回収の前に縦向きだった該当カードを**全部**手札に戻す（II と III の両方を選んでいれば両方。Q-31）。戻る分は、戻す 1 枚に数えない（Q-29） | なし。`KeepPlottedActionsPart` は縦向きの一覧と照合し、戻したカードごとに通知が出る |
+| P001・P002 | 回収の前に縦向きだった該当カードを**全部**手札に戻す（II と III の両方を選んでいれば両方。Q-31）。戻る分は、戻す 1 枚に数えない（Q-29）。I は対象外 | なし。`KeepPlottedActionsPart` は縦向きの一覧と照合し、戻したカードごとに通知が出る |
 | P003 | 自分の 2 枚が 1 枚でも相手の 2 枚と被れば成立しない。2 マヤは 1 回（P003 を 2 枚持てばそれぞれ。今のまま） | `NoActionOverlapCondition` の `choices` をプレイヤーごとの一覧にする。`(array)` で受ければ、整数の形（記録済みのイベント、既存のテスト）もそのまま通る |
 | EUROPA（R016〜R020） | 2 枚のどちらでもないアクションについて宣言できる（`bonus_holders` に自分がいるかで判定するため） | なし |
 | P007、R015（stealth DEIMOS） | ボーナスを得ていることが条件。I を選んでいれば働く | なし |
@@ -166,16 +180,30 @@
 
 #### 6.4 カードの使い方の説明
 
-今の文は値 2 では正しくないので、出し分ける。
+今の文は値 2 では正しくないので、出し分ける。切り替えの値は小さいモジュール `cards/action-picks.js`（新。`setActionPicks(n)`・`actionPicks()`。既定 1）に持ち、`GameView.setup` が `normalizeGamedatas` の直後（カードを作る前）に `setActionPicks(model.actionPicks)` を呼ぶ。
 
 | 場所 | 値 1（変えない） | 値 2 |
 | --- | --- | --- |
-| 横向きのカードのツールチップ（`ActionRow.render`。相手の領域も） | `Used last round. Returns to your hand next round.` | `Used last round. Only 1 such card can be chosen again each round.` |
-| A002〜A005 のツールチップの注記 `NO_REPEAT`（`cards/card-notes.js`、017 §4-2） | `You cannot choose it again next round, unless a card effect returns it.` | `Next round, only 1 of your 2 chosen cards can be chosen again (card effects aside).` |
+| 横向きのカード（I を含む）のツールチップ（`ActionRow.render`。相手の領域も） | `Used last round. Returns to your hand next round.` | `Used last round. Only 1 such card can be chosen again each round.` |
+| アクションカード I の面の 2 文目 | `This card can be plotted in consecutive rounds.` | 出さない |
+| A002〜A005 のツールチップの注記 `NO_REPEAT` | `You cannot choose it again next round, unless a card effect returns it.` | `Next round, only 1 of your 2 chosen cards can be chosen again (card effects aside).` |
+| A001 の注記 | `EVERYONE_MAIN` だけ | `EVERYONE_MAIN` と `NO_REPEAT`（値 2 の文） |
 
-- `NO_REPEAT` は、`card-notes.js` に切り替えの関数（`setActionPicks(n)`。`GameView` の初期化で 1 回呼ぶ）を置き、getter が文を選ぶ。注記の ID は増やさない（`tests/js/card-tooltips.test.mjs` が 017 の表との一致を検査するため）。
+- **A001 の面の文**: `card-info.js` の `actions.A001.main` は 2 つの `_()` を改行でつないだ生成物（`scripts/build-card-info.mjs`。手で直さない）。`card-text.js` に `actionMain(key, info)` を足し、`A001` かつ値 2 なら `_('Gain [Maya] equal to your [Budget].')`（既にある翻訳の原文）を返し、それ以外は `info.main` を返す。これを `card-face-text.js` の `faceItems`（面の `main`）と `card-text.js` の `faceFullText`（ツールチップの読める全文）の 2 か所で使う。`card-face-text.js` の縮小率の控えは文ごとなので、そのまま働く。
+- **注記**: `card-notes.js` の `NO_REPEAT` の getter が値で文を選び、`noteTexts` が値 2 の `A001` にだけ `NOTES.NO_REPEAT` を末尾に足す。`CARD_NOTES` と注記の ID は変えない（`tests/js/card-tooltips.test.mjs` が 017 の表との一致を検査するため）。
+- `Material/CardTexts.php` の A001 の `mainJa`・`mainEn` は印刷どおりの定義で、画面の文はクライアントの `card-info.js` から出るので変えない。カードの画像は文字なし（015）なので作り直さない。
 - サーバーの `Used last round. Returns to your hand next round.`（`PlanningPhase::validate`）は値 1 のときだけ通る。
-- アクションカード I の面の文（連続して選べる）は値 2 でも正しい。
+
+I を特別扱いしている所（`BUDGET_ACTION`・`A001` などで検索）:
+
+| 場所 | 値 2 |
+| --- | --- |
+| `ActionCardRepository::retrieve`（I を手札に戻す） | 直す（§4.1） |
+| `PlanningPhase::defaultChoice`（zombie は I） | 変えない（§4.4） |
+| `BudgetPhase`（I のボーナスの保持者） | 変えない |
+| 面の 2 文目、ツールチップ | 直す（上の表） |
+| `ui/round-track.js`、`PlanningPlot`、`ActionRow` | I の特別扱いは無い。変えない |
+| `ActionCardState`・`ActionCardRepository`・`PlanningPhase::selectable`・`defaultChoice` のコメント（「I 以外が横」「I は常に選べる」） | 値 2 では違うことを書き足す |
 
 ### 7. テスト
 
@@ -183,10 +211,10 @@
 | --- | --- |
 | Unit | `GameOptions`: 106 の 1・2・未設定、値 2 で 3・4 人は例外、未知の値は例外 |
 | Unit | `NoActionOverlapCondition`: 一覧どうしで 0 枚被り・1 枚被り・2 枚被り、相手が 1 枚（zombie）、整数の形 |
-| Integration（`PlanningPhaseTest`） | §3 の表の 4 ラウンドの `selectable`・`reusable`。拒否: 1 枚・3 枚・同じ 2 枚・縦横どちらにもない番号・横向き 2 枚・値 2 に `action`。公開後の縦向き 2 枚、`bonus_holders`、実施するフェイズ。`defaultChoice` が 1 枚で公開できる |
+| Integration（`PlanningPhaseTest`） | §3 の 2 つの表の 4 ラウンドの `selectable`・`reusable`。I と IV を選んだ次のラウンドは、両方は拒否、片方ずつは選べる（I も横向き）。拒否: 1 枚・3 枚・同じ 2 枚・縦横どちらにもない番号・横向き 2 枚・値 2 に `action`。公開後の縦向き 2 枚、`bonus_holders`、実施するフェイズ。`defaultChoice` が 1 枚で公開でき、2 ラウンド続けても（2 回目は横向きの I）進む。値 1 の回収は I が手札に戻る |
 | Integration（`MachineRoundTest` か新規） | 値 2 で 2 ラウンド通す。`actionRevealed` が 4 つ、統計 2 枚分。P001（II・III の両方が戻る）、P001 と横向き 1 枚の併用、P003（被りあり・なし）、EUROPA の宣言。zombie の 1 枚 |
 | Integration | `getAllDatas` の `actionPicks`。相手の未公開の 2 枚が args・通知・`getAllDatas` に出ない。値 1 の args に `reusable` が無い |
-| JS | `logic/plot.js`、要約の形、`setActionPicks` で `NO_REPEAT` が切り替わり、既定に戻る |
+| JS | `logic/plot.js`、要約の形、`setActionPicks(2)` で `NO_REPEAT`・A001 の注記・面の `main`（2 文目が無い）が切り替わり、1 に戻すと元どおり |
 | プレビュー | `make-state-samples.mjs` に、盤面の見本 `two-players-standard-6col` で `planning-two`（値 2、横向き 2 枚、1 枚選択中）、`planning-two-confirmed`、`planning-two-revealed`（`actionRevealed` 4 つの後。縦 2 枚）。`tools/preview/main.js` に、見本の `actionPicks`・`actionCards` で盤面の見本を差し替える処理を足す |
 
 `npm run preview:shots` の画像を見て、`npm run check:ui` を通す。自分の列は、値 2 では横向きが 2 枚になりうる（`.pe-action-slot-side` は wide・medium で幅が広がる）ので、360〜2560 の幅で折り返しと重なりを確かめる。
@@ -198,18 +226,19 @@
 
 ### 9. 実装の PR で直す既存の仕様書の箇所
 
-Q-27〜Q-31 の回答を反映して、次に値 2 の扱いを足す。本書の PR では本文を変えない。
+回答（Q-27〜Q-31）を反映して、次に値 2 の扱いを足す。本書の PR では本文を変えない。
 
 | 仕様書 | 箇所 |
 | --- | --- |
-| 001 | §3（オプションの追加）、§6-1（プロットの枚数、横向きから 1 枚）、§7-1（ボーナス 2 つ） |
+| 001 | §3（オプションの追加）、§6-1（値 2 は回収の手順 2 を行わない、プロットの枚数、横向きから 1 枚）、§7-1（ボーナス 2 つ）、エッジケースの表と受け入れ条件の I の回収 |
 | 004 | §7（オプションの表に 106） |
 | 007 | `PL1`・`PL2` と §10-1 の P001〜P003 の行 |
-| 008 | §3-1（2 枚の操作）、§9-1（zombie は I の 1 枚） |
+| 008 | §3-1（2 枚の操作、回収）、§9-1（zombie は I の 1 枚。横向きの I も選ぶ） |
 | 009 | 状態 22・23 の行 |
 | 010 | §6.1（縦向きが 2 枚）、§9.3（`actions`）、`getAllDatas` の `actionPicks`、22 の args の `reusable` |
 | 011 | 条件 K10（一覧どうしの比較） |
-| 017 | §4-2 の `NO_REPEAT` |
+| 017 | §4-2 の `NO_REPEAT`（値 2 の文と、A001 にも出すこと） |
+| 012 | 横向きのカードの説明（値 2 は I も横向きになり、1 枚選べる） |
 | `docs/publishing/rules-summary.md` | ゲームオプションの節（英語・日本語） |
 
 ## エッジケース
@@ -217,32 +246,31 @@ Q-27〜Q-31 の回答を反映して、次に値 2 の扱いを足す。本書�
 | 状況 | 挙動 |
 | --- | --- |
 | 第 1 ラウンド | 横向きは無く、5 枚から 2 枚 |
-| 選んだ 2 枚に I がある | I は回収で手札に戻り、もう 1 枚は次のラウンドに横向きから選べる（次のラウンドは 5 枚すべてが選べる。Q-28） |
+| 選んだ 2 枚に I がある | I も横向きになる。次のラウンドは I ともう 1 枚のうち 1 枚だけを選び直せる（Q-28） |
 | P001・P002 で戻った | 手札のカードになり、横向きの 1 枚の枠を使わない（Q-29） |
 | 2 人が同じ 2 枚 | 実施するフェイズは 2 つ。両方でお互いがボーナスを持つ |
-| zombie | I の 1 枚だけ。次のラウンドも I だけ |
+| zombie | I の 1 枚だけ。次のラウンドも I だけ（横向きから公開する） |
 | 観戦者・リプレイ | 公開まで何を選んだかは見えない。公開後は今と同じ |
 | 進行中の卓 | オプションは卓を作るときに決まるので影響しない（§2） |
 
 ## 未確定事項
 
-[rule-questions.md](../development/rule-questions.md) の第 3 弾と同じ。回答がなければ暫定案で了承とみなす。
+未確定の事項はない。[rule-questions.md](../development/rule-questions.md) の第 3 弾と同じ。
 
-| No. | 質問 | 暫定案 | 回答 |
+| No. | 質問 | 案 | 回答（作者、2026-12-25） |
 | --- | --- | --- | --- |
-| Q-27 | 手札に戻す 1 枚を、いつ選ぶか | 案 A: 次の計画フェイズでまとめて選ぶ（§3）。案 B: ラウンドの終わりに手順を足し、戻したカードを相手にも見せる | 回答待ち |
-| Q-28 | 2 枚の片方が I のとき、もう 1 枚も戻せるか | 戻せる | 回答待ち |
-| Q-29 | P001・P002 で戻るカードは、戻す 1 枚に数えるか | 数えない | 回答待ち |
-| Q-30 | オプションの名前と既定値 | §2 の英語の案。既定は通常（1 枚）、2 人の卓だけ | 回答待ち |
-| Q-31 | P001・P002 の対象の 2 枚を両方選んだとき（II と III、IV と V）、両方とも手札に戻るか | 両方戻る | 回答待ち |
-
-暫定案以外になった場合の影響: Q-27 の案 B は状態の追加が必要。Q-28 の「戻せない」と Q-29 の「数える」は、横向きのカードだけでは判断できないので、値を 1 つ保存する必要がある。Q-31 の「片方だけ」は、どちらを戻すかを聞く操作が必要。
+| Q-27 | 手札に戻す 1 枚を、いつ選ぶか | 案 A: 次の計画フェイズでまとめて選ぶ（§3）。案 B: ラウンドの終わりに手順を足し、戻したカードを相手にも見せる | 案 A |
+| Q-28 | 2 枚の片方が I のとき、もう 1 枚も戻せるか | 戻せる | 案と違う。「これはこのオプションルールでは予算発行を選ばないと戻せないようにしましょう」。確認した意味: I も自動では戻らず、戻す 1 枚に I を選んだときだけ戻る（§1・§3） |
+| Q-29 | P001・P002 で戻るカードは、戻す 1 枚に数えるか | 数えない | 案のとおり |
+| Q-30 | オプションの名前と既定値 | §2 の英語の案。既定は通常（1 枚）、2 人の卓だけ | 案のとおり |
+| Q-31 | P001・P002 の対象の 2 枚を両方選んだとき（II と III、IV と V）、両方とも手札に戻るか | 両方戻る | 案のとおり |
 
 ## 受け入れ条件
 
 - [ ] 2 人の卓だけで値 2 を選べ、3・4 人では開始できない（§2）
 - [ ] 値 2 で、2 人が 2 枚ずつ選んで同時に公開し、4 枚の和集合のフェイズを I → V で行い、2 枚の両方のボーナスを得られる（§4）
 - [ ] 前のラウンドのカードを 1 枚までもう一度選べ、§3 の表のとおりに手札が変わる
+- [ ] I も自動では手札に戻らず、I ともう 1 枚のうち 1 枚だけを続けて選べる（§3）
 - [ ] P001〜P003 と EUROPA が §5 のとおりに働く
 - [ ] zombie は I の 1 枚で、ゲームが止まらない（§4.4）
 - [ ] 画面の文と操作が §6 のとおりで、相手の未公開の選択はどの経路にも出ない
