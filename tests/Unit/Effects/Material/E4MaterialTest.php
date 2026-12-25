@@ -49,7 +49,7 @@ final class E4MaterialTest extends TestCase
             'P034' => ['P034', 'LE', Hook::Launched, PartId::MoveSatellite, 'PAY_MAYA_TIER', ['M-', 'F-', 'P', 'Cr'], []],
             'P038' => ['P038', 'LE', Hook::Launched, PartId::TransferFuel, '', ['F-', 'F+', 'Cr'], ['EVENT_SATELLITE']],
             'P044' => ['P044', 'TE', Hook::Turned, PartId::TurnSatellite, '', ['D'], ['EVENT_SATELLITE']],
-            'P048' => ['P048', 'KE', Hook::Linked, PartId::TurnSatellite, '', ['D'], ['EVENT_SATELLITE']],
+            'P049' => ['P049', 'KE', Hook::Linked, PartId::TurnSatellite, '', ['D'], ['EVENT_SATELLITE']],
             'P081' => ['P081', 'O1', Hook::OrbitEntered, PartId::MoveSatellite, 'PAY_MAYA', ['M-', 'F-', 'P'], ['EVENT_SATELLITE', 'ENTERED_OWN_LINKED_AREA']],
             'P082' => ['P082', 'O1', Hook::OrbitEntered, PartId::MoveSatellite, '', ['F-', 'P'], ['EVENT_SATELLITE', 'FULL_TYPES']],
             'P090' => ['P090', 'O1', Hook::OrbitEntered, PartId::TurnSatellite, '', ['D'], ['EVENT_SATELLITE', 'REGION_CHANGED']],

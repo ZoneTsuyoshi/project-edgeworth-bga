@@ -25,7 +25,7 @@ PROJECT EDGEWORTH の BGA 実装に関する開発用ドキュメントの索引
 ## 一次情報
 
 - ルールブック: `data/rulebooks/`（ページ画像。作者の手元だけにあり、Git では管理しない）
-- カード画像: `data/cards/`（同上）。**プロジェクトカードとアクションカードは印刷前の古い版が残っている**。正は印刷に出した入稿データ（作者の手元の `.ai`）と仕様書 [002](specs/002-card-data.md)（追補 2026-12-25）
+- カード画像: `data/cards/`（同上）。プロジェクトカードとアクションカード IV は、2026-12-25 に印刷に出した入稿データ（作者の手元の `.ai`）から描き直した。正は入稿データと仕様書 [002](specs/002-card-data.md)（追補 2026-12-25）
 - FAQ: <https://project-edgeworth.pages.dev/faq/>（原本は `../project-edgeworth-homepage/data/faq.xlsx`）
 - エラッタ: <https://project-edgeworth.pages.dev/errata/>
 - BGA Studio 公式ドキュメント: <https://en.doc.boardgamearena.com/Studio>

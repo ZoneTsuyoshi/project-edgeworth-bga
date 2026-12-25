@@ -485,14 +485,14 @@ final class EffectsWiringTest extends MachineTestCase
         self::assertNotEmpty(array_filter($this->walker->noticesNamed('effectUsed'), static fn($n): bool => $n->args['source_name'] === 'Fleet Commander'));
     }
 
-    /** 追加の通信確立（P056）は窓でステージし、バリアで全員分をコミットする。コミットは世代 1 の LINKED を起こし、通知も出る */
+    /** 追加の通信確立（P057）は窓でステージし、バリアで全員分をコミットする。コミットは世代 1 の LINKED を起こし、通知も出る */
     public function testStagedLinkIsCommittedAtTheBarrier(): void
     {
         $this->startEffects();
         $sat = $this->satId(101, SatelliteShape::Hammer);
         [$cell, $ahead] = $this->linkCells();
         $this->launch($sat, $cell);
-        $this->deployTo($sat, 56);
+        $this->deployTo($sat, 57);
         $this->phase(FlowPhase::Link, 4, [102]);
 
         $link = fn(int $p): array => $p === 101 ? ['op' => 'link', 'cell' => $cell, 'sat' => $sat] : ['op' => 'pass'];

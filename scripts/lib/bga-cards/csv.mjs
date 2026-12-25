@@ -41,3 +41,15 @@ export async function readProjectCsv(dataDir) {
   }
   return byNo;
 }
+
+const ART_ROWS_FILE = new URL('../../data/bga-card-art-rows.json', import.meta.url);
+
+/** 絵を別の番号の行から取るカードの表（カード番号 → CSV の行の番号） */
+export async function readArtRows() {
+  return JSON.parse(await readFile(ART_ROWS_FILE, 'utf8')).rows;
+}
+
+/** そのカードの面に使う絵のファイル名 */
+export function artImageName(csv, artRows, cardNo) {
+  return csv.get(artRows[cardNo] ?? cardNo).imageName;
+}

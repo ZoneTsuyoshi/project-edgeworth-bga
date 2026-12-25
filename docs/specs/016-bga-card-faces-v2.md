@@ -165,14 +165,14 @@
 | P043 | 回生推進機 | Regenerative Thruster（21） | Regen Thruster（14） | 0.68 → 0.98 |  |
 | P044 | 編隊同期装置 | Formation Sync Unit（19） | Formation Sync（14） | 0.75 → 0.97 |  |
 | P045 | 軌道整備ドッグ | Orbital Repair Dock（19） | Orbital Dock（12） | 0.77 → 1.00 |  |
-| P048 | 可変軌道装置 | Variable Orbit Unit（19） | Flex Orbit Unit（15） | 0.83 → 1.00 |  |
+| P049 | 可変軌道装置 | Variable Orbit Unit（19） | Flex Orbit Unit（15） | 0.83 → 1.00 |  |
 | P050 | 欧阿中継ネットワーク | Euro-Africa Relay Network（25） | Eurafrica Relay（15） | 0.57 → 1.00 |  |
 | P051 | 米亜中継ネットワーク | Americas-Asia Relay Network（27） | Amerasia Relay（14） | 0.51 → 0.98 |  |
 | P052 | 大陸アンテナ | Continental Antenna（19） | Land Antenna（12） | 0.74 → 1.00 |  |
 | P053 | 面舵アンテナ | Starboard Antenna（17） | Right Antenna（13） | 0.81 → 1.00 |  |
 | P054 | 取舵アンテナ | Port Antenna（12） | Left Antenna（12） | 1.00 → 1.00 | 対の揃え（基準は満たしている） |
-| P056 | 前方広域送信機 | Forward Wide-Area Transmitter（29） | Fore Broadcaster（16） | 0.48 → 0.88 |  |
-| P057 | 後方広域送信機 | Rear Wide-Area Transmitter（26） | Aft Broadcaster（15） | 0.55 → 0.96 |  |
+| P056 | 後方広域送信機 | Rear Wide-Area Transmitter（26） | Aft Broadcaster（15） | 0.55 → 0.96 |  |
+| P057 | 前方広域送信機 | Forward Wide-Area Transmitter（29） | Fore Broadcaster（16） | 0.48 → 0.88 |  |
 | P058 | 真紅遠隔通信装置 | Crimson Remote Comm Unit（24） | Crimson Uplink（14） | 0.53 → 0.99 | 遠隔通信の意味を残す（レビューで Crimson Remote から変更。Remote 1 語はリモコンに読める。縮小率は実装 PR 2 で測定、0.99） |
 | P059 | 瑠璃遠隔通信装置 | Lapis Remote Comm Unit（22） | Lapis Uplink（12） | 0.59 → 1.00 | P058 と対（レビューで変更。縮小率は実装 PR 2 で測定、1.00） |
 | P060 | 北洋波形転送装置 | North Sea Waveform Relay（24） | N. Sea Relay（12） | 0.57 → 1.00 |  |
@@ -185,6 +185,8 @@
 | P080 | ゼログラビティβ | Zero Gravity Beta（17） | Zero-G Beta（11） | 0.87 → 1.00 | 対の揃え（基準は満たしている） |
 | P081 | ホーマンブースター | Hohmann Booster（15） | Hohmann Burn（12） | 0.84 → 1.00 |  |
 | P085 | ケスラー回避システム | Kessler Avoidance System（24） | Kessler Evasion（15） | 0.57 → 0.95 |  |
+
+上の表の番号は 2026-12-25 に入稿データに合わせて直した（[002](002-card-data.md) の追補）。本書の表の外にある P048 / P049、P056 / P057 の番号（測定値、テストの期待値、ルールブックの例）は当時の番号で、この 4 枚は今と逆。
 
 案の補足:
 
@@ -237,6 +239,8 @@
 6. 縮小率が 0.8 以上になること（案は最小 0.81）。
 
 #### 3.3 案（13 文、16 面）
+
+→ 2026-12-25: P004 の効果文が長くなったため短縮を 1 文足し、14 文・17 面になった（[002](002-card-data.md) の追補、短縮の文は 002 の 5.1 の表）。
 
 効果を欠かさず完結させたもの（2026-12-09 に全文と照らして書き直し）: P001・P002・P034・P035・P038・P081・R005・R016〜R020。R014 は元から完結している。縮小率は 4 桁目を切り捨てた値で、いずれも 0.8 以上。
 

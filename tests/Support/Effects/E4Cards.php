@@ -17,7 +17,7 @@ use Bga\Games\projectedgeworth\Material\ProjectCards;
 final class E4Cards
 {
     /** プロジェクトカード 11 種 */
-    public const PROJECT_IDS = ['P004', 'P024', 'P034', 'P038', 'P044', 'P048', 'P081', 'P082', 'P090', 'P091', 'P095'];
+    public const PROJECT_IDS = ['P004', 'P024', 'P034', 'P038', 'P044', 'P049', 'P081', 'P082', 'P090', 'P091', 'P095'];
 
     /**
      * @return list<string> 11 種の `name_id`

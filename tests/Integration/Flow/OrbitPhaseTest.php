@@ -50,6 +50,21 @@ final class OrbitPhaseTest extends FlowTestCase
         self::assertSame(0, $after->fuelUsed);
     }
 
+    /** 消費量が容量を超えて保存されている衛星（燃料庫の定義が減った場合）も、例外なく着陸する。 */
+    public function testSatelliteWithUsedBeyondCapacityLands(): void
+    {
+        $sat = $this->satellite(101, SatelliteShape::Hammer);
+        $this->satellites->launch($sat->id, $this->cellWithNextSea(true, Direction::NE), Direction::NE);
+        $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = 20 WHERE `sat_id` = {$sat->id}");
+
+        $report = $this->orbit->run($this->geometry(), $this->scoringBoard());
+
+        self::assertCount(1, $report->landings);
+        $after = $this->satellites->get($sat->id);
+        self::assertFalse($after->isActive());
+        self::assertSame(0, $after->fuelUsed);
+    }
+
     /** RB p.19 例 5・6 を DB で。燃料切れでもニアミスに数え、着水で 10 マヤ。 */
     public function testNearMissThenSplashDown(): void
     {

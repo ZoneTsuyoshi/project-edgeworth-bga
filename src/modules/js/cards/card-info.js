@@ -50,13 +50,14 @@ export const CARD_INFO = {
    "timing": "BUDGET_PHASE",
    "kind": "ACTIVATED",
    "active": "ANY",
-   get text() { return _('During the Budget Phase, you may pay 2 [Maya]. If you do, choose one of your satellites, spend 1 [Fuel], and move it forward 1 area.'); }
+   get text() { return _('During the Budget Phase, you may pay 2 [Maya]. If you do, choose one of your satellites, spend 1 [Fuel], and move it forward 1 area. No near-miss check is made in the area moved to, but the landing/splashdown check is made.'); },
+   get faceText() { return _('Budget Phase: you may pay 2 [Maya] to move one of your satellites 1 area forward and spend 1 [Fuel] (no near-miss check; landing/splashdown check applies).'); }
   },
   "P005": {
    "nameId": "procurement_officer",
    get name() { return _('Supply Officer'); },
    "type": "CREW",
-   "cost": 5,
+   "cost": 4,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "BUDGET_PHASE",
@@ -92,7 +93,7 @@ export const CARD_INFO = {
    "nameId": "integrated_operator",
    get name() { return _('Unified Operator'); },
    "type": "CREW",
-   "cost": 10,
+   "cost": 11,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "BUDGET_PHASE",
@@ -152,7 +153,7 @@ export const CARD_INFO = {
    "nameId": "crew_commander",
    get name() { return _('Crew Chief'); },
    "type": "CREW",
-   "cost": 7,
+   "cost": 6,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "DEPLOYED",
@@ -314,7 +315,7 @@ export const CARD_INFO = {
    "timing": "DEPLOYED",
    "kind": "ON_DEPLOY",
    "active": "ANY",
-   get text() { return _('When deploying this card, deployment cost -2 for each card already on the target satellite.'); }
+   get text() { return _('When deploying this card, deployment cost -2 for each Project card already deployed on the target satellite.'); }
   },
   "P027": {
    "nameId": "personnel_planner",
@@ -356,7 +357,7 @@ export const CARD_INFO = {
    "nameId": "talent_development_officer",
    get name() { return _('Talent Developer'); },
    "type": "CREW",
-   "cost": 12,
+   "cost": 14,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "DEPLOYED",
@@ -368,7 +369,7 @@ export const CARD_INFO = {
    "nameId": "equipment_investment_officer",
    get name() { return _('Device Investor'); },
    "type": "CREW",
-   "cost": 12,
+   "cost": 14,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "DEPLOYED",
@@ -380,7 +381,7 @@ export const CARD_INFO = {
    "nameId": "it_investment_officer",
    get name() { return _('IT Investor'); },
    "type": "CREW",
-   "cost": 12,
+   "cost": 14,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "DEPLOYED",
@@ -406,7 +407,7 @@ export const CARD_INFO = {
    "type": "DEVICE",
    "cost": 5,
    "fame": 2,
-   "fuelSlots": 2,
+   "fuelSlots": 3,
    "timing": "LAUNCHED",
    "kind": "ON_LAUNCH",
    "active": "ANY",
@@ -491,9 +492,9 @@ export const CARD_INFO = {
    "nameId": "launch_contract_unit",
    get name() { return _('Launch Contract'); },
    "type": "DEVICE",
-   "cost": 12,
-   "fame": 1,
-   "fuelSlots": 3,
+   "cost": 13,
+   "fame": 0,
+   "fuelSlots": 2,
    "timing": "LAUNCHED",
    "kind": "ACTIVATED",
    "active": "ANY",
@@ -515,7 +516,7 @@ export const CARD_INFO = {
    "nameId": "regenerative_thruster",
    get name() { return _('Regen Thruster'); },
    "type": "DEVICE",
-   "cost": 5,
+   "cost": 4,
    "fame": 2,
    "fuelSlots": 3,
    "timing": "TURNED",
@@ -569,9 +570,21 @@ export const CARD_INFO = {
    "timing": "TURNED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When this satellite turns, you may pay the special link cost to establish a link.'); }
+   get text() { return _('When this satellite turns, you may pay the special link cost. If you do, this satellite establishes a link.'); }
   },
   "P048": {
+   "nameId": "solar_panel",
+   get name() { return _('Solar Panel'); },
+   "type": "DEVICE",
+   "cost": 4,
+   "fame": 2,
+   "fuelSlots": 2,
+   "timing": "LINKED",
+   "kind": "CONSTANT",
+   "active": "ACTIVE_ONLY",
+   get text() { return _('Each time this satellite establishes a link, recover 1 [Fuel].'); }
+  },
+  "P049": {
    "nameId": "variable_orbit_unit",
    get name() { return _('Flex Orbit Unit'); },
    "type": "DEVICE",
@@ -582,18 +595,6 @@ export const CARD_INFO = {
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
    get text() { return _('When this satellite establishes a link, it may turn.'); }
-  },
-  "P049": {
-   "nameId": "solar_panel",
-   get name() { return _('Solar Panel'); },
-   "type": "DEVICE",
-   "cost": 6,
-   "fame": 2,
-   "fuelSlots": 2,
-   "timing": "LINKED",
-   "kind": "CONSTANT",
-   "active": "ACTIVE_ONLY",
-   get text() { return _('Each time this satellite establishes a link, recover 1 [Fuel].'); }
   },
   "P050": {
    "nameId": "euro_africa_relay_network",
@@ -668,18 +669,6 @@ export const CARD_INFO = {
    get text() { return _('When this satellite establishes a link to an area that another player has already linked, you do not pay the pioneer cost to that player.'); }
   },
   "P056": {
-   "nameId": "forward_wide_area_transmitter",
-   get name() { return _('Fore Broadcaster'); },
-   "type": "DEVICE",
-   "cost": 8,
-   "fame": 2,
-   "fuelSlots": 2,
-   "timing": "LINKED",
-   "kind": "ACTIVATED",
-   "active": "ACTIVE_ONLY",
-   get text() { return _("When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area ahead of this satellite's heading."); }
-  },
-  "P057": {
    "nameId": "rear_wide_area_transmitter",
    get name() { return _('Aft Broadcaster'); },
    "type": "DEVICE",
@@ -691,6 +680,18 @@ export const CARD_INFO = {
    "active": "ACTIVE_ONLY",
    get text() { return _("When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area behind this satellite's heading."); }
   },
+  "P057": {
+   "nameId": "forward_wide_area_transmitter",
+   get name() { return _('Fore Broadcaster'); },
+   "type": "DEVICE",
+   "cost": 8,
+   "fame": 3,
+   "fuelSlots": 2,
+   "timing": "LINKED",
+   "kind": "ACTIVATED",
+   "active": "ACTIVE_ONLY",
+   get text() { return _("When this satellite establishes a link, you may additionally pay the special link cost. If you do, additionally establish a link with the adjacent area ahead of this satellite's heading."); }
+  },
   "P058": {
    "nameId": "crimson_remote_comm_unit",
    get name() { return _('Crimson Uplink'); },
@@ -701,7 +702,7 @@ export const CARD_INFO = {
    "timing": "LINKED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When another of your satellites establishes a link in region [C][E], you may pay the special link cost to have this satellite establish a link too.'); }
+   get text() { return _('When another of your satellites establishes a link in region [C][E], you may pay the special link cost. If you do, this satellite establishes a link.'); }
   },
   "P059": {
    "nameId": "lapis_remote_comm_unit",
@@ -713,7 +714,7 @@ export const CARD_INFO = {
    "timing": "LINKED",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When another of your satellites establishes a link in region [D][F], you may pay the special link cost to have this satellite establish a link too.'); }
+   get text() { return _('When another of your satellites establishes a link in region [D][F], you may pay the special link cost. If you do, this satellite establishes a link.'); }
   },
   "P060": {
    "nameId": "north_sea_waveform_relay",
@@ -767,8 +768,8 @@ export const CARD_INFO = {
    "nameId": "forward_beam_antenna",
    get name() { return _('Fore Beam'); },
    "type": "DEVICE",
-   "cost": 10,
-   "fame": 2,
+   "cost": 9,
+   "fame": 3,
    "fuelSlots": 2,
    "timing": "LINKED",
    "kind": "CONSTANT",
@@ -875,7 +876,7 @@ export const CARD_INFO = {
    "nameId": "tesla_memory",
    get name() { return _('Tesla Memory'); },
    "type": "SOFTWARE",
-   "cost": 8,
+   "cost": 9,
    "fame": 2,
    "fuelSlots": 3,
    "timing": "PROPOSAL_PHASE",
@@ -887,9 +888,9 @@ export const CARD_INFO = {
    "nameId": "zero_day_deploy",
    get name() { return _('Zero-Day Deploy'); },
    "type": "SOFTWARE",
-   "cost": 9,
-   "fame": 3,
-   "fuelSlots": 3,
+   "cost": 10,
+   "fame": 2,
+   "fuelSlots": 2,
    "timing": "PROPOSAL_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
@@ -990,7 +991,7 @@ export const CARD_INFO = {
    "timing": "ORBIT_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('In the Orbit Phase, if [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, it may orbit 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to.'); }
+   get text() { return _('In the Orbit Phase, if [CREW], [DEVICE] and [SOFTWARE] are deployed to this satellite, it may move 1 additional area. If you do, spend 1 [Fuel]; the near-miss check is made in the area moved to.'); }
   },
   "P083": {
    "nameId": "albedo_refill",
@@ -1094,7 +1095,7 @@ export const CARD_INFO = {
    "type": "SOFTWARE",
    "cost": 5,
    "fame": 2,
-   "fuelSlots": 2,
+   "fuelSlots": 3,
    "timing": "ORBIT_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
@@ -1122,7 +1123,7 @@ export const CARD_INFO = {
    "timing": "ORBIT_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When this satellite enters the airspace above an area you have linked, +3 [Maya].'); }
+   get text() { return _('When this satellite enters the airspace above an area you have linked, +2 [Maya].'); }
   },
   "P094": {
    "nameId": "deconflict",
@@ -1176,7 +1177,7 @@ export const CARD_INFO = {
    "nameId": "back_link",
    get name() { return _('Back Link'); },
    "type": "SOFTWARE",
-   "cost": 9,
+   "cost": 8,
    "fame": 2,
    "fuelSlots": 2,
    "timing": "ORBIT_PHASE",
@@ -1194,7 +1195,7 @@ export const CARD_INFO = {
    "timing": "ORBIT_PHASE",
    "kind": "ACTIVATED",
    "active": "ACTIVE_ONLY",
-   get text() { return _('When this satellite moves between regions, you may pay the special link cost to establish a link.'); }
+   get text() { return _('When this satellite moves between regions, you may pay the special link cost. If you do, this satellite establishes a link.'); }
   }
  },
  "satellites": {
@@ -1925,8 +1926,8 @@ export const CARD_INFO = {
   "A004": {
    "numeral": "IV",
    get name() { return _('Establish Link'); },
-   get main() { return _('Choose 1 active satellite. Pay the link cost and establish a link with the tile directly below that satellite.'); },
-   get bonus() { return _('Choose 1 active satellite. Pay the link cost and establish a link with the tile directly below it or an adjacent tile ahead of or behind its heading.'); }
+   get main() { return _('Choose 1 active satellite. Pay the link cost and establish a link with the area directly below that satellite.'); },
+   get bonus() { return _('Choose 1 active satellite. Pay the link cost and establish a link with the area directly below it or an adjacent area ahead of or behind its heading.'); }
   },
   "A005": {
    "numeral": "V",

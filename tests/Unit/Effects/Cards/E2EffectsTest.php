@@ -468,14 +468,14 @@ final class E2EffectsTest extends TestCase
         $this->assertSame($game->fuelCapacity($sat), $game->fuelUsed[$sat]);
     }
 
-    // ---- 通信確立: P049 ----
+    // ---- 通信確立: P048 ----
 
-    public function testP049RecoversFuelForEveryLinkOfItsSatelliteIncludingAdditionalOnes(): void
+    public function testP048RecoversFuelForEveryLinkOfItsSatelliteIncludingAdditionalOnes(): void
     {
         $game = $this->game();
         $sat = $this->sat($game, self::P1, SatelliteShape::Hammer, true, 'hammer_moon');
         $other = $this->sat($game, self::P1, SatelliteShape::Retro);
-        $game->deploy($sat, 'P049');
+        $game->deploy($sat, 'P048');
         $game->fuelUsed[$sat] = 3;
 
         // 世代 0 と世代 1（追加の通信確立）。常時の効果なので、そのたびに働く（007 未確定 8）
@@ -589,7 +589,7 @@ final class E2EffectsTest extends TestCase
         $this->assertSame(10, $game->maya[self::P2]);
     }
 
-    public function testP093GivesThreeMayaOnceEnteringAnOwnLinkedAreaAndOnlyForItsOwnSatellite(): void
+    public function testP093GivesTwoMayaOnceEnteringAnOwnLinkedAreaAndOnlyForItsOwnSatellite(): void
     {
         $game = $this->game();
         $sat = $this->sat($game, self::P1, SatelliteShape::Hammer);
@@ -605,12 +605,12 @@ final class E2EffectsTest extends TestCase
 
         // 印刷は「起動」（各ラウンド 1 回）。追加移動で 2 回目の突入があっても、1 回だけ働く
         $this->open($game, 'O1', [$this->entered($sat, 5, 'A', 'A'), $this->entered($sat, 6, 'A', 'B')]);
-        $this->assertSame(13, $game->maya[self::P1]);
+        $this->assertSame(12, $game->maya[self::P1]);
         $this->assertSame(['P:93' => true], $game->used);
 
         $game->used = [];
         $this->open($game, 'O1', [$this->entered($sat, 6, 'A', 'B')]);
-        $this->assertSame(16, $game->maya[self::P1]);
+        $this->assertSame(14, $game->maya[self::P1]);
     }
 
     // ---- 企画: P075・R012・R013 と連鎖 ----

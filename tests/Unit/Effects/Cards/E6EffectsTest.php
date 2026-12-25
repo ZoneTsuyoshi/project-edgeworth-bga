@@ -244,12 +244,12 @@ final class E6EffectsTest extends TestCase
         }
     }
 
-    // ---- P056・P057 広域送信機 ----
+    // ---- P057・P056 広域送信機 ----
 
-    public function testP056LinksTheAreaAheadOfTheSatellite(): void
+    public function testP057LinksTheAreaAheadOfTheSatellite(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056']);              // 前方 = 北東 (5,1) = 14
+        $sat = $f->active(26, Direction::NE, ['P057']);              // 前方 = 北東 (5,1) = 14
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $q = $this->ask($engine->questionsFor(self::P1), 'forward_wide_area_transmitter');
@@ -261,29 +261,29 @@ final class E6EffectsTest extends TestCase
         $this->assertSame(10, LinkCost::fromArray($link->cost)->total());
     }
 
-    public function testP056DoesNotCountTheReflectedAreaAsAhead(): void
+    public function testP057DoesNotCountTheReflectedAreaAsAhead(): void
     {
         // FAQ 行 26・27 / T12: ボード最上部の段で上向きの衛星の前方は反射後の区域ではない
         $f = new E6Fixture(60);
-        $sat = $f->active(2, Direction::NE, ['P056']);               // 行 0 で右上向き: 前方は盤面の外
+        $sat = $f->active(2, Direction::NE, ['P057']);               // 行 0 で右上向き: 前方は盤面の外
         $this->assertSame([], $f->engine()->openWindow('KE', [$this->linked(self::P1, $sat, 2)])->playersNeedingInput);
     }
 
-    public function testP056WrapsAroundTheLeftAndRightEdges(): void
+    public function testP057WrapsAroundTheLeftAndRightEdges(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(23, Direction::NE, ['P056']);              // (23,1) の前方は (24,0) = 左端 (0,0) の区域 0
+        $sat = $f->active(23, Direction::NE, ['P057']);              // (23,1) の前方は (24,0) = 左端 (0,0) の区域 0
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 23)]);
         $this->use($engine, 'forward_wide_area_transmitter');
         $this->assertSame(0, $engine->barrier()->stagedLinks[0]->cell);
     }
 
-    public function testP057LinksTheAreaBehindAndAddsTheExtendedTargets(): void
+    public function testP056LinksTheAreaBehindAndAddsTheExtendedTargets(): void
     {
         // FAQ 行 25: 後方の区域に加え、対象を広げる効果（P052）の区域も選べる
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P057']);              // 後方 = 南西 (3,3) = 37
+        $sat = $f->active(26, Direction::NE, ['P056']);              // 後方 = 南西 (3,3) = 37
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $this->assertSame([], $this->ask($engine->questionsFor(self::P1), 'rear_wide_area_transmitter')->fields);
@@ -291,7 +291,7 @@ final class E6EffectsTest extends TestCase
         $this->assertSame(37, $engine->barrier()->stagedLinks[0]->cell);
 
         $g = new E6Fixture(60);
-        $sat = $g->active(26, Direction::NE, ['P057', 'P052']);
+        $sat = $g->active(26, Direction::NE, ['P056', 'P052']);
         $engine = $g->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $q = $this->ask($engine->questionsFor(self::P1), 'rear_wide_area_transmitter');
@@ -441,11 +441,11 @@ final class E6EffectsTest extends TestCase
         $this->assertSame([5, [['to' => self::P2, 'amount' => 3]], 8], [$cost->areaCost, $cost->pioneer, $cost->total()]);
     }
 
-    public function testChainOfFaq29P076ThenP048TurnsThenP037Draws(): void
+    public function testChainOfFaq29P076ThenP049TurnsThenP037Draws(): void
     {
-        // T13 / FAQ 行 29: P076 の通信確立 → P048 の転回 → P037 の 1 枚ドロー。このドローは企画の枚数ではないので P067 の +1 は効かない
+        // T13 / FAQ 行 29: P076 の通信確立 → P049 の転回 → P037 の 1 枚ドロー。このドローは企画の枚数ではないので P067 の +1 は効かない
         $f = new E6Fixture(60);
-        $a = $f->active(26, Direction::NE, ['P076', 'P048', 'P037', 'P067']);
+        $a = $f->active(26, Direction::NE, ['P076', 'P049', 'P037', 'P067']);
         $f->game->hand[self::P1] = [10, 13];
         $f->game->deck = [101, 102, 103];
         $engine = $f->engine();
@@ -552,7 +552,7 @@ final class E6EffectsTest extends TestCase
         // 作者回答 2026-10-20: 割引が区域コストを超えたら余りを先駆コストから引く。払う相手が複数いれば席順
         $f = new E6Fixture(60);
         $f->game->player(3, 60);
-        $sat = $f->active(26, Direction::NE, ['P056'], 4);               // 前方 14
+        $sat = $f->active(26, Direction::NE, ['P057'], 4);               // 前方 14
         $f->game->setSatelliteKey($sat, 'scallop_ganymede');             // 陸で -3
         $f->game->linkedCells[self::P2] = [14];
         $f->game->linkedCells[3] = [14];
@@ -568,7 +568,7 @@ final class E6EffectsTest extends TestCase
     public function testP055WaivesThePioneerCostOfTheEffectLinkToo(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P055']);
+        $sat = $f->active(26, Direction::NE, ['P057', 'P055']);
         $f->game->linkedCells[self::P2] = [14];
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
@@ -583,7 +583,7 @@ final class E6EffectsTest extends TestCase
     public function testStagedLinksReserveMayaAndAreasWithinTheSameWindow(): void
     {
         $f = new E6Fixture(12);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P057'], 4);      // 前方 14、後方 37（それぞれ 10 マヤ）
+        $sat = $f->active(26, Direction::NE, ['P057', 'P056'], 4);      // 前方 14、後方 37（それぞれ 10 マヤ）
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $this->use($engine, 'forward_wide_area_transmitter');
@@ -595,7 +595,7 @@ final class E6EffectsTest extends TestCase
     public function testSecondStagedLinkIsAllowedWhenTheMayaCoversBothAndTheAreaDiffers(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P057'], 4);
+        $sat = $f->active(26, Direction::NE, ['P057', 'P056'], 4);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $this->use($engine, 'forward_wide_area_transmitter');
@@ -607,12 +607,12 @@ final class E6EffectsTest extends TestCase
     public function testNoLinkIsPossibleOnceAllSixteenCubesAreUsed(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056']);
+        $sat = $f->active(26, Direction::NE, ['P057']);
         $f->game->linkedCells[self::P1] = [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55];
         $this->assertSame([], $f->engine()->openWindow('KE', [$this->linked(self::P1, $sat, 26)])->playersNeedingInput);
 
         $g = new E6Fixture(60);
-        $sat = $g->active(26, Direction::NE, ['P056', 'P057']);
+        $sat = $g->active(26, Direction::NE, ['P057', 'P056']);
         $g->game->linkedCells[self::P1] = [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54];   // 残り 1 個
         $engine = $g->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
@@ -629,8 +629,8 @@ final class E6EffectsTest extends TestCase
         // 世代 1 でコミットされた P1・P2 のキューブに先駆コスト 3 ずつ
         $f = new E6Fixture(60);
         $f->game->player(3, 60);
-        $s1 = $f->active(26, Direction::NE, ['P056']);
-        $s2 = $f->active(27, Direction::SE, ['P057'], 4, 0, self::P2);
+        $s1 = $f->active(26, Direction::NE, ['P057']);
+        $s2 = $f->active(27, Direction::SE, ['P056'], 4, 0, self::P2);
         $s3 = $f->active(13, Direction::SE, ['P047', 'P060'], 4, 0, 3);
         $engine = $f->engine();
 
@@ -670,21 +670,21 @@ final class E6EffectsTest extends TestCase
 
     public function testNewLinkEventsReactAgainEveryGenerationAndDuplicateActivatedEffectsAreNotQueued(): void
     {
-        // 007 未確定 8: 効果による通信確立も「通信確立したとき」を再び発動する（P049 は常時なので世代ごとに働く）。
-        // N-9: 保留中の同じ宿主の起動効果（P048）は世代 1 の LINKED で重複させない
+        // 007 未確定 8: 効果による通信確立も「通信確立したとき」を再び発動する（P048 は常時なので世代ごとに働く）。
+        // N-9: 保留中の同じ宿主の起動効果（P049）は世代 1 の LINKED で重複させない
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P049', 'P048'], 4, 3);
+        $sat = $f->active(26, Direction::NE, ['P057', 'P048', 'P049'], 4, 3);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
-        $this->assertSame(2, $f->game->fuelUsed[$sat], 'P049: 世代 0 の通信確立で燃料 1 回復');
+        $this->assertSame(2, $f->game->fuelUsed[$sat], 'P048: 世代 0 の通信確立で燃料 1 回復');
 
         $this->use($engine, 'forward_wide_area_transmitter');
         $f->commit($engine, $engine->barrier()->stagedLinks, 1);
         $engine->barrier();
-        $this->assertSame(1, $f->game->fuelUsed[$sat], 'P049: 効果による通信確立（世代 1）でも発動');
+        $this->assertSame(1, $f->game->fuelUsed[$sat], 'P048: 効果による通信確立（世代 1）でも発動');
 
         $entries = array_filter($engine->questionsFor(self::P1), static fn(Question $q): bool => $q->cardKey === 'variable_orbit_unit');
-        $this->assertCount(1, $entries, 'P048 は 1 回だけ');
+        $this->assertCount(1, $entries, 'P049 は 1 回だけ');
         $this->use($engine, 'variable_orbit_unit', ['direction' => 'SW']);
         $this->assertSame([], $engine->questionsFor(self::P1));
         $this->assertTrue($engine->barrier()->canClose());
@@ -692,9 +692,9 @@ final class E6EffectsTest extends TestCase
 
     public function testAPendingActivatedEffectIsNotQueuedTwiceByLaterEventsOfTheSameWindow(): void
     {
-        // N-9: 同じ宿主の起動効果は、保留中なら別のイベントでも重複させない（P048 の ORDER の問いが無駄に出ない）
+        // N-9: 同じ宿主の起動効果は、保留中なら別のイベントでも重複させない（P049 の ORDER の問いが無駄に出ない）
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P048'], 4);
+        $sat = $f->active(26, Direction::NE, ['P049'], 4);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 10), $this->linked(self::P1, $sat, 11)]);
         $entries = array_filter($engine->questionsFor(self::P1), static fn(Question $q): bool => $q->cardKey === 'variable_orbit_unit');
@@ -704,9 +704,9 @@ final class E6EffectsTest extends TestCase
 
     public function testChainOfSpecialLinksStopsBecauseEachActivatedEffectWorksOncePerRound(): void
     {
-        // P056 の通信確立 → 世代 1 の LINKED で P057 が働き、さらに世代 2 では P056 は使用済みで止まる
+        // P057 の通信確立 → 世代 1 の LINKED で P056 が働き、さらに世代 2 では P057 は使用済みで止まる
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P057']);
+        $sat = $f->active(26, Direction::NE, ['P057', 'P056']);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $this->use($engine, 'forward_wide_area_transmitter');
@@ -726,11 +726,11 @@ final class E6EffectsTest extends TestCase
     public function testASkippedEffectStagesNothing(): void
     {
         $f = new E6Fixture(60);
-        $sat = $f->active(26, Direction::NE, ['P056']);
+        $sat = $f->active(26, Direction::NE, ['P057']);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked(self::P1, $sat, 26)]);
         $engine->skipEffect(self::P1, $this->entry($engine, 'forward_wide_area_transmitter'));
         $this->assertTrue($engine->barrier()->canClose());
-        $this->assertArrayNotHasKey('P:56', $f->game->used);
+        $this->assertArrayNotHasKey('P:57', $f->game->used);
     }
 }

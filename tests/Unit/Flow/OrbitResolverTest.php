@@ -53,6 +53,22 @@ final class OrbitResolverTest extends TestCase
         return [$c->x, $c->y, $sat->dir->value];
     }
 
+    /** 燃料庫が減って消費量が容量を超えた衛星（002 追補 2026-12-25）は、燃料切れのまま値を変えず、着陸の対象になる。 */
+    public function testUsedBeyondCapacityStaysAndLands(): void
+    {
+        $sats = [$this->sat(1, 0, 0, Direction::NE, 3, 2), $this->sat(2, 6, 0, Direction::NE, 0, 2)];
+        $mods = new NoOrbitModifiers();
+
+        $after = OrbitResolver::consumeFuel($sats, $mods);
+        $after = OrbitResolver::applyNearMiss($after, OrbitResolver::nearMissIds($after, $mods), $mods);
+
+        self::assertSame(3, $after[0]->fuelUsed);
+        self::assertSame([1], array_column(OrbitResolver::landings($after, $this->board()), 'satId'));
+        self::assertSame(2, FuelMath::afterCapacityChange(3, 2, 2));
+        self::assertSame(4, FuelMath::afterCapacityChange(3, 2, 4));
+        self::assertSame(1, FuelMath::afterCapacityChange(3, 2, 1));
+    }
+
     public function testMovementExamples1To3(): void
     {
         $moved = OrbitResolver::move($this->geometry(), [

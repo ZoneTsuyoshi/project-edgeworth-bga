@@ -417,6 +417,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | `reward_cards` | string[] | 使う褒賞の 2 面（§6.3） | — | setup | 公開 |
 | `end_condition_players` | int[] | 終了条件を満たしたプレイヤー（名声 IX の +3。複数可。009 §3.8） | `[]` | 110 | 公開 |
 | `progress_high_water` | int | ゲーム進行度の単調増加用の最大値（009 §10） | 0 | 20、110 | 内部 |
+| `cards_renumbered` | bool | カード番号を今の定義に合わせ済みか（002 追補 2026-12-25「進行中の卓への影響」）。無ければ、入れ替え前に立てた卓 | true（setup） | setup、`upgradeTableDb` | 内部 |
 
 - ゲームオプション（ボード配置、盤面の大きさ、褒賞、衛星プラン、手札）は `tableOptions` から読む（004 §7）。`board_cols` などの導出値だけを書く。
 - 窓の最中に再読み込み・中断があっても、`window_id`・`window_resume`・`window_gen`・`pool`・`staged_link`・`held_notif`・`window_snapshot` が DB に残るので、同じ窓を続けられる（009 §6.3）。

@@ -41,6 +41,7 @@ use Bga\Games\projectedgeworth\Material\OptionId;
 use Bga\Games\projectedgeworth\Setup\GameOptions;
 use Bga\Games\projectedgeworth\Setup\PublicFame;
 use Bga\Games\projectedgeworth\Setup\ActionPicks;
+use Bga\Games\projectedgeworth\Setup\CardRenumberUpgrade;
 use Bga\Games\projectedgeworth\Setup\GameSetup;
 use Bga\Games\projectedgeworth\Setup\SetupPlayer;
 use Bga\Games\projectedgeworth\Stats\BgaStatStore;
@@ -146,12 +147,16 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /**
-     * DB スキーマの移行。公開前は不要（公開後に dbmodel.sql を変えたときに実装する）。
+     * 進行中の卓の DB の移行。$from_version はその卓を最後に動かした版（YYMMDDHHMM の数）。
+     * スキーマは変えていないので、今はカード番号の入れ替え（002 追補 2026-12-25）だけ。
      *
      * @param int $from_version
      */
     public function upgradeTableDb($from_version)
     {
+        (new CardRenumberUpgrade($this->peDatabase, $this->peGlobals, function (string $sql): void {
+            self::applyDbUpgradeToAllDB($sql);
+        }))->run((int) $from_version);
     }
 
     /**
@@ -252,5 +257,22 @@ class Game extends \Bga\GameFramework\Table
             throw new \Bga\GameFramework\SystemException('No current state');
         }
         $this->gamestate->runStateClassZombie($state, $playerId);
+    }
+
+    /**
+     * デバッグ用: この卓を最後に動かした版の番号を書き換える。次に画面を読み込むと、フレームワークが upgradeTableDb() を呼ぶ
+     * （公式文書 Post-release phase「Updating the database schema」の試し方と同じ。`global` の 300 番）。
+     */
+    public function debug_setTableVersion(int $version = CardRenumberUpgrade::LAST_OLD_VERSION)
+    {
+        $this->peDatabase->execute("UPDATE `global` SET `global_value` = $version WHERE `global_id` = 300");
+    }
+
+    /**
+     * デバッグ用: 進行中の卓の移行を直接呼ぶ。新しいコードで立てた卓には入れ替え済みの印があるので、何も変わらない。
+     */
+    public function debug_upgradeTableDb(int $fromVersion = CardRenumberUpgrade::LAST_OLD_VERSION)
+    {
+        $this->upgradeTableDb($fromVersion);
     }
 }

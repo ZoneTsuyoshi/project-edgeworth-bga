@@ -82,7 +82,7 @@ final class CardEffectsE4
             // 転回（R08）。向きは 6 方向から選ぶ。新しい TURNED を起こす
             // P044 編隊同期装置: 自分の他の衛星が転回したとき、この衛星は転回してもよい（011 §6-4: 転回先は ALL_SATS として扱う）
             self::task('formation_sync_unit', Hook::Turned, true, PartId::TurnSatellite, ['target' => 'THIS'], null, [$other], [new ResourceTouch($dir, $all)]),
-            // P048 可変軌道装置: この衛星が通信確立したとき、転回してもよい
+            // P049 可変軌道装置: この衛星が通信確立したとき、転回してもよい
             self::task('variable_orbit_unit', Hook::Linked, true, PartId::TurnSatellite, ['target' => 'THIS'], null, [$this_], [new ResourceTouch($dir, $host)]),
             // P090 ギムバル制御: この衛星が地域間を移動したとき、転回してもよい
             self::task('gimbal_control', Hook::OrbitEntered, true, PartId::TurnSatellite, ['target' => 'THIS'], null, [$this_, $moved], [new ResourceTouch($dir, $host)]),
