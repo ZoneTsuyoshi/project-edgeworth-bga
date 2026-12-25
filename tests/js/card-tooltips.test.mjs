@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { buildCsv } from '../../scripts/build-translations-ja.mjs';
+import { buildCsv, toJaMarks } from '../../scripts/build-translations-ja.mjs';
 import { readTooltipSpec } from '../../scripts/lib/tooltip-spec.mjs';
 import { CARD_INFO } from '../../src/modules/js/cards/card-info.js';
 import { CARD_NOTES, NOTES, noteTexts } from '../../src/modules/js/cards/card-notes.js';
 import { cardTextHtml, effectTextHtml } from '../../src/modules/js/cards/card-text.js';
 import { SPRITES } from '../../src/modules/js/cards/sprites.js';
+import { SYMBOLS } from '../../src/modules/js/cards/text-symbols.js';
 
 globalThis._ ??= (/** @type {string} */ s) => s;
 
@@ -125,3 +126,31 @@ test('翻訳の対応表に、欄の語と注記の日本語が出る', () => {
     assert.ok(csv.includes(`${quote(row.en)},${quote(row.ja)},`), row.en);
   }
 });
+
+/** CSV を行と欄に分ける（引用符の中のカンマ・改行・"" に対応） */
+function parseCsv(/** @type {string} */ source) {
+  const rows = [];
+  let row = [];
+  for (const m of source.matchAll(/("(?:[^"]|"")*"|[^",\n]*)([,\n])/g)) {
+    row.push(m[1].startsWith('"') ? m[1].slice(1, -1).replaceAll('""', '"') : m[1]);
+    if (m[2] === '\n') {
+      rows.push(row);
+      row = [];
+    }
+  }
+  return rows;
+}
+
+test('翻訳の対応表の日本語の印は、画面がアイコンに置き換える英語の印だけ', () => {
+  const rows = parseCsv(buildCsv()).slice(1);
+  for (const [en, ja] of rows) {
+    for (const [mark, name] of ja.matchAll(/\[([^\]]*)\]/g)) {
+      assert.ok(Object.hasOwn(SYMBOLS, name.toLowerCase()), `${mark}: ${en}`);
+    }
+  }
+  const row = (/** @type {string} */ card) => rows.find(([, , cards, kind]) => cards === card && kind === 'Project card effect')?.[1];
+  assert.equal(row('P003'), '他のどのプレイヤーともアクション選択が被らなければ+2[Maya]');
+  assert.equal(row('P010'), 'この衛星への配備コスト-2');
+  assert.throws(() => toJaMarks('+1[名声]'), /\[名声\]/);
+});
+

@@ -340,10 +340,12 @@ final class DbGame implements GameView, GameMutator
     public function setFuelUsed(int $satelliteId, int $used): void
     {
         $sat = $this->s()->satellites->get($satelliteId);
-        if (!$sat->isActive()) {
+        if (!$sat->isActive() || $used === $sat->fuelUsed) {
             return;
         }
-        $this->writeFuel($sat, $used, $this->s()->fuelCapacity($satelliteId));
+        // 合わせ直しは燃料の消費・回復ではないので 'fuel'（N19・統計）は積まない。画面には 'sat'（N29）で届く
+        $this->s()->satellites->addFuelUsed($sat->id, $used - $sat->fuelUsed, $this->s()->fuelCapacity($satelliteId));
+        $this->note(['t' => 'sat', 'sat' => $sat->id]);
     }
 
     public function moveSatellite(int $satelliteId, int $cell, Direction $direction): void

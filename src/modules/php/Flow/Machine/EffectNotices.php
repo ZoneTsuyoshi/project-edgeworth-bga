@@ -124,7 +124,7 @@ final class EffectNotices
         }
         foreach (array_keys($touched) as $satId) {
             $sat = $services->satellites->get($satId);
-            $held[] = $n->satelliteChanged($sat, $services->cards->deployedIds($satId));
+            $held[] = $n->satelliteChanged($sat, $services->cards->deployedIds($satId), $services->fuelCapacity($satId));
         }
 
         return ['held' => array_values(array_filter($held, static fn(?Notice $x): bool => $x !== null)), 'private' => $private];
