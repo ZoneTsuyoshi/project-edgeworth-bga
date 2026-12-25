@@ -75,6 +75,7 @@ final class PublicView
         $view = [
             'round' => $globals->roundNo(),
             'phase' => $globals->flowPhase()->value,
+            'actionPicks' => $this->ctx->actionPicks,
             'basePlayer' => $globals->basePlayer(),
             'board' => $this->board(),
             'rewards' => $globals->rewardCards(),

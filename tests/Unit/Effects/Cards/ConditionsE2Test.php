@@ -50,6 +50,23 @@ final class ConditionsE2Test extends TestCase
         $this->assertFalse($condition->holds(new EffectCondition(ConditionId::NoActionOverlap), $this->context(['choices' => [2 => 2]])), '自分の選択が無ければ成立しない');
     }
 
+    /** 仕様書 019 §5: 2 枚ずつ選ぶときは、自分の 1 枚でも相手の 1 枚と被れば成立しない */
+    public function testNoActionOverlapComparesLists(): void
+    {
+        $condition = new NoActionOverlapCondition();
+        $effect = new EffectCondition(ConditionId::NoActionOverlap);
+        $holds = fn(array $choices): bool => $condition->holds($effect, $this->context(['choices' => $choices]));
+
+        $this->assertTrue($holds([1 => [1, 2], 2 => [3, 4]]), '被りなし');
+        $this->assertFalse($holds([1 => [1, 2], 2 => [2, 3]]), '2 枚目が被る');
+        $this->assertFalse($holds([1 => [1, 2], 2 => [1, 3]]), '1 枚目が被る');
+        $this->assertFalse($holds([1 => [1, 2], 2 => [1, 2]]), '2 枚とも被る');
+        $this->assertTrue($holds([1 => [2, 3], 2 => [1]]), '相手が 1 枚（zombie）で被りなし');
+        $this->assertFalse($holds([1 => [1, 3], 2 => [1]]), '相手が 1 枚（zombie）で被る');
+        $this->assertFalse($holds([1 => [1], 2 => [1, 4]]), '自分が 1 枚で被る');
+        $this->assertFalse($holds([2 => [1, 4]]), '自分の選択が無ければ成立しない');
+    }
+
     public function testRegionChanged(): void
     {
         $condition = new RegionChangedCondition();

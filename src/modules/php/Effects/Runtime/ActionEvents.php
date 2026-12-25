@@ -103,7 +103,7 @@ final class ActionEvents
     /**
      * 公開（23）。全員の選択（`PLANNING_REVEAL`。プレイヤーなし = 全員のプールへ）。
      *
-     * @param array<int, int> $choices プレイヤー ID => アクション番号
+     * @param array<int, list<int>> $choices プレイヤー ID => 選んだアクション番号の一覧
      */
     public static function reveal(array $choices): GameEvent
     {

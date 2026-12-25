@@ -107,13 +107,28 @@ final class ChoiceArgs
         return match ($flow->stateId) {
             StateId::SETUP_MULLIGAN => ['hand' => $hand],
             StateId::SETUP_DRAFT_PICK => $sell + ['pack' => $services->cards->idsIn(CardLocation::Pack, $playerId)],
-            StateId::PLANNING_PLOT => ['selectable' => $phases->planning()->selectable($playerId)],
+            StateId::PLANNING_PLOT => $this->planning($playerId),
             StateId::DEPLOY_MAIN_CHOOSE => $sell + $this->deploy($playerId),
             StateId::LAUNCH_MAIN_CHOOSE, StateId::LAUNCH_BONUS_CHOOSE => $sell + $this->launch($playerId, $flow->mode),
             StateId::LINK_MAIN_CHOOSE, StateId::LINK_BONUS_CHOOSE => $sell + $this->link($playerId, $flow->mode),
             StateId::PROPOSAL_KEEP_CHOOSE => $this->proposal($playerId, $hand) + ['sellValue' => $services->selling->price($playerId), 'hand' => $hand],
             default => [],
         };
+    }
+
+    /**
+     * 計画（22）の候補。2 枚ずつ選ぶとき（仕様書 019）だけ、横向きのまま選べるカード（1 枚まで）を `reusable` に足す。
+     *
+     * @return array<string, list<int>>
+     */
+    private function planning(int $playerId): array
+    {
+        $planning = $this->ctx->phases->planning();
+        $args = ['selectable' => $planning->selectable($playerId)];
+        if ($this->ctx->actionPicks === 2) {
+            $args['reusable'] = $planning->reusable($playerId);
+        }
+        return $args;
     }
 
     /**

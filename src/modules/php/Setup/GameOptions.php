@@ -30,6 +30,7 @@ final readonly class GameOptions
         public SatellitePlanOption $satellitePlan = SatellitePlanOption::Moon,
         public StartingHand $startingHand = StartingHand::None,
         public PublicFame $publicFame = PublicFame::Hidden,
+        public ActionPicks $actionPicks = ActionPicks::One,
     ) {
         if (!in_array($boardCount, self::BOARD_COUNT_BY_SIZE, true)) {
             throw new \InvalidArgumentException("boardCount must be 2..4: {$boardCount}");
@@ -64,6 +65,11 @@ final readonly class GameOptions
         $plan = $get(OptionId::SATELLITE_PLAN) ?? 1;
         $hand = $get(OptionId::STARTING_HAND) ?? 1;
         $publicFame = $get(OptionId::PUBLIC_FAME) ?? 1;
+        $picks = $get(OptionId::ACTION_CARDS) ?? 1;
+        $actionPicks = ActionPicks::tryFrom($picks) ?? throw new \InvalidArgumentException("Unknown action cards option: {$picks}");
+        if ($actionPicks === ActionPicks::Two && $playerCount !== 2) {
+            throw new \InvalidArgumentException("2 action cards each are not available for {$playerCount} players");
+        }
         return new self(
             $face,
             $placement,
@@ -72,6 +78,7 @@ final readonly class GameOptions
             SatellitePlanOption::tryFrom($plan) ?? throw new \InvalidArgumentException("Unknown satellite plan option: {$plan}"),
             StartingHand::tryFrom($hand) ?? throw new \InvalidArgumentException("Unsupported starting hand option: {$hand}"),
             PublicFame::tryFrom($publicFame) ?? throw new \InvalidArgumentException("Unknown public fame option: {$publicFame}"),
+            $actionPicks,
         );
     }
 }

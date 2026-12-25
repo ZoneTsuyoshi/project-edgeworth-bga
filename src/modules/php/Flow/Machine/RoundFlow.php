@@ -109,7 +109,8 @@ final class RoundFlow
         $notices = (new OutcomeNotices($this->ctx))->reveal($result);
         $choices = [];
         foreach ($result->outcomes as $outcome) {
-            $choices[$outcome->playerId] = (int) $outcome->details['action'];
+            // 2 枚ずつ選ぶとき（仕様書 019）は 1 人に 2 件ある
+            $choices[$outcome->playerId][] = (int) $outcome->details['action'];
         }
         $this->ctx->record(ActionEvents::reveal($choices));
         if ($this->ctx->gate->needsWindow('PL2')) {

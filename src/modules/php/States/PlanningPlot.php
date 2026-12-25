@@ -18,7 +18,7 @@ use Bga\Games\projectedgeworth\Game;
 
 /**
  * 全員が手札のアクションカード（横向きを除く）を 1 枚同時に選ぶ（009 §3.4、001 §6-1）。共通パターン（全員確定まで選び直し可。Q-09）。
- * zombie は I 予算発行。
+ * 2 人用オプションルール（仕様書 019）では 2 枚選び、横向きのカードも 1 枚まで選べる。zombie は I 予算発行の 1 枚。
  */
 class PlanningPlot extends ChooseState
 {
@@ -35,9 +35,16 @@ class PlanningPlot extends ChooseState
 
     #[PossibleAction]
     #[CheckAction(false)]
-    public function actConfirmPlot(int $actionNo): void
+    public function actConfirmPlot(int $actionNo, ?int $secondActionNo = null): void
     {
-        $this->peConfirm((int) $this->game->getCurrentPlayerId(), ['action' => $actionNo]);
+        if ($secondActionNo === null) {
+            $data = ['action' => $actionNo];
+        } else {
+            $numbers = [$actionNo, $secondActionNo];
+            sort($numbers);
+            $data = ['actions' => $numbers];
+        }
+        $this->peConfirm((int) $this->game->getCurrentPlayerId(), $data);
     }
 
     /**
