@@ -28,6 +28,7 @@ use Bga\Games\projectedgeworth\Setup\GameOptions;
 use Bga\Games\projectedgeworth\Setup\GameSetup;
 use Bga\Games\projectedgeworth\Setup\LaunchPadPlacement;
 use Bga\Games\projectedgeworth\Setup\SetupPlayer;
+use Bga\Games\projectedgeworth\Setup\UnusableProjectCards;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ProjectEdgeworthTests\Support\ArrayGlobals;
 use ProjectEdgeworthTests\Support\SeededRandom;
@@ -267,6 +268,64 @@ final class GameSetupTest extends SetupTestCase
         $this->runSetup(3, [], 9);
         foreach ($this->players as $p) {
             $this->assertSame($pack[$p->id], (new ProjectCardRepository($this->db, new SeededRandom(0)))->idsIn(CardLocation::Hand, $p->id));
+        }
+    }
+
+    /** FAQ 行 114（作者回答 2026-12-25）: 盤面に地域がないカードは、配る前に抜く */
+    /** @return array<string, array{int, int}> 人数, 盤面の大きさの値（4 人は 2x4 だけなので抜くカードがない） */
+    public static function shrunkBoards(): array
+    {
+        return ['2 players 2x2' => [2, 3], '2 players 2x3' => [2, 2], '3 players 2x3' => [3, 2]];
+    }
+
+    #[DataProvider('shrunkBoards')]
+    public function testCardsForRegionsOffTheBoardAreRemovedBeforeDealing(int $count, int $size): void
+    {
+        $seedsWithRemoval = 0;
+        foreach ([1 => CardLocation::Hand, 3 => CardLocation::Pack] as $startingHand => $into) {
+            for ($seed = 1; $seed <= 20; $seed++) {
+                // Random w/ Flip
+                $layout = $this->runSetup($count, [100 => 3, 101 => $size, 104 => $startingHand], $seed);
+                $cards = new ProjectCardRepository($this->db, new SeededRandom(0));
+                $expected = UnusableProjectCards::forLayout($layout);
+                $seedsWithRemoval += $expected === [] ? 0 : 1;
+
+                $this->assertSame($expected, $cards->idsIn(CardLocation::Removed));
+                $this->assertSame(99 - count($expected) - 5 * $count, $cards->countIn(CardLocation::Deck));
+                foreach ($this->players as $p) {
+                    $this->assertSame(5, $cards->countIn($into, $p->id));
+                    $this->assertSame([], array_intersect($expected, $cards->idsIn($into, $p->id)));
+                }
+                $this->assertSame(99, (int) $this->db->value('SELECT COUNT(*) FROM `project_card`'));
+            }
+        }
+        $this->assertGreaterThan(0, $seedsWithRemoval, '抜くカードがある盤面を含むこと');
+    }
+
+    public function testRemovedCardsNeverComeBackByReshufflingTheDiscardPile(): void
+    {
+        $seed = $this->seedWithRemovedCards();
+        $this->runSetup(2, [100 => 3, 101 => 3], $seed);
+        $cards = new ProjectCardRepository($this->db, new SeededRandom(0));
+        $removed = $cards->idsIn(CardLocation::Removed);
+        $deck = $cards->countIn(CardLocation::Deck);
+        $player = $this->players[0]->id;
+
+        // 山札を使い切って捨て札にし、切り直してから全部引く
+        $cards->discard($cards->drawTop($player, $deck));
+        $this->assertSame(0, $cards->countIn(CardLocation::Deck));
+        $drawn = $cards->drawTop($player, 99);
+
+        $this->assertCount($deck, $drawn);
+        $this->assertSame([], array_intersect($removed, $drawn));
+        $this->assertSame($removed, $cards->idsIn(CardLocation::Removed));
+    }
+
+    public function testEarthLayoutsRemoveNoCards(): void
+    {
+        foreach ([1, 2, 3] as $size) {
+            $this->runSetup(2, [101 => $size]);
+            $this->assertSame(0, (new ProjectCardRepository($this->db, new SeededRandom(0)))->countIn(CardLocation::Removed));
         }
     }
 

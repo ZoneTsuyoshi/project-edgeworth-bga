@@ -187,6 +187,19 @@ final class ProjectCardRepository
     }
 
     /**
+     * 山札のカードをこのゲームから抜く（setupNewGame 用。行は消さない）。残る山札の順は変わらない。
+     *
+     * @param list<int> $ids
+     */
+    public function removeFromGame(array $ids): void
+    {
+        $this->assertOwned($ids, CardLocation::Deck, 0);
+        foreach ($ids as $id) {
+            $this->place($id, CardLocation::Removed, 0, $this->nextOrder(CardLocation::Removed, 0));
+        }
+    }
+
+    /**
      * 山札全体をシャッフルし、card_order を 0〜n−1 に書き直す。結果の順序は誰にも送らない。
      */
     public function shuffleDeck(): void

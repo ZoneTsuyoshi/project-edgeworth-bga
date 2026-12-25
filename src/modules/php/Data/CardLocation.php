@@ -26,4 +26,6 @@ enum CardLocation: string
     case Pack = 'pack';
     /** 衛星に配備されたカード。location_arg = sat_id、order = 配備の段（1〜4） */
     case Satellite = 'satellite';
+    /** このゲームでは使わないカード（盤面にない地域のカード。FAQ 行 114）。戻らない */
+    case Removed = 'removed';
 }

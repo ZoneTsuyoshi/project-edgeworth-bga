@@ -36,7 +36,9 @@ class SetupLaunchPadNext extends GameState
 
     public function onEnteringState(): string
     {
-        $next = $this->game->peMachine()->setup()->nextPlacer();
+        $setup = $this->game->peMachine()->setup();
+        $this->game->peSend($setup->removedCardNotices());
+        $next = $setup->nextPlacer();
         if ($next === null) {
             return 'done';
         }

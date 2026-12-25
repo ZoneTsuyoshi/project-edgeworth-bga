@@ -87,6 +87,8 @@ final class GameSetup
 
         // 手順 1: 地域ボードの配置
         $layout = $this->setUpBoard($options);
+        // 盤面にない地域のカードは、配る前に抜く（FAQ 行 114）。ログは最初の状態 10 で出す
+        $this->projectCards->removeFromGame(UnusableProjectCards::forLayout($layout));
 
         // 手順 5: 褒賞カード 2 枚
         $this->globals->setRewardCards(RewardSelector::select($options->rewardSelection, $options->boardFace, $this->rng));

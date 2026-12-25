@@ -35,6 +35,22 @@ final class SetupFlow
     }
 
     /**
+     * 10: 盤面にない地域のため抜いたカードを全員に知らせる。発射拠点がまだ 1 つもないとき（最初の 10）だけ。
+     *
+     * @return list<Notice>
+     */
+    public function removedCardNotices(): array
+    {
+        if ($this->ctx->services->players->padCells() !== []) {
+            return [];
+        }
+        return array_map(
+            $this->ctx->notices->cardRemoved(...),
+            $this->ctx->services->cards->idsIn(CardLocation::Removed),
+        );
+    }
+
+    /**
      * 11: 空いている陸系の区域（区域 ID の昇順）。公開情報。
      *
      * @return list<int>

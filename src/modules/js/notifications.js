@@ -60,6 +60,9 @@ const PHASE_BY_NUMBER = { 1: 'BUDGET', 2: 'DEPLOY', 3: 'LAUNCH_TURN', 4: 'LINK',
 
 /** @type {Record<string, NotifHandler>} */
 export const HANDLERS = {
+  // N41: 盤面にない地域のため抜いたカード。ログだけ（山札の枚数は入場時のデータに反映済み）
+  cardRemoved() {},
+
   // N1: 発射拠点のコマを区域に置く
   launchBasePlaced(view, a) {
     const p = view.m.players[int(a.player_id)];

@@ -51,6 +51,16 @@ final class Notices
         ]);
     }
 
+    /** N41: 盤面にない地域のため、このゲームでは使わないカード（FAQ 行 114） */
+    public function cardRemoved(int $card): Notice
+    {
+        return new Notice('cardRemoved', clienttranslate('${card_name} is removed from the game (its regions are not on this board)'), [
+            'card' => $card,
+            'card_name' => self::cardName($card),
+            'i18n' => ['card_name'],
+        ]);
+    }
+
     /** N2: 内容は載せない */
     public function choiceMarked(int $playerId, int $stateId): Notice
     {
