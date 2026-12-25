@@ -461,7 +461,7 @@ export function moveCard(assignment, card, sat, sats) {
 
 /**
  * カードを選んだあと、置き先として押せる衛星。いっぱい（4 枚）の衛星は選べない（今そこにある自分自身は選べる）。
- * 配備できない衛星など、サーバーだけが知る制約は最終検証で弾かれる。
+ * 付け替えは配備ではないので、配備できない衛星（P033）も選べる（FAQ 行 55・102）。
  * @param {Record<string, any>} assignment
  * @param {number} card
  * @param {number[]} sats

@@ -181,14 +181,17 @@ final class LinkPhaseTest extends ActionTestCase
         $this->assertSame(0, $link->cost(103, $sat, $sea)->total());
     }
 
-    public function testSpecialLinkAddsFiveAfterTheFloor(): void
+    /** 割引は特殊コストを含めた合計から引く（FAQ 行 74・206。作者回答 2026-12-25） */
+    public function testSpecialLinkAddsFiveAndTheReductionReachesIt(): void
     {
         $sea = $this->cellOf(AreaType::SEA);
         $sat = $this->phases->services()->satellites->get($this->place(101, 0, $sea));
         $link = $this->phases->link();
         $this->assertSame(7, $link->cost(101, $sat, $sea, true)->total());
+        $this->hooks->linkReduction = 3;
+        $this->assertSame(4, $link->cost(101, $sat, $sea, true)->total());
         $this->hooks->linkReduction = 99;
-        $this->assertSame(5, $link->cost(101, $sat, $sea, true)->total());
+        $this->assertSame(0, $link->cost(101, $sat, $sea, true)->total());
         $this->assertSame(0, $link->cost(101, $sat, $sea)->total());
     }
 

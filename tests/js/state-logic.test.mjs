@@ -220,7 +220,7 @@ test('打ち上げ / 転回: 候補、向き、送信する引数', () => {
   assert.equal(launchState(launchable[1], funds(100)).usable, false);
   assert.equal(launchState(launchable[2], funds(8)).pay.kind, 'sell');
   assert.equal(launchQuote(launchable[2], ['P:36'], funds(8)).cost, 14);
-  const turnable = parseTurnable([{ satId: 11, dir: 'NE', blocked: null, selectable: true }, { satId: 12, dir: null, blocked: 'no_inactive_satellite', selectable: false }]);
+  const turnable = parseTurnable([{ satId: 11, dir: 'NE', blocked: null, selectable: true }, { satId: 12, dir: null, blocked: 'forbidden', selectable: false }]);
   assert.equal(turnable[0].dir, 'NE');
   const pay = payState(10, funds(12));
   assert.equal(validateLaunch({ op: 'launch', satId: 13, dir: null, sell: [] }, { pay, canBudget: false }).reason, 'needDirection');

@@ -70,8 +70,6 @@ export function launchBlockedText(blocked) {
  */
 export function turnBlockedText(blocked) {
     switch (blocked) {
-        case 'no_inactive_satellite':
-            return _('No inactive satellite to place');
         case 'forbidden':
             return _('This satellite cannot be turned');
         default:

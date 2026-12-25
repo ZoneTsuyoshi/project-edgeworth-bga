@@ -15,6 +15,7 @@ use Bga\Games\projectedgeworth\Material\SatelliteColor;
 use Bga\Games\projectedgeworth\Setup\GameOptions;
 use Bga\Games\projectedgeworth\Setup\GameSetup;
 use Bga\Games\projectedgeworth\Setup\SetupPlayer;
+use Bga\Games\projectedgeworth\Setup\UnusableProjectCards;
 use ProjectEdgeworthTests\Support\ArrayGlobals;
 use ProjectEdgeworthTests\Support\DatabaseTestCase;
 use ProjectEdgeworthTests\Support\Schema;
@@ -47,6 +48,17 @@ abstract class SetupTestCase extends DatabaseTestCase
         $this->globals = new GlobalValues(new ArrayGlobals());
         $options = GameOptions::fromTableOptions($playerCount, static fn(int $id): ?int => $optionValues[$id] ?? null);
         return (new GameSetup($this->db, $this->globals, new SeededRandom($seed)))->run($this->players, $options);
+    }
+
+    /** 2x2 の Random w/ Flip で、抜くカードがある盤面になる種を返す */
+    protected function seedWithRemovedCards(): int
+    {
+        for ($seed = 1; $seed <= 100; $seed++) {
+            if (UnusableProjectCards::forLayout($this->runSetup(2, [100 => 3, 101 => 3], $seed)) !== []) {
+                return $seed;
+            }
+        }
+        throw new \LogicException('no seed with removed cards');
     }
 
     /**

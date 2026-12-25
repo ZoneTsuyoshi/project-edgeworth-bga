@@ -16,9 +16,9 @@ use Bga\Games\projectedgeworth\Board\BoardLayout;
 /**
  * 通信確立コストの内訳（001 §7-5、007 §5-4）。
  *
- * 区域コスト（陸 5・海 2、岩礁の割引後）+ 先駆コスト（既にキューブ・発射拠点のある他プレイヤー 1 人につき 3）から
- * 効果による修正を引いて下限 0（区域コストから先に引き、足りなければ先駆コストから。007 未確定 7 の暫定）。
- * 特殊通信確立は、下限 0 を適用した後に特殊コスト 5 を足す（FAQ 行 74）。
+ * 区域コスト（陸 5・海 2、岩礁の割引後）+ 先駆コスト（既にキューブ・発射拠点のある他プレイヤー 1 人につき 3）
+ * + 特殊通信確立なら特殊コスト 5 の合計から、効果による修正を引いて下限 0。引く順は区域コスト → 先駆コスト（席順）→ 特殊コスト
+ * （区域 → 先駆は作者回答 2026-10-20、007 未確定 7。特殊コストからも引けるのは作者回答 2026-12-25、FAQ 行 74・206）。
  */
 final class LinkCost
 {
@@ -31,7 +31,7 @@ final class LinkCost
      * @param int $reduction 効果による修正で引く量
      * @param int $areaCost 修正後に実際に払う区域コスト（サプライへ）
      * @param list<array{to: int, amount: int}> $pioneer 修正後に実際に払う先駆コスト（受け取り人ごと。席順）
-     * @param int $specialCost 特殊通信確立の追加コスト（通常は 0）
+     * @param int $specialCost 修正後に実際に払う特殊通信確立の追加コスト（通常の通信確立は 0）
      */
     public function __construct(
         public readonly int $baseArea,
@@ -55,7 +55,10 @@ final class LinkCost
 
     /**
      * 内訳を組み立てる（メイン・ボーナスの `LinkPhase` と、効果による通信確立のステージ（R11）で共通）。
-     * 効果の修正 `$reduction` は区域コスト（岩礁の割引後）から先に引き、余りを先駆コストから席順に引く（007 未確定 7）。
+     * 効果の修正 `$reduction` は区域コスト（岩礁の割引後）から先に引き、余りを先駆コストから席順に、なお余れば特殊コストから引く
+     * （007 §5-4・未確定 7）。
+     * 前提: いまのカードでは割引が特殊コストまで届かないので、特殊コストは 0 にならない。`EstablishLinkPart`・
+     * `StagedLinkConverter`・`WindowStore` は `specialCost > 0` を特殊通信確立かどうかの判定に使っている。
      *
      * @param list<int> $recipients 先駆コストの受け取り人（席順。1 人につき 3）
      */
@@ -81,7 +84,7 @@ final class LinkCost
         }
         $shares = array_values(array_filter($shares, static fn(array $s): bool => $s['amount'] > 0));
 
-        return new self($baseArea, $reefDiscount, $reduction, $area, $shares, $special ? self::SPECIAL_COST : 0);
+        return new self($baseArea, $reefDiscount, $reduction, $area, $shares, $special ? max(0, self::SPECIAL_COST - $remaining) : 0);
     }
 
     /**

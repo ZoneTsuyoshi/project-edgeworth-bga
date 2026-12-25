@@ -231,7 +231,7 @@ final class E1CardsTest extends TestCase
 
         $this->assertSame(1, $f->hooks->linkCostReduction(1, $f->row($host), 7));
         $this->assertSame(1, $f->hooks->linkCostReduction(1, $f->row($other), 7), '自分の全ての衛星');
-        // 特殊通信確立の +5 は下限 0 の後（007 §5-4 の手順 6、T19）。修正の合計は区域コストを超えても下限 0
+        // 修正の合計だけを返す。配分と下限 0 は LinkCost::compute()（007 §5-4、T19）
         $cost = $f->queries->linkCost(new QueryContext(1, $other, cell: 7), 0);
         $this->assertSame(1, $cost->reduction());
 

@@ -318,9 +318,9 @@ final class E3EffectsTest extends TestCase
         $cell = $f->cell('A', true);
 
         $this->assertSame([], $f->useMods->options(Hook::LinkCost, new QueryContext(self::P1, $other, cell: $cell)), 'この衛星の通信確立にだけ');
-        // 特殊通信確立（+5 は下限 0 の後。FAQ 行 74）にも同じ修正が効く
+        // 特殊通信確立にも同じ修正が効く（割引は +5 を含めた合計から引く。FAQ 行 74）
         $cost = $f->queries->linkCost(new QueryContext(self::P1, $sat, cell: $cell), 1, ['S:' . $sat]);
-        $this->assertSame(5, $cost->withAfterFloor('special', 5)->total());
+        $this->assertSame(2, $cost->reduction());
         $this->assertSame(0, $f->hooks->linkCostReduction(self::P1, $f->row($sat, $cell), $cell));
         $f->hooks->useMods(['S:' . $sat]);
         $this->assertSame(2, $f->hooks->linkCostReduction(self::P1, $f->row($sat, $cell), $cell));

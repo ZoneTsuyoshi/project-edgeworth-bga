@@ -543,7 +543,7 @@ ROUND 3    Planning › I Budget › II Deploy › III Launch/Turn › IV Link �
 
 コードで確かめた事実:
 
-- **理由の元**: サーバーの args が持つのは理由の**符号**（`blocked`: `full`・`forbidden`・`active`・`no_project`・`no_launch_pad`・`no_inactive_satellite` など。`LaunchOption::BLOCKED_*`、`Flow/Action/*`）。英語の文にするのはクライアントの `states/texts.js`（`deployBlockedText`、`launchBlockedText`、`turnBlockedText`、`costNote`）で、その結果が `SatellitePick.note` に入る（`note` はクライアント側のフィールド名）。指示書の「サーバーの args にある `note`」は、正しくは「args の `blocked` を `texts.js` で文にしたもの（`SatellitePick.note`・`HandView` の `reasons`）」。
+- **理由の元**: サーバーの args が持つのは理由の**符号**（`blocked`: `full`・`forbidden`・`active`・`no_project`・`no_launch_pad` など。`LaunchOption::BLOCKED_*`、`Flow/Action/*`）。英語の文にするのはクライアントの `states/texts.js`（`deployBlockedText`、`launchBlockedText`、`turnBlockedText`、`costNote`）で、その結果が `SatellitePick.note` に入る（`note` はクライアント側のフィールド名）。指示書の「サーバーの args にある `note`」は、正しくは「args の `blocked` を `texts.js` で文にしたもの（`SatellitePick.note`・`HandView` の `reasons`）」。
 - **今の無反応**: `ui/StateFrame.js` の `handleCellPick`（選べない区域は何もしない）、`cards/SatelliteView.js` の click（`pick.state === 'blocked'` は `return`）、`cards/HandView.js` / `ui/CardPicker.js`（選べないカードにはクリックの処理が無く `title` だけ）。
 - **種類**: 【確認】`showMessage` の `error` は画面の上に赤く出てログにも載り、文書は「介入的なので多用しない」と書く。誤クリックのたびにログへ載せないよう、`info`（白い背景。ログに載らない）にする（メインエージェントの決定、2026-11-27）。
 

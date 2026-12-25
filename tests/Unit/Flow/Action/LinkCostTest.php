@@ -16,6 +16,7 @@ use Bga\Games\projectedgeworth\Board\BoardPlacement;
 use Bga\Games\projectedgeworth\Effects\Context\StagedLinkRequest;
 use Bga\Games\projectedgeworth\Flow\Action\LinkCost;
 use Bga\Games\projectedgeworth\Flow\Action\StagedLinkConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ProjectEdgeworthTests\Support\SeededRandom;
 
@@ -50,14 +51,41 @@ final class LinkCostTest extends TestCase
         $this->assertSame([5, 1, 1, 3, 6], [$cost->baseArea, $cost->reefDiscount, $cost->reduction, $cost->areaCost, $cost->total()]);
     }
 
-    public function testWaivedPioneerCostAndTheSpecialCostAfterTheFloor(): void
+    public function testWaivedPioneerCostAndTheSpecialCost(): void
     {
         $cost = LinkCost::compute(AreaType::SEA, 0, 0, [2, 3], true, true);
         $this->assertSame([], $cost->pioneer);
         $this->assertSame(7, $cost->total());
+    }
 
-        // 特殊コストは下限 0 の後（FAQ 行 74）
-        $this->assertSame(5, LinkCost::compute(AreaType::SEA, 0, 99, [], false, true)->total());
+    /**
+     * 割引は特殊コストを含めた合計から、区域 → 先駆（席順）→ 特殊の順に引く（FAQ 行 74・206。作者回答 2026-12-25）。
+     *
+     * @return array<string, array{int, int, list<int>, int}> 割引 => [区域, 先駆（合計）, 受け取り人, 特殊]
+     */
+    public static function specialReductions(): array
+    {
+        // 陸（区域 5）、先駆は 2 人（3 + 3）、特殊 5。合計 16
+        return [
+            '区域で止まる' => [2, 3, [3, 3], 5],
+            '区域を使い切る' => [5, 0, [3, 3], 5],
+            '先駆で止まる（席順）' => [7, 0, [1, 3], 5],
+            '先駆を使い切る' => [11, 0, [], 5],
+            '特殊で止まる' => [13, 0, [], 3],
+            '合計 0 で止まる' => [16, 0, [], 0],
+            '合計を超えても 0' => [99, 0, [], 0],
+        ];
+    }
+
+    /** @param list<int> $pioneer */
+    #[DataProvider('specialReductions')]
+    public function testReductionReachesTheSpecialCostLast(int $reduction, int $area, array $pioneer, int $special): void
+    {
+        $cost = LinkCost::compute(AreaType::LAND, 0, $reduction, [2, 3], false, true);
+        $this->assertSame($area, $cost->areaCost);
+        $this->assertSame($pioneer, array_column($cost->pioneer, 'amount'));
+        $this->assertSame($special, $cost->specialCost);
+        $this->assertSame(max(0, 16 - $reduction), $cost->total());
     }
 
     public function testReefDiscountIsZeroWithoutAReefOnTheStandardFace(): void

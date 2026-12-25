@@ -29,7 +29,7 @@ final class CostBreakdownTest extends TestCase
         $this->assertSame(6, $cost->pioneerTotal());
         $this->assertSame(10, $cost->total());
 
-        $special = new LinkCost(2, 0, 99, 0, [], LinkCost::SPECIAL_COST);
+        $special = new LinkCost(2, 0, 2, 0, [], LinkCost::SPECIAL_COST);
         $this->assertSame(5, $special->total());
     }
 

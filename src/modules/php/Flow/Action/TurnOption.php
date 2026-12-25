@@ -17,7 +17,6 @@ use Bga\Games\projectedgeworth\Data\Satellite;
 final class TurnOption
 {
     public const BLOCKED_FORBIDDEN = 'forbidden';
-    public const BLOCKED_NO_INACTIVE = 'no_inactive_satellite';
 
     public function __construct(
         public readonly Satellite $satellite,

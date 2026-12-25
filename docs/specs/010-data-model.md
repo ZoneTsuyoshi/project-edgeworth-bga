@@ -249,9 +249,11 @@ ALTER TABLE `player` ADD `fame_detail` TEXT NULL DEFAULT NULL;
 | `drawn` | プレイヤー ID | 企画（V）で引いた直後の、残すか捨てるかを選ぶ前のカード | 引いた順（zombie が「引いた順の先頭から残す」ために必要。009 §9.2） | 本人: ID の一覧。他人: 枚数のみ（008 §6） |
 | `pack` | 今そのパックを持っているプレイヤーの ID | ドラフトのパック（013。ドラフト中だけ） | パックの中の並び（小さい順が先頭） | 本人: ID の一覧。他人・観戦者: 枚数のみ |
 | `satellite` | `sat_id` | 衛星に配備されたカード | **配備の段（1〜4）**。1 = 最初に配備された（衛星カードに最も近い）、4 = 最も上 | 全員に公開（007 §6 の処理順に使う） |
+| `removed` | 0 | このゲームでは使わないカード（盤面にない地域のカード。001 §3-2。作者回答、2026-12-25。FAQ 行 114）。戻らない | 抜いた順（カード番号の昇順） | 全員に公開（N41 のログ） |
 
 - `card_order` を衛星では段として使い、燃料庫の積み上げ順・効果のデフォルトの処理順（衛星カード → 下に配備したカードから。001 §7-3、007 §6-3）を表す。段は 1〜4 の連続した整数。P022・P024 などでカードを動かすときは `Data/` 層が段を詰め直す。
 - 売却・企画の捨てた・マリガンで捨てた・終了時の換金は `discard` へ。山札が尽きたときは `discard` 全体をシャッフルして `deck` にする（001 §2-1）。
+- `removed` はゲーム開始時にだけ `deck` から移す。山札の枚数に数えず、捨て札の切り直し（`reshuffleDiscard`）でも戻らない。列は `VARCHAR(12)` のままでよい。
 
 #### 4.3 位置（order）の規約
 
@@ -266,6 +268,7 @@ ALTER TABLE `player` ADD `fame_detail` TEXT NULL DEFAULT NULL;
 | メソッド | 動作 | 非公開情報の扱い |
 | --- | --- | --- |
 | `createAll()` | 99 行を `deck` に作る | `setupNewGame` でのみ |
+| `removeFromGame(ids)` | `deck` → `removed`。残る山札の順は変わらない | `setupNewGame` でのみ。抜いたカードは公開 |
 | `countIn(location, arg)` | 枚数 | 公開してよい枚数（`deck`・`hand`・`drawn` を含む） |
 | `idsIn(location, arg)` | ID の一覧 | `deck` は呼ばない。`hand`・`drawn` は本人の視点でのみ（`PublicView` 経由）。呼び出し箇所をコードレビューの検査項目にする |
 | `drawTop(playerId, n, into)` | 山札の上から n 枚を `hand` または `drawn` へ。引いたカードを返す | 戻り値を公開通知に入れない。本人宛ての `handCardsAdded` にだけ使う |
@@ -644,6 +647,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | N38 | `draftPassed` | 全員 | `pick_no`（今終えた回。1〜4）、`pick_total`（4）、`last`（最後の 1 枚の配布なら真） | 通常: `Everyone kept a card and passed the rest to the left (pick ${pick_no} of ${pick_total})`、`last`: `Everyone received the last card passed to them` | ドラフトの 16。公開ログ。カード ID は載せない（013 §5.1） |
 | N39 | `draftPackReceived` | 本人 | `pack`（新しく前に来たパックの ID。並び順）、`pick_no`（次の回） | `''` | ドラフトの 16（最後の 1 枚のときは送らない）。クライアントの `myPack` を更新する（013 §5.1） |
 | N40 | `effectDropped` | 全員（保留） | `player_id`、`player_name`、`card`（宿主カードの ID。衛星カードの効果なら衛星カードの `sat_id` も）、`card_name`（i18n）、`reason`（`cannotPay` / `noTarget`）、`reason_label`（i18n） | `cannotPay`: `${player_name} cannot use ${card_name} (not enough Maya)`、`noTarget`: `${player_name} cannot use ${card_name} (no target)`（追補 I-27。2026-12-13） | 効果の窓で、番が来た効果の `isAvailable()` が偽で、問いを出さずに捨てたとき（`EffectEngine::dropUnavailable()`）。使用済みは付かない（今のまま）。**再確認（`recheck()`）で捨てるときは送らない**（今回の範囲外）。理由は 011 追補の【提案】（部品の `unavailableReason()`）。窓の中の通知なので §10.5 の保留に積む（N27 と同じ。`held_variant` は理由） |
+| N41 | `cardRemoved` | 全員 | `card`（カード ID）、`card_name`、`i18n` | `${card_name} is removed from the game (its regions are not on this board)` | 抜いたカード 1 枚につき 1 つ。発射拠点がまだ 1 つもない最初の状態 10 でだけ送る（作者回答、2026-12-25。FAQ 行 114）。クライアントはログだけ |
 
 - 窓の外の GAME 状態（コミット）で出す通知は、その場で `notify->all` を呼ぶ（リクエストの終わりに順序どおり届く）。**窓の中（状態 31）の他人に見える通知**は §10.5 の規則に従う。
 - N36 は全員宛て。ゲームオプション 105 が Visible のときだけ送る。
@@ -740,7 +744,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 
 | 制約 | 守る場所 | 備考 |
 | --- | --- | --- |
-| プロジェクトカードは 99 枚。各カードは 1 か所にだけある | DB（`card_id` が主キー） | |
+| プロジェクトカードは 99 枚。各カードは 1 か所にだけある | DB（`card_id` が主キー） | 抜いたカードも行を残し `removed` に置く |
 | 1 衛星に配備できるカードは 4 枚まで（001 §7-3、RB p.20） | Data（`deploy` が 5 枚目を例外にする）、Test、Debug | 段は 1〜4。UNIQUE は付けない（付け替えの途中で重複するため） |
 | 衛星は 1 人 5 機（形状ごとに 1 機） | DB（`UNIQUE (sat_player, sat_shape)`） | |
 | 稼働中 ⇔ 向きがある。非稼働なら `sat_fuel_used = 0` | Data（`SatelliteRepository` の更新メソッドが両方を同時に書く）、Test、Debug | |
@@ -865,7 +869,7 @@ D11 のとおり、ID は 10 以上、各節の中で一意、公開後は変更
 009 §3.3 の手順に合わせて、DB を次の順に作る。
 
 1. `project_card` に 99 行を `deck` で作り、`bga_rand` でシャッフルして `card_order` を割り当てる（§4.3）。
-2. `region`・`board_cols`・`board_face`・`row_shift` をゲームオプション 100・101（004 §7）から決めて保存する（003 §2.4。乱数は `bga_rand`）。
+2. `region`・`board_cols`・`board_face`・`row_shift` をゲームオプション 100・101（004 §7）から決めて保存する（003 §2.4。乱数は `bga_rand`）。続けて、盤面にない地域のカードを `deck` から `removed` へ移す（001 §3-2。作者回答、2026-12-25。FAQ 行 114。乱数は使わないので、乱数の順番と回数は変わらない）。
 3. `reward_cards` をオプション 102 から 2 面選んで保存する（001 §3-3、002 §7）。
 4. 各プレイヤーについて: `satellite` を 5 行（形状ごと。色・プランはオプション 103。001 §3-4）、`action_card` を 5 行（`action_state = 0`）、`player.maya` を初期資金（001 §2-2、席順）、`player.budget = 15`、`mission_card` から 2 枚（`bga_rand`）を配る。
 5. 手札を 5 枚引く（`hand`。基準プレイヤーから時計回り。ドラフトのオプションでは `hand` の代わりに `pack` へ配る。013 §3.1）。

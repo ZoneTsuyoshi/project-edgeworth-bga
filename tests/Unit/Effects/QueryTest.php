@@ -82,7 +82,7 @@ final class QueryTest extends EffectsTestCase
 
         $this->assertSame(0, $cost->total(), '7 引いても 0 未満にならない');
         $this->assertSame(7, $cost->reduction());
-        // 特殊通信確立の +5 は下限の後（007 §5-4 の手順 6）
+        // afterFloor に入れた分は下限の対象外
         $this->assertSame(5, $cost->withAfterFloor('special', 5)->total());
         $this->assertSame(2, (new CostBreakdown(5))->withModifier('a', -3)->total());
     }

@@ -68,7 +68,7 @@ final class LinkPhase implements ActionStep
     }
 
     /**
-     * 通信確立コスト。$special は特殊通信確立（特殊コスト 5 を、下限 0 の後に足す）。
+     * 通信確立コスト。$special は特殊通信確立（特殊コスト 5 を足す。割引は特殊コストも含めた合計から引く）。
      */
     public function cost(int $playerId, Satellite $satellite, int $cell, bool $special = false): LinkCost
     {

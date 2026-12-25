@@ -27,9 +27,12 @@ abstract class MachineTestCase extends SetupTestCase
     protected PlayerValues $playerValues;
     protected ProjectCardRepository $cards;
 
-    protected function startGame(StartingHand $hand = StartingHand::None, int $seed = 5): void
+    /**
+     * @param array<int, int> $optionValues ゲームオプション ID => 値
+     */
+    protected function startGame(StartingHand $hand = StartingHand::None, int $seed = 5, array $optionValues = [], int $setupSeed = 1): void
     {
-        $this->runSetup(2);
+        $this->runSetup(2, $optionValues, $setupSeed);
         $this->machine = new Machine(new FlowContext(
             $this->db,
             $this->globals,

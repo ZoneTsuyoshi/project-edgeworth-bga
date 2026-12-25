@@ -196,6 +196,7 @@ final class StateWalker
         $m = $this->machine;
         switch ($stateId) {
             case StateId::SETUP_LAUNCH_PAD_NEXT:
+                $this->notices = array_merge($this->notices, $m->setup()->removedCardNotices());
                 return $m->setup()->nextPlacer() === null ? 'done' : 'place';
             case StateId::SETUP_LAUNCH_PAD_PLACE:
                 return null;

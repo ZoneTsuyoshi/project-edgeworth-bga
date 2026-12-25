@@ -22,7 +22,7 @@ use Bga\Games\projectedgeworth\Material\SatelliteCards;
  * - ボーナス: {"op": "turn", …} / {"op": "budget"} / {"op": "pass"}（打ち上げは選べない）
  *
  * 打ち上げの条件: 非稼働、プロジェクトカードが 1 枚以上配備、自分の発射拠点がある。コストは衛星カードの打ち上げコスト − 修正（下限 0）。
- * 転回・予算上昇は、置く非稼働の衛星コマが要るため、非稼働の衛星が 1 機以上あることが条件（008 の暫定 No.6）。転回にコストはない。
+ * 転回・予算上昇は、非稼働の衛星がなくても選べる（向きを示すコマは代用すればよい。FAQ 行 110。作者回答 2026-12-25）。転回にコストはない。
  */
 final class LaunchPhase implements ActionStep
 {
@@ -65,33 +65,21 @@ final class LaunchPhase implements ActionStep
     }
 
     /**
-     * 転回の候補（稼働中の自分の衛星）。非稼働の衛星が 1 機もいなければすべて選べない。
+     * 転回の候補（稼働中の自分の衛星）。
      *
      * @return list<TurnOption>
      */
     public function turnOptions(int $playerId): array
     {
-        $noInactive = !$this->hasInactive($playerId);
         $options = [];
         foreach ($this->services->satellites->forPlayer($playerId) as $sat) {
             if (!$sat->isActive()) {
                 continue;
             }
-            $blocked = null;
-            if ($noInactive) {
-                $blocked = TurnOption::BLOCKED_NO_INACTIVE;
-            } elseif ($this->services->hooks->isForbidden(ForbiddenAction::Turn, $sat)) {
-                $blocked = TurnOption::BLOCKED_FORBIDDEN;
-            }
+            $blocked = $this->services->hooks->isForbidden(ForbiddenAction::Turn, $sat) ? TurnOption::BLOCKED_FORBIDDEN : null;
             $options[] = new TurnOption($sat, $blocked);
         }
         return $options;
-    }
-
-    /** 予算上昇（ボーナス）を選べるか = 非稼働の衛星が 1 機以上 */
-    public function canRaiseBudget(int $playerId): bool
-    {
-        return $this->hasInactive($playerId);
     }
 
     public function participants(StepMode $mode): array
@@ -107,7 +95,8 @@ final class LaunchPhase implements ActionStep
                     return true;
                 }
             }
-        } elseif ($this->canRaiseBudget($playerId)) {
+        } else {
+            // ボーナスの予算上昇はいつでも選べる
             return true;
         }
         foreach ($this->turnOptions($playerId) as $option) {
@@ -127,9 +116,6 @@ final class LaunchPhase implements ActionStep
         if ($op === 'budget') {
             if ($mode !== StepMode::Bonus) {
                 throw new RuleViolation(clienttranslate('The budget increase is only available as the action bonus'));
-            }
-            if (!$this->canRaiseBudget($playerId)) {
-                throw new RuleViolation(clienttranslate('No inactive satellite to place'));
             }
             return;
         }
@@ -164,7 +150,7 @@ final class LaunchPhase implements ActionStep
                 $outcomes[] = $this->launch($playerId, $data);
             } elseif ($op === 'turn') {
                 $outcomes[] = $this->turn($playerId, $data);
-            } elseif ($op === 'budget' && $mode === StepMode::Bonus && $this->canRaiseBudget($playerId)) {
+            } elseif ($op === 'budget' && $mode === StepMode::Bonus) {
                 $budget = $this->services->players->addBudget($playerId, self::BUDGET_GAIN);
                 $outcomes[] = new StepOutcome($playerId, 'budget', false, ['budget' => $budget]);
             } else {
@@ -257,7 +243,6 @@ final class LaunchPhase implements ActionStep
                 continue;
             }
             match ($option->blocked) {
-                TurnOption::BLOCKED_NO_INACTIVE => throw new RuleViolation(clienttranslate('No inactive satellite to place')),
                 TurnOption::BLOCKED_FORBIDDEN => throw new RuleViolation(clienttranslate('This satellite cannot be turned')),
                 default => null,
             };
@@ -277,16 +262,6 @@ final class LaunchPhase implements ActionStep
             throw new RuleViolation(clienttranslate('Select a direction (NE, E, SE, SW, W or NW)'));
         }
         return $direction;
-    }
-
-    private function hasInactive(int $playerId): bool
-    {
-        foreach ($this->services->satellites->forPlayer($playerId) as $sat) {
-            if (!$sat->isActive()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

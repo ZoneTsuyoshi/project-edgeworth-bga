@@ -15,6 +15,7 @@ use Bga\Games\projectedgeworth\Data\FlowPhase;
 use Bga\Games\projectedgeworth\Flow\Action\RuleViolation;
 use Bga\Games\projectedgeworth\Flow\Machine\FlowContext;
 use Bga\Games\projectedgeworth\Flow\Machine\Machine;
+use Bga\Games\projectedgeworth\Flow\Machine\Notices;
 use Bga\Games\projectedgeworth\Flow\Machine\PublicView;
 use Bga\Games\projectedgeworth\Flow\Machine\WindowGate;
 use Bga\Games\projectedgeworth\Flow\StateId;
@@ -26,6 +27,27 @@ use ProjectEdgeworthTests\Support\StateWalker;
 /** セットアップ → 計画 → アクション → 循環 → 終了判定 → 次のラウンドが、状態クラスを使わずに通しで進むこと（009）。 */
 final class MachineRoundTest extends MachineTestCase
 {
+    /** FAQ 行 114: 抜いたカードは、最初の状態 10 で 1 枚につき 1 回だけログに出す */
+    public function testRemovedCardsAreLoggedOnceBeforeTheFirstLaunchBase(): void
+    {
+        $seed = $this->seedWithRemovedCards();
+        $this->startGame(StartingHand::None, 5, [100 => 3, 101 => 3], $seed);
+        $removed = $this->cards->idsIn(CardLocation::Removed);
+        self::assertNotSame([], $removed);
+
+        $this->walker->autoPlay(StateId::SETUP_LAUNCH_PAD_NEXT, [], [StateId::PLANNING_PLOT]);
+
+        $notices = $this->walker->noticesNamed('cardRemoved');
+        self::assertSame($removed, array_map(static fn($n): int => $n->args['card'], $notices));
+        self::assertSame(array_fill(0, count($removed), 'cardRemoved'), array_slice($this->walker->noticeNames(), 0, count($removed)));
+        foreach ($notices as $notice) {
+            self::assertNull($notice->to, '全員に知らせる');
+            self::assertSame('${card_name} is removed from the game (its regions are not on this board)', $notice->message);
+            self::assertSame(['card_name'], $notice->args['i18n']);
+            self::assertSame(Notices::cardName($notice->args['card']), $notice->args['card_name']);
+        }
+    }
+
     public function testSetupThenRoundWithBudgetAndProposal(): void
     {
         $this->startGame();

@@ -32,6 +32,6 @@ final class PartsE5
         return $registry
             ->register(PartId::DeployFromHand, new DeployFromHandPart($queries, $useMods))
             ->register(PartId::DeployDeckTop, new DeployDeckTopPart($queries))
-            ->register(PartId::RearrangeStandby, new RearrangeStandbyPart($queries));
+            ->register(PartId::RearrangeStandby, new RearrangeStandbyPart());
     }
 }

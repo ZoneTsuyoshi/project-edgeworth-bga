@@ -449,7 +449,6 @@ final class E5EffectsTest extends TestCase
         $bad = [
             '稼働中の衛星へは置けない' => [9 => $active] + $keep,
             '1 機 4 枚まで' => [11 => $b] + $keep,
-            '配備できない衛星へは動かせない' => [9 => $prince] + $keep,
             '全てのカードを割り当てる' => array_diff_key($keep, [9 => 0]),
             '稼働中の衛星のカードは動かせない' => [13 => $b] + $keep,
         ];
@@ -465,6 +464,28 @@ final class E5EffectsTest extends TestCase
         $this->use($engine, 'juggler', ['assignment' => [22 => $c] + $keep]);
         $this->assertSame([9, 10, 23], $f->game->deployedCards($b));
         $this->assertSame([11, 22], $f->game->deployedCards($c));
+    }
+
+    public function testP022CanMoveCardsOntoTheSeventhPrinceAndTogetherWithIt(): void
+    {
+        // FAQ 行 55・102（作者回答 2026-12-25）: 付け替えは配備ではないので、P033 の衛星にも置ける
+        $f = new E5Fixture(30);
+        $b = $f->satellite(self::P1, ['P009', 'P022'], false);
+        $prince = $f->satellite(self::P1, ['P033'], false);
+        $other = $f->satellite(self::P1, ['P010'], false);
+        $engine = $f->engine();
+        $engine->openWindow('DE', [$this->deployed($b, 'P022')]);
+        $this->use($engine, 'juggler', ['assignment' => [9 => $prince, 10 => $other, 22 => $b, 33 => $prince]]);
+        $this->assertSame([33, 9], $f->game->deployedCards($prince));
+
+        $g = new E5Fixture(30);
+        $b = $g->satellite(self::P1, ['P009', 'P022'], false);
+        $prince = $g->satellite(self::P1, ['P033'], false);
+        $engine = $g->engine();
+        $engine->openWindow('DE', [$this->deployed($b, 'P022')]);
+        $this->use($engine, 'juggler', ['assignment' => [9 => $b, 22 => $b, 33 => $b]]);
+        $this->assertSame([9, 22, 33], $g->game->deployedCards($b), 'P033 自身もほかのカードと同じ衛星へ動かせる');
+        $this->assertSame([], $g->game->deployedCards($prince));
     }
 
     public function testP022IsNotAvailableWithoutCardsOnStandbySatellitesAndZombieKeepsTheLayout(): void
