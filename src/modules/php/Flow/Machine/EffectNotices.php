@@ -71,7 +71,7 @@ final class EffectNotices
             }
         }
 
-        $touched = [];
+        $touched = []; // 衛星 ID => 付け替え・入れ替えがあったか
         foreach ($journal as $e) {
             switch ($e['t']) {
                 case 'draw':
@@ -116,15 +116,15 @@ final class EffectNotices
                     $held[] = $n->bonusDeclared((int) $e['p'], (int) $e['action']);
                     break;
                 case 'sat':
-                    $touched[(int) $e['sat']] = true;
+                    $touched[(int) $e['sat']] = ($touched[(int) $e['sat']] ?? false) || ($e['rearranged'] ?? false);
                     break;
                 default:
                     break;
             }
         }
-        foreach (array_keys($touched) as $satId) {
+        foreach ($touched as $satId => $rearranged) {
             $sat = $services->satellites->get($satId);
-            $held[] = $n->satelliteChanged($sat, $services->cards->deployedIds($satId), $services->fuelCapacity($satId));
+            $held[] = $n->satelliteChanged($sat, $services->cards->deployedIds($satId), $services->fuelCapacity($satId), $rearranged);
         }
 
         return ['held' => array_values(array_filter($held, static fn(?Notice $x): bool => $x !== null)), 'private' => $private];

@@ -644,10 +644,14 @@ final class Notices
      * N29（保留）: 付け替え・入れ替え・移動など、個別の通知にしにくい衛星の変化。衛星 1 機の変化後の状態（絶対値）を載せる。
      *
      * @param list<int> $cardIds 配備されているカード（下の段から）
+     * @param bool $rearranged カードの付け替え・衛星の入れ替えか。偽ならログの文は空（画面の値の更新だけ）
      */
-    public function satelliteChanged(Satellite $sat, array $cardIds, int $fuelCapacity): Notice
+    public function satelliteChanged(Satellite $sat, array $cardIds, int $fuelCapacity, bool $rearranged = false): Notice
     {
-        return new Notice('satelliteChanged', self::heldMessage('satelliteChanged', ''), $this->player($sat->playerId) + [
+        $message = self::heldMessage('satelliteChanged', $rearranged ? 'rearrange' : '');
+
+        return new Notice('satelliteChanged', $message, $this->player($sat->playerId) + [
+            'rearranged' => $rearranged,
             'sat_id' => $sat->id,
             'sat_name' => self::satName($sat),
             'sats' => [[
@@ -671,6 +675,7 @@ final class Notices
             'mayaChanged' => ((int) ($notice->args['delta'] ?? 0)) > 0 ? 'gain' : 'pay',
             'fuelChanged' => ((int) ($notice->args['delta'] ?? 0)) > 0 ? 'use' : 'recover',
             'cardsDiscarded', 'effectDropped' => (string) ($notice->args['reason'] ?? ''),
+            'satelliteChanged' => ($notice->args['rearranged'] ?? false) ? 'rearrange' : '',
             default => '',
         };
     }
@@ -686,7 +691,7 @@ final class Notices
             'effectDropped' => $variant === 'cannotPay'
                 ? clienttranslate('${player_name} cannot use ${card_name} (not enough Maya)')
                 : clienttranslate('${player_name} cannot use ${card_name} (no target)'),
-            'satelliteChanged' => clienttranslate('${player_name} rearranges ${sat_name}'),
+            'satelliteChanged' => $variant === 'rearrange' ? clienttranslate('${player_name} rearranges ${sat_name}') : '',
             'cardsDrawn' => clienttranslate('${player_name} draws ${count} card(s)'),
             'deckReshuffled' => clienttranslate('The discard pile is shuffled into a new deck'),
             'budgetChanged' => clienttranslate('${player_name} raises Budget by ${delta} (${reason_label})'),

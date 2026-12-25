@@ -636,7 +636,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | N26 | `windowClosed` | 全員 | `window_id`、`events`（このバリアで流した `ev_id` 配列） | `''` | 32 の最後（保留通知を流した後）。クライアントは適用済みの `ev_id` の記録を整理する（§10.5） |
 | N27 | `effectUsed` | 全員（保留） | `player_id`、`player_name`、`ev_id`、`source_name`（カード名）、`sat_id`、`mark_used`（bool） | `${player_name} uses ${source_name}` | [Use]・自動の強制効果。使用済みマークを付ける。結果は N8・N12・N15・N19 などが続く |
 | N28 | `effectSkipped` | 全員（保留） | `player_id`、`player_name`、`ev_id`、`source_name` | `${player_name} skips ${source_name}` | [Skip]（使用済みにしない。008 §4） |
-| N29 | `satelliteChanged` | 全員（保留） | `ev_id`、`sats`（`[{ "sat_id", "cell", "dir", "fuel_used", "fuel_capacity", "cards": [ID, …] }]`） | `${player_name} rearranges ${sat_name}` | カードの付け替え（P022）・衛星の入れ替え（P024）など、個別の通知にしにくい衛星の変化。燃料庫の数の変化・入れ替えに伴う消費量の合わせ直しもこれで届ける（N19 は出さない）。細かい内容は → 011 |
+| N29 | `satelliteChanged` | 全員（保留） | `ev_id`、`player_id`、`player_name`、`sat_id`、`sat_name`、`rearranged`（カードの付け替え・衛星の入れ替えか）、`sats`（`[{ "sat_id", "cell", "dir", "fuel_used", "fuel_capacity", "cards": [ID, …] }]`） | 付け替え・入れ替え（`rearranged`）: `${player_name} rearranges ${sat_name}`、それ以外: `''` | カードの付け替え（P022）・衛星の入れ替え（P024）など、個別の通知にしにくい衛星の変化。燃料庫の数の変化・入れ替えに伴う消費量の合わせ直しもこれで届ける（N19 は出さない）。ログの文を出すのは、入れ替えた衛星（P024）と、配備カードの並びが変わった衛星（P022）だけ。移動・転回・燃料の増減・効果による配備や捨て札などは画面の値の更新だけ（各ログは N15・N17・N19 などが出す）。細かい内容は → 011 |
 | N30 | `handCashedOut` | 全員 | `player_id`、`player_name`、`cards`（ID 配列）、`maya_gain`、`maya` | `${player_name}'s hand was sold for ${maya_gain} Maya at game end` | 120。換金するカードを公開し、捨て札へ（008 §2-10） |
 | N31 | `gameEndTriggered` | 全員 | `players`（終了条件を満たした ID 配列）、`reasons`（`satellites` / `links`） | `The game ends after this round` | 110 が終了と判定したとき。IX の +3 の対象は公開 |
 | N32 | `finalScore` | 全員 | `player_id`、`player_name`、`fame`、`detail`（§11.2 の JSON）、`missions`（そのプレイヤーのミッション番号と達成状況） | `${player_name} scores ${fame} fame` | 121。全員分を席順に 1 件ずつ。内訳の表（bga-score-sheet 候補。004）を出す。ミッションをここで公開 |
@@ -688,7 +688,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 
 007 §7-1・§7-2 は、窓の最中は結果を他のプレイヤーへ公開せず、バリアで一斉に公開するとする。BGA の通知はリクエストの終わりに必ず届くので、**窓の中（状態 31）の解決で生じた「他人にも見える通知」は、`notify->all` を呼ばずに `held_notif` に積む**。
 
-1. 保留に積む対象: 31 の `act*`（`actUseEffect` / `actSkipEffect` / `actOrderEffects`）の解決で生じた全員宛ての通知（N8・N10・N12・N14・N15・N17・N19・N27・N28・N29 など）。`held_origin` = 解決したプレイヤー、`held_type` = 通知名、`held_variant` = メッセージの種類（正負の別など）、`held_args` = JSON。**`Flow/Notification` の `clienttranslate()` のリテラルを引く**ので、メッセージの文字列そのものは保存しない。
+1. 保留に積む対象: 31 の `act*`（`actUseEffect` / `actSkipEffect` / `actOrderEffects`）の解決で生じた全員宛ての通知（N8・N10・N12・N14・N15・N17・N19・N27・N28・N29 など）。`held_origin` = 解決したプレイヤー、`held_type` = 通知名、`held_variant` = メッセージの種類（正負の別など。N29 は付け替え・入れ替えが `rearrange`、それ以外が `''`）、`held_args` = JSON。**`Flow/Notification` の `clienttranslate()` のリテラルを引く**ので、メッセージの文字列そのものは保存しない。
 2. 本人への先送り: 積むと同時に、同じ内容を `notify->player`（本人）に**メッセージ `''` で**送る（自分の画面が即座に更新される）。args に `ev_id`（`held_seq` の採番）を付ける。手札の ID を伴う N9 は、窓の外と同じく即座に本人へ。
 3. バリア（32）で、`held_notif` を `held_id` 昇順に全員へ `notify->all` で送る（本人にも届く）。各通知の args に同じ `ev_id` と `early`（本人には先送り済みか）を付ける。クライアントは**先送りで適用済みの `ev_id` の通知を画面には反映せず、ログだけ出す**。その後 N26 `windowClosed` を送って `held_notif` を空にする。
 4. 流す順序: `held_id` の昇順（時系列）。ログの見やすさのため、同じバリアで複数プレイヤーの保留が混在するときは、**基準プレイヤーから時計回りの席順で、プレイヤーごとにまとめる**（008 §2-4 の表示順。処理順の意味は持たない）。同じプレイヤーの中は時系列を保つ。
