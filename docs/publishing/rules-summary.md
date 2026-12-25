@@ -160,6 +160,8 @@ At the end of the Orbit phase, the game ends if any player has all 5 satellites 
 
 • '''Public fame (except missions):''' Hidden (default) or Visible.
 
+• '''Action cards per round (2 players):''' 1 card each (default) or 2 cards each. With 2 cards, each player secretly chooses 2 different Action Cards and gets the Action selection bonus of both. All 2 chosen cards, I Budget included, are turned sideways in the next round, and only 1 of them can be chosen again (card effects aside).
+
 == Playing on BGA ==
 
 • Simultaneous choices are hidden from other players until everyone has pressed [Confirm]. Use [Change my choice] to pick again before then.
@@ -291,6 +293,8 @@ __NOTOC__
 
 • '''Public fame (except missions)（名声の公開）:''' Hidden（初期設定）、Visible。
 
+• '''Action cards per round (2 players)（1 ラウンドのアクションカード）:''' 1 card each（初期設定）、2 cards each。2 枚のときは、各自が異なる 2 枚を秘密裏に選び、両方のアクション選択ボーナスを得ます。次のラウンドは I 予算発行を含む 2 枚とも横向きになり、選び直せるのはそのうち 1 枚だけです（カード効果の分は除く）。
+
 == BGA での遊び方 ==
 
 • 同時選択の内容は、全員が [Confirm] するまで他のプレイヤーには見えません。それまでは [Change my choice] で選び直せます。
@@ -305,3 +309,4 @@ __NOTOC__
 | 日付 | 内容 |
 | --- | --- |
 | 2026-11-24 | 英語版・日本語版の文面と掲載手順を作成。wiki への掲載は未 |
+| 2026-12-25 | ゲームオプションに「Action cards per round (2 players)」を追加（仕様書 019） |

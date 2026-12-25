@@ -368,7 +368,7 @@ ALTER TABLE `player` ADD `fame_detail` TEXT NULL DEFAULT NULL;
 
 - 計画フェイズの回収（21）は SQL の 3 文: `state = 2` → `0`、`state = 1 AND action = 1` → `0`、残りの `state = 1` → `2`（この順。001 §6-1）。
 - 公開（23）で、確定した選択のアクションを `1` にする。**プロットした（まだ公開していない）カードは `choice`（§9）に持ち、`action_card` は公開するまで変えない**。これにより、`action_card` は常に公開情報として全員に送れる（008 §6 の「手札のアクションカードは消去法で分かる公開情報」と整合）。
-- 不変条件: 1 人の縦（`1`）は高々 1 枚、横（`2`）は高々 1 枚。
+- 不変条件: 1 人の縦（`1`）は高々 1 枚、横（`2`）は高々 1 枚。2 枚ずつ選ぶオプション（[019](019-two-action-cards.md)）では、それぞれ高々 2 枚（回収で I も横向きにする）。
 
 #### 6.2 `mission_card`（10 行）
 
@@ -548,7 +548,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | --- | --- | --- |
 | 13 `SetupMulligan` | `{"discard": [カード ID, …]}`（0〜5 枚） | 0 枚 = [Keep all]。ID は本人の手札 |
 | 15 `SetupDraftPick` | `{"card": ID}` | ID は本人の今のパックのカード（013 §3.1） |
-| 22 `PlanningPlot` | `{"action": 1〜5}` | 手札のアクションカードのみ |
+| 22 `PlanningPlot` | `{"action": 1〜5}` | 手札のアクションカードのみ。2 枚ずつ選ぶオプションでは `{"actions": [n, m]}`（昇順。横向きは 1 枚まで）。zombie は `{"actions": [1]}` |
 | 61 `DeployMainChoose` | `{"op": "deploy", "card": ID, "sat": sat_id, "sell": […], "useMods": […], "extra": {…}}` または `{"op": "pass", "extra": {…}}` | **配備のボーナスは通常の配備と同時に選ぶ**（作者回答 2026-10-20）。`extra` は**ボーナス保持者（セットアップは全員）だけ**で、追加の配備 `{"op": "deploy", "card": ID, "sat": sat_id, "useMods": […]}` または `{"op": "draw"}`（1 枚引く）。`extra` が追加の配備のときは、`op` が `pass` でもよい（通常の配備をしない）。`sell` は 2 枚分の合計コストに対する売却（配備する 2 枚は売れない）。`useMods`（外側）は通常の配備のカード、`extra.useMods` は追加の配備のカードに使う起動の修正で、同じ鍵を 2 枚には使えない。2 枚は同じ衛星でもよい（1 機 4 枚の上限は 2 枚を合わせて数え、稼働中の衛星への +5 は 1 枚ごと）。引いたカードは同時処理なので、同じ選択の配備には使えない。62 は欠番 |
 | 71 `LaunchMainChoose` | `{"op": "launch", "sat": sat_id, "dir": "NE", "sell": […]}`、`{"op": "turn", "sat": sat_id, "dir": "SW"}`、`{"op": "pass"}` | 転回は稼働中の衛星、打ち上げは非稼働。向きを変えない転回も `turn`（FAQ 行 17） |
 | 72 `LaunchBonusChoose` | `{"op": "turn", …}`、`{"op": "budget"}`、`{"op": "pass"}` | `budget` = 予算 +1（008 §3-3） |
@@ -795,7 +795,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | 11 `SetupLaunchPadPlace` | `vacantCells`（空いている陸系の区域 ID。公開情報） | なし | |
 | 13 `SetupMulligan` | `participants`、`confirmed`（確定済みの ID。内容なし） | `myChoice`（`{"discard": […]}`／null）、`hand`（手札 ID） | |
 | 15 `SetupDraftPick` | `participants`、`confirmed`、`pickNo`（何回目か 1〜4）、`pickTotal`（4）、`packSize`（各自のパックの枚数。全員同じ） | `myChoice`（`{"card": ID}`／null）、`pack`（本人のパックの ID。並び順で先頭が zombie の既定）、`hand`（手札 ID。売却の候補）、`sellValue` | 013 §5.3 |
-| 22 `PlanningPlot` | `participants`、`confirmed` | `myChoice`（`{"action": n}`／null）、`selectable`（手札のアクション番号の配列） | |
+| 22 `PlanningPlot` | `participants`、`confirmed` | `myChoice`（`{"action": n}`／null）、`selectable`（手札のアクション番号の配列） | 2 枚ずつ選ぶオプションでは `myChoice` が `{"actions": […]}` で、横向きのうち選べる番号の `reusable` を足す。`getAllDatas.actionPicks`（1 か 2） |
 | 61 配備 | `participants`、`confirmed` | `myChoice`、`hand`、`targets`（カード番号 → 配備先の候補 `[{ satId, tier〔配備後の段〕, cost〔稼働中 +5、効果による修正後〕, blocked〔満杯 / 禁止の理由〕, minSales, selectable, useMods?, next? }]`）、`sellValue`（1 枚あたりの売却額）、`bonus`（配備のボーナス保持者か）、`canDraw`（保持者のみ。引けるか） | コストはサーバーが計算（008 §3-6）。保持者の各候補の `next` は、通常の配備で先に同じ衛星へ 1 枚配備した後の `{ tier, cost, blocked, useMods? }`（追加の配備を同じ衛星にするときに使う。クライアントは 2 枚のコストを足すだけ） |
 | 71・72 打ち上げ / 転回 | 同上 | `myChoice`、`launchable`（打ち上げ可能な衛星とコスト）、`turnable`（転回可能な衛星と現在の向き）、`sellValue` | |
 | 81・82 通信確立 | 同上 | `myChoice`、`linkable`（`[{ "cell", "sats": [{"sat_id", "cost": {"area", "pioneer": [{"to","amount"}], "total"}}] }]`。売却すれば払える区域のフラグ）、`sellValue` | 先駆コストは「すでに置かれているキューブ」に対する最悪値（008 未確定 10） |
