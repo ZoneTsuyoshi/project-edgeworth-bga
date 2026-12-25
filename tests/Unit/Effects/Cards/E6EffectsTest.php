@@ -531,7 +531,7 @@ final class E6EffectsTest extends TestCase
 
     public function testActivatedLinkCostModifiersCanBeUsedWithTheEffectLink(): void
     {
-        // R025（STEALTH GANYMEDE）は特殊通信確立にも -2 が効く（FAQ 行 74）。下限 0 の後に特殊コスト 5 を足す
+        // R025（STEALTH GANYMEDE）は特殊通信確立にも -2 が効く（FAQ 行 74）。割引は特殊コストを含めた合計から引く
         $f = new E6Fixture(60);
         $sat = $f->active(26, Direction::NE, ['P047'], 4);
         $f->game->setSatelliteKey($sat, 'stealth_ganymede');
@@ -561,7 +561,7 @@ final class E6EffectsTest extends TestCase
         $this->use($engine, 'forward_wide_area_transmitter', ['useMods' => ['S:' . $sat]]);
         $cost = LinkCost::fromArray($engine->barrier()->stagedLinks[0]->cost);
 
-        // 区域 5 + 先駆 3 + 3 = 11 から -3 を区域コストから引くと 2 + 6。特殊 +5 は下限の後
+        // 区域 5 + 先駆 3 + 3 + 特殊 5 = 16 から -3 を区域コストから引くと 2 + 6 + 5
         $this->assertSame([2, 6, 5, 13], [$cost->areaCost, $cost->pioneerTotal(), $cost->specialCost, $cost->total()]);
     }
 

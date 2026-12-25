@@ -11,7 +11,7 @@ namespace Bga\Games\projectedgeworth\Effects\Query;
 
 /**
  * コストの内訳（007 §5-2〜§5-4）。修正は加算で重なり、下限 0 は全修正の後に 1 回だけ適用する。
- * 特殊通信確立の +5 のように下限の後に足す分は `afterFloor` に入れる（007 §5-4 の手順 6）。
+ * 下限の後に足す分は `afterFloor` に入れる（特殊通信確立の +5 は割引の対象なので、ここではなく `LinkCost::compute()` で足す）。
  */
 final readonly class CostBreakdown
 {
