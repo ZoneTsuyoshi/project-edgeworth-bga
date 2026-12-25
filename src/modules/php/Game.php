@@ -258,4 +258,21 @@ class Game extends \Bga\GameFramework\Table
         }
         $this->gamestate->runStateClassZombie($state, $playerId);
     }
+
+    /**
+     * デバッグ用: この卓を最後に動かした版の番号を書き換える。次に画面を読み込むと、フレームワークが upgradeTableDb() を呼ぶ
+     * （公式文書 Post-release phase「Updating the database schema」の試し方と同じ。`global` の 300 番）。
+     */
+    public function debug_setTableVersion(int $version = CardRenumberUpgrade::LAST_OLD_VERSION)
+    {
+        $this->peDatabase->execute("UPDATE `global` SET `global_value` = $version WHERE `global_id` = 300");
+    }
+
+    /**
+     * デバッグ用: 進行中の卓の移行を直接呼ぶ。新しいコードで立てた卓には入れ替え済みの印があるので、何も変わらない。
+     */
+    public function debug_upgradeTableDb(int $fromVersion = CardRenumberUpgrade::LAST_OLD_VERSION)
+    {
+        $this->upgradeTableDb($fromVersion);
+    }
 }
