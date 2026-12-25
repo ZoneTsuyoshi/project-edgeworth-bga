@@ -50,7 +50,7 @@ final class CardEffectsE6
             self::link('euro_africa_relay_network', Hook::Linked, $relay, [$this_, $region(['A', 'C', 'E'])]),
             self::link('americas_asia_relay_network', Hook::Linked, $relay, [$this_, $region(['B', 'D', 'F'])]),
 
-            // P056・P057 広域送信機: この衛星が通信確立したとき、特殊通信確立コストを支払って、進行方向の前方 / 後方の隣接する区域を通信確立してもよい
+            // P057・P056 広域送信機: この衛星が通信確立したとき、特殊通信確立コストを支払って、進行方向の前方 / 後方の隣接する区域を通信確立してもよい
             self::link('forward_wide_area_transmitter', Hook::Linked, ['costKind' => 'SPECIAL', 'actor' => 'THIS', 'area' => 'AHEAD'], [$this_]),
             self::link('rear_wide_area_transmitter', Hook::Linked, ['costKind' => 'SPECIAL', 'actor' => 'THIS', 'area' => 'BEHIND'], [$this_]),
 

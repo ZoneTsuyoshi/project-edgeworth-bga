@@ -230,7 +230,7 @@ final class E5EffectsTest extends TestCase
         $q = $this->ask($engine->questionsFor(self::P1), 'zero_day_deploy');
         $this->assertSame('DISCARD_COST', $q->cost['kind']);
         $this->assertSame(['pairs', 'discard'], array_map(static fn($fl): string => $fl->key, $q->fields));
-        $this->assertSame([10 => 9, 13 => 12], array_column(array_filter($q->preview['costs'], static fn(array $c): bool => $c['sat'] === $a), 'cost', 'card'));
+        $this->assertSame([10 => 9, 13 => 11], array_column(array_filter($q->preview['costs'], static fn(array $c): bool => $c['sat'] === $a), 'cost', 'card'));
 
         // 同じカードを捨てて配備はできない
         $id = (int) $q->entryId;
@@ -242,7 +242,7 @@ final class E5EffectsTest extends TestCase
         }
         $engine->useEffect(self::P1, $id, new Answer(['pairs' => [[13, $a]], 'discard' => [10]]));
 
-        $this->assertSame(18, $f->game->maya[self::P1], '捨てても売却額は得ず、7 + 5 = 12 を払う');
+        $this->assertSame(19, $f->game->maya[self::P1], '捨てても売却額は得ず、6 + 5 = 11 を払う');
         $this->assertSame([], $f->game->hand[self::P1]);
         $this->assertSame([10], $f->game->discard);
         $this->assertSame([13], array_slice($f->game->deployedCards($a), -1));
@@ -391,16 +391,16 @@ final class E5EffectsTest extends TestCase
     public function testDeployingToAnOutOfFuelSatelliteKeepsItOutOfFuel(): void
     {
         $f = new E5Fixture(30);
-        $a = $f->active(26, Direction::NE, ['P011', 'P034'], 2, 6);   // C = 2 + 2 + 2 = 6、c = 6: 燃料切れ
+        $a = $f->active(26, Direction::NE, ['P011', 'P034'], 2, 7);   // C = 2 + 2 + 3 = 7、c = 7: 燃料切れ
         $f->game->hand[self::P1] = [40];                              // 燃料庫 3
         $engine = $f->engine();
         $engine->openWindow('DE', [$this->deployed($a, 'P034')]);
-        $this->assertSame(6, $f->game->satelliteState($a)?->fuelUsed);
+        $this->assertSame(7, $f->game->satelliteState($a)?->fuelUsed);
         $this->use($engine, 'twin_deploy_technician', ['pairs' => [[40, $a]]]);
 
         $s = $f->game->satelliteState($a);
-        $this->assertSame(9, $s?->capacity);
-        $this->assertSame(9, $s?->fuelUsed, 'C が増えても燃料切れ（c = C）のまま');
+        $this->assertSame(10, $s?->capacity);
+        $this->assertSame(10, $s?->fuelUsed, 'C が増えても燃料切れ（c = C）のまま');
         $this->assertTrue($s?->isOutOfFuel());
     }
 

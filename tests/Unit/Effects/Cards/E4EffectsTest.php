@@ -221,7 +221,7 @@ final class E4EffectsTest extends TestCase
     {
         // FAQ 15・T07: 燃料コマが上から 3 番目（燃料庫 8・消費 5）なら 3 区域まで（3 消費で庫外）。4 区域（5 マヤ）は選べない
         $f = new E4Fixture(10);
-        $sat = $f->active(26, Direction::NE, ['P034'], 6, 5);      // C = 6 + 2 = 8
+        $sat = $f->active(26, Direction::NE, ['P034'], 5, 5);      // C = 5 + 3 = 8
         $engine = $f->engine();
         $engine->openWindow('LE', [$this->launched($sat)]);
         $q = $this->ask($engine->questionsFor(self::P1), 'acceleration_booster');
@@ -493,13 +493,13 @@ final class E4EffectsTest extends TestCase
         $this->assertSame([61], $f->game->hand[self::P1]);
     }
 
-    // ---- P048 可変軌道装置（R08、KE。FAQ 29 の連鎖） ----
+    // ---- P049 可変軌道装置（R08、KE。FAQ 29 の連鎖） ----
 
-    public function testP048TurnsWhenThisSatelliteLinkedAndChainsToP037(): void
+    public function testP049TurnsWhenThisSatelliteLinkedAndChainsToP037(): void
     {
         $f = new E4Fixture(10);
-        $sat = $f->active(26, Direction::NE, ['P048', 'P037'], 4);
-        $other = $f->active(14, Direction::NE, ['P048'], 4);
+        $sat = $f->active(26, Direction::NE, ['P049', 'P037'], 4);
+        $other = $f->active(14, Direction::NE, ['P049'], 4);
         $f->game->deck = [61, 62];
         $engine = $f->engine();
         $engine->openWindow('KE', [new GameEvent(Hook::Linked, self::P1, $sat, null, null, 14)]);

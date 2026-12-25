@@ -57,11 +57,11 @@ final class EffectDropLogTest extends TestCase
         $this->fail("no question for $cardKey");
     }
 
-    /** 12 マヤで P056・P057（どちらも特殊通信確立 10 マヤ）。順番を決めて先の効果を使うと、後の効果は払えなくなる */
+    /** 12 マヤで P057・P056（どちらも特殊通信確立 10 マヤ）。順番を決めて先の効果を使うと、後の効果は払えなくなる */
     private function twoLinks(): array
     {
         $f = new E6Fixture(12);
-        $sat = $f->active(26, Direction::NE, ['P056', 'P057'], 4);
+        $sat = $f->active(26, Direction::NE, ['P057', 'P056'], 4);
         $engine = $f->engine();
         $engine->openWindow('KE', [$this->linked($sat)]);
 
@@ -92,7 +92,7 @@ final class EffectDropLogTest extends TestCase
         $this->assertCount(1, $dropped);
         $this->assertSame([self::P1, 'cannotPay'], [$dropped[0]['player_id'], $dropped[0]['reason']]);
         $this->assertNotSame($first->cardKey, $dropped[0]['card_key']);
-        $this->assertContains($dropped[0]['host'], ['P:56', 'P:57']);
+        $this->assertContains($dropped[0]['host'], ['P:57', 'P:56']);
         $this->assertCount(1, $f->game->used, '捨てた効果は使用済みにならない');
         $this->assertSame([], $engine->questionsFor(self::P1));
     }
@@ -117,7 +117,7 @@ final class EffectDropLogTest extends TestCase
         $order = $engine->questionsFor(self::P1)[0];
         $engine->orderEffects(self::P1, $order->defaultOrder);
         $first = $engine->questionsFor(self::P1)[0];
-        $other = $first->cardKey === 'forward_wide_area_transmitter' ? 'P:57' : 'P:56';
+        $other = $first->cardKey === 'forward_wide_area_transmitter' ? 'P:56' : 'P:57';
         $f->game->used[$other] = true;                // 番が来る前に使用済みになった（再確認で捨てる）
         $engine->takeLogs();
 

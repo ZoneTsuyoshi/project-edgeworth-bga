@@ -1,24 +1,8 @@
 {
-  "comment": "印刷前に変えた数字・図が .ai に反映されていないカードの、部品の差し替え表（仕様書 015 §4）。部品は cost（コストの輪）・fame（名声の五角形）・effect（効果アイコン）・timing（発動タイミングのアイコン）・number（カード番号のタグの字）。取り元は {\"card\": カード番号}（そのカードの .ai の描画。優先）か {\"print\": カード番号}（data/cards/projects/ の印刷用の画像。正しい値の .ai が無いとき）。cost・fame・timing の取り元の 002 の値は差し替え先と一致させる（tests/js が検査）。number は .ai の番号の字が 2 枚の間で入れ替わっているので、相手の .ai から取る。printExceptions は印刷が誤っている部品で、照合（npm run check:bga-cards）の相手にする印刷のカードと理由を持つ。",
+  "comment": "印刷の後のエラッタで直す図の、部品の差し替え表（仕様書 015 §4、002 の追補 2026-12-25）。部品は cost（コストの輪）・fame（名声の五角形）・effect（効果アイコン）・timing（発動タイミングのアイコン）・number（カード番号のタグの字）。取り元は {\"card\": カード番号}（そのカードの .ai の描画。優先）か {\"print\": カード番号}（data/cards/projects/ の印刷用の画像。正しい値の .ai が無いとき）。cost・fame・timing の取り元の 002 の値は差し替え先と一致させる（tests/js が検査）。printExceptions は印刷が誤っている部品で、照合（npm run check:bga-cards）の相手にする印刷のカードと理由を持つ。",
   "version": 1,
   "fixes": {
-    "P005": { "cost": { "card": "P001" } },
-    "P008": { "cost": { "card": "P024" } },
-    "P013": { "cost": { "card": "P014" } },
-    "P030": { "cost": { "print": "P030" } },
-    "P031": { "cost": { "print": "P030" } },
-    "P032": { "cost": { "print": "P030" } },
-    "P041": { "cost": { "print": "P030" }, "fame": { "card": "P058" } },
-    "P043": { "cost": { "card": "P034" } },
-    "P048": { "number": { "card": "P049" } },
-    "P049": { "cost": { "card": "P044" }, "number": { "card": "P048" } },
-    "P056": { "fame": { "card": "P034" }, "number": { "card": "P057" } },
-    "P057": { "number": { "card": "P056" } },
-    "P064": { "cost": { "card": "P065" }, "fame": { "card": "P034" } },
-    "P073": { "cost": { "card": "P057" } },
-    "P074": { "cost": { "card": "P023" }, "fame": { "card": "P076" } },
-    "P093": { "effect": { "print": "P093" } },
-    "P098": { "cost": { "card": "P023" }, "timing": { "card": "P095" } }
+    "P098": { "timing": { "card": "P095" } }
   },
   "printExceptions": {
     "P098": {

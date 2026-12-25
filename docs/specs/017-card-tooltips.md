@@ -100,7 +100,7 @@
 | `LANDING_LATER` | No immediate landing. It is checked in the Orbit Phase. | その場では着陸せず、循環フェイズで判定する。 | P024 P034 | FAQ 12・59 |
 | `FUEL_OUT_STAYS` | A fuel marker pushed past the last slot cannot be brought back by recovery. | 燃料庫の外に出た燃料コマは、回復しても戻らない。 | P024 | FAQ 13・14、`FuelMath.php` |
 | `TURN_SAME` | Turning but keeping the same heading counts. A bounce is not a turn. | 向きを変えない転回も数える。反射は転回ではない。 | P037 P043 P044 P045 P047 | FAQ 17・54 |
-| `REFILL_LIMIT` | Cannot refill past full, or once the fuel marker is past the last slot. | 満タンより多くは回復しない。燃料庫の外に出た後も回復しない。 | P043 P049 P083 P084 | FAQ 13・14・19、`FuelMath.php` |
+| `REFILL_LIMIT` | Cannot refill past full, or once the fuel marker is past the last slot. | 満タンより多くは回復しない。燃料庫の外に出た後も回復しない。 | P043 P048 P083 P084 | FAQ 13・14・19、`FuelMath.php` |
 | `LOADED_FUEL` | Loaded fuel is the total fuel slots of the satellite and its cards. | 搭載燃料は、衛星カードと配備カードの燃料庫の合計。 | P038 | FAQ 18 |
 | `BOUNCE_STILL` | It still bounces at the top and bottom edges of the board. | 盤面の上下端では反射する。 | P046 | FAQ 54 |
 | `LINK_REGION` | The region is that of the area you link, not where the satellite is. | 地域は、衛星の居場所ではなく通信確立する区域で判定する。 | P050 P051 P058 P059 P060 P061 R021 R022 | FAQ 22・73、`LinkAreaRegionCondition.php` |
@@ -213,8 +213,8 @@
 | P045 | 転回の範囲と、追加の 5 マヤが分からない | `SURCHARGE_ACTIVE`、`TURN_SAME` |
 | P046 | 反射もしないと読める | `BOUNCE_STILL` |
 | P047 | 特殊コストの額と、転回の範囲が分からない | `SPECIAL_COST`、`TURN_SAME` |
-| P048 | 欄の語のみ。面の文で分かる | なし |
-| P049 | 回復の上限が分からない | `REFILL_LIMIT` |
+| P048 | 回復の上限が分からない | `REFILL_LIMIT` |
+| P049 | 欄の語のみ。面の文で分かる | なし |
 | P050 | 特殊コストの額と、地域の基準が分からない | `SPECIAL_COST`、`LINK_REGION` |
 | P051 | 特殊コストの額と、地域の基準が分からない | `SPECIAL_COST`、`LINK_REGION` |
 | P052 | カード効果にも効くか、何区域かが分からない | `EXPANDED` |

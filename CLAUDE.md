@@ -58,13 +58,13 @@ git fetch --prune && git pull --ff-only origin main
 
 ## 一次情報と優先順位
 
-1. 印刷物（カード画像 `data/cards/`、ボード画像 `data/boards/`、ルールブックのページ画像 `data/rulebooks/`）
+1. 印刷物（カード画像 `data/cards/`、ボード画像 `data/boards/`、ルールブックのページ画像 `data/rulebooks/`）。プロジェクトカードとアクションカードの正は、印刷に出した最終入稿の `.ai`（作者の手元）。`data/cards/` の画像は 2026-12-25 に入稿データから描き直した
 2. エラッタ: <https://project-edgeworth.pages.dev/errata/>
 3. FAQ: `../project-edgeworth-homepage/data/faq.xlsx` の `faq` シート（公開版 <https://project-edgeworth.pages.dev/faq/>）
 4. 仕様書 `docs/specs/`
 
 - 仕様書と印刷物・FAQ が食い違う場合は印刷物・FAQ を正とする。どれにも書かれていない点は推測で埋めず作者に確認する。
-- `faq.xlsx` の `project` / `crew` / `device` / `software` / `moon` / `blue` などのシートは制作時のマスターデータで、印刷版と名前・文面が違うことがある（例: P056・P057 の名前）。カードデータは必ず印刷画像と突き合わせる。
+- `faq.xlsx` の `project` / `crew` / `device` / `software` / `moon` / `blue` などのシートは制作時のマスターデータで、印刷版と名前・文面が違うことがある。カードデータは必ず印刷画像と突き合わせる。
 
 ## FAQ の新規起票・改修
 
