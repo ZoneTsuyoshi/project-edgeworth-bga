@@ -161,29 +161,39 @@ final class LaunchPhaseTest extends ActionTestCase
         $this->assertTrue($again->outcomeOf(101)?->details['same']);
     }
 
-    public function testTurnNeedsAnInactiveSatelliteAndAnUnforbiddenTarget(): void
+    /** FAQ 行 110（作者回答 2026-12-25）: 5 機とも稼働中でも、転回できる（向きを示すコマは代用すればよい） */
+    public function testTurnIsAvailableWithAllFiveSatellitesActive(): void
+    {
+        $launch = $this->phases->launch();
+        foreach ($this->sats(101) as $sat) {
+            $this->activate($sat->id, $this->pad, Direction::NE);
+        }
+        $options = $launch->turnOptions(101);
+        $this->assertCount(5, $options);
+        foreach ($options as $option) {
+            $this->assertNull($option->blocked);
+        }
+        $this->assertTrue($launch->canAct(101, StepMode::Main));
+
+        $turn = ['op' => 'turn', 'sat' => $options[0]->satellite->id, 'dir' => 'SW'];
+        $launch->validate(101, StepMode::Main, $turn);
+        $result = $launch->resolve(StepMode::Main, [101 => $turn]);
+        $this->assertSame('turn', $result->outcomeOf(101)?->op);
+        $this->assertSame(Direction::SW, $this->phases->services()->satellites->get($options[0]->satellite->id)->direction);
+    }
+
+    public function testTurnNeedsAnUnforbiddenTarget(): void
     {
         $launch = $this->phases->launch();
         foreach ($this->sats(101) as $sat) {
             $this->activate($sat->id, $this->pad);
         }
-        $options = $launch->turnOptions(101);
-        $this->assertCount(5, $options);
-        $this->assertSame(TurnOption::BLOCKED_NO_INACTIVE, $options[0]->blocked);
-        $this->assertFalse($launch->canRaiseBudget(101));
-        $this->assertFalse($launch->canAct(101, StepMode::Main));
-        try {
-            $launch->validate(101, StepMode::Main, ['op' => 'turn', 'sat' => $options[0]->satellite->id, 'dir' => 'NE']);
-            $this->fail('expected RuleViolation');
-        } catch (RuleViolation) {
-            $this->addToAssertionCount(1);
-        }
-
-        $this->phases->services()->satellites->deactivate($this->sat(101, 4)->id);
-        $this->assertTrue($launch->turnOptions(101)[0]->isSelectable());
         $this->hooks->forbidden[ForbiddenAction::Turn->value] = [$this->sat(101, 0)->id];
-        $this->assertSame(TurnOption::BLOCKED_FORBIDDEN, $launch->turnOptions(101)[0]->blocked);
-        $this->assertTrue($launch->turnOptions(101)[1]->isSelectable());
+        $options = $launch->turnOptions(101);
+        $this->assertSame(TurnOption::BLOCKED_FORBIDDEN, $options[0]->blocked);
+        $this->assertTrue($options[1]->isSelectable());
+        $this->expectException(RuleViolation::class);
+        $launch->validate(101, StepMode::Main, ['op' => 'turn', 'sat' => $options[0]->satellite->id, 'dir' => 'NE']);
     }
 
     public function testBonusOffersTurnOrBudgetButNotLaunch(): void
@@ -213,13 +223,31 @@ final class LaunchPhaseTest extends ActionTestCase
         $this->assertSame('budget', $result->outcomeOf(101)?->op);
     }
 
-    public function testBudgetBonusNeedsAnInactiveSatellite(): void
+    /** FAQ 行 110（作者回答 2026-12-25）: 5 機とも稼働中でも、ボーナスの転回と予算 +1 の両方ができる */
+    public function testBonusTurnAndBudgetAreAvailableWithAllFiveSatellitesActive(): void
     {
+        $launch = $this->phases->launch();
         foreach ($this->sats(101) as $sat) {
-            $this->activate($sat->id, $this->pad);
+            $this->activate($sat->id, $this->pad, Direction::NE);
         }
-        $this->expectException(RuleViolation::class);
-        $this->phases->launch()->validate(101, StepMode::Bonus, ['op' => 'budget']);
+        $this->assertTrue($launch->canAct(101, StepMode::Bonus));
+
+        $turn = ['op' => 'turn', 'sat' => $this->sat(101, 0)->id, 'dir' => 'W'];
+        $launch->validate(101, StepMode::Bonus, $turn);
+        $this->assertSame('turn', $launch->resolve(StepMode::Bonus, [101 => $turn])->outcomeOf(101)?->op);
+
+        $players = $this->phases->services()->players;
+        $before = $players->budget(101);
+        $launch->validate(101, StepMode::Bonus, ['op' => 'budget']);
+        $result = $launch->resolve(StepMode::Bonus, [101 => ['op' => 'budget']]);
+        $this->assertSame('budget', $result->outcomeOf(101)?->op);
+        $this->assertSame($before + 1, $players->budget(101));
+    }
+
+    /** 稼働中の衛星がなくても、予算 +1 があるのでボーナスは選べる（`canBudget` は常に true） */
+    public function testBudgetBonusIsAlwaysAvailable(): void
+    {
+        $this->assertTrue($this->phases->launch()->canAct(101, StepMode::Bonus));
     }
 
     public function testBudgetHasNoUpperLimit(): void

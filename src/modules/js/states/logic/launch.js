@@ -34,7 +34,7 @@ export function parseLaunchable(raw) {
  * @typedef {object} TurnOption
  * @property {number} satId
  * @property {string | null} dir 現在の向き
- * @property {string | null} blocked forbidden / no_inactive_satellite
+ * @property {string | null} blocked forbidden
  */
 
 /**

@@ -215,7 +215,8 @@ final class ChoiceArgs
         }
         $args = ['launchable' => $launchable, 'turnable' => $turnable];
         if ($mode === StepMode::Bonus) {
-            $args['canBudget'] = $launch->canRaiseBudget($playerId);
+            // クライアントはこのキーの有無でボーナスかどうかを見分ける。予算上昇はいつでも選べる（FAQ 行 110）
+            $args['canBudget'] = true;
         }
         return $args;
     }
