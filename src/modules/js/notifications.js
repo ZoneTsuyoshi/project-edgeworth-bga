@@ -298,6 +298,9 @@ export const HANDLERS = {
       cards.splice(level - 1, 0, { id: card, activation: 0 });
       found.sat.cards = cards;
       found.sat.fuelCapacity = int(a.fuel_capacity, found.sat.fuelCapacity);
+      // 燃料切れの衛星は、燃料庫が増えた分だけ消費量も増える（001 U-6）
+      found.sat.fuelUsed = int(a.fuel_used, found.sat.fuelUsed);
+      view.syncPieces();
     }
     m.discard = m.discard.filter((id) => id !== card);
     refreshPiles(view);

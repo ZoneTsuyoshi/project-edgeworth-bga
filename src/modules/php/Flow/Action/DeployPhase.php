@@ -12,6 +12,7 @@ namespace Bga\Games\projectedgeworth\Flow\Action;
 use Bga\Games\projectedgeworth\Data\CardLocation;
 use Bga\Games\projectedgeworth\Data\ProjectCardRepository;
 use Bga\Games\projectedgeworth\Data\Satellite;
+use Bga\Games\projectedgeworth\Flow\FuelMath;
 
 /**
  * II 配備（001 §7-3、008 §3-6、009 の 60・61）。セットアップ手順 16（round_no = 0）も同じルール。
@@ -255,7 +256,15 @@ final class DeployPhase implements ActionStep
         if ($payment === null) {
             return null;
         }
-        $tier = $this->services->cards->deploy($playerId, $step->card, $step->target->satellite->id);
+        $sat = $step->target->satellite;
+        $oldCapacity = $this->services->fuelCapacity($sat->id);
+        $tier = $this->services->cards->deploy($playerId, $step->card, $sat->id);
+        if ($sat->isActive()) {
+            // 燃料切れの衛星は、燃料庫が増えても燃料切れのまま（001 U-6）。効果による配備は FuelAdjust が同じ直しをする
+            $capacity = $this->services->fuelCapacity($sat->id);
+            $used = FuelMath::afterCapacityChange($sat->fuelUsed, $oldCapacity, $capacity);
+            $this->services->satellites->addFuelUsed($sat->id, $used - $sat->fuelUsed, $capacity);
+        }
 
         return new StepOutcome($playerId, 'deploy', false, [
             'card' => $step->card,
