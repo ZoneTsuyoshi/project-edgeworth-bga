@@ -69,6 +69,7 @@ export const HANDLERS = {
     if (p !== undefined) {
       p.padCell = int(a.cell);
       view.pieces.setBase(p.id, p.padCell, p.colorIndex);
+      refreshLinkedRegions(p, view.m.board);
       view.panels.get(p.id)?.update({});
     }
   },

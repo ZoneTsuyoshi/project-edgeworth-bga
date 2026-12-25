@@ -66,7 +66,7 @@ export function colorOfSatelliteCard(card) {
  * @property {Record<string, number>} actionCards アクション番号 → 0 手札 / 1 縦 / 2 横
  * @property {import('../cards/SatelliteView.js').SatelliteData[]} satellites
  * @property {{ cell: number, slot: number, level: number }[]} links
- * @property {string[]} linkedRegions 通信確立済みの地域（A〜H。links の区域が属する地域。サマリー用。links を変えたら refreshLinkedRegions で更新する）
+ * @property {string[]} linkedRegions 通信確立済みの地域（A〜H。links と padCell の区域が属する地域。サマリー用。links か padCell を変えたら refreshLinkedRegions で更新する）
  * @property {Record<string, number>} rewardValues 褒賞カード（T001 など）→ 比較値の現在値（010 に未定義。→ 報告）
  * @property {boolean} confirmed 同時選択で確定済みか
  */
