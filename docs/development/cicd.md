@@ -104,8 +104,9 @@ main へのマージで更新されるのは Studio だけです。公開版は�
 
 1. main の同期（`BGA sync`）が済んでいることを確かめる。
 2. `Dry run build` で警告を見る。
-3. リリースノート（英語、250 字まで）を入れて `Commit & build a new version now`。
-4. 結果の窓の `Deploy`（または一覧の `Deploy to production`）。
-5. `Online version` の番号が変わったことと、`https://x.boardgamearena.net/data/themereleases/current/games/projectedgeworth/<版>/` の下のファイルが main と同じことを確かめる（CSS は BGA が圧縮する）。
+3. 配備の直前に公開版の番号（`Online version`）を確かめ、`Setup/CardRenumberUpgrade.php` の `LAST_OLD_VERSION` が「番号を入れ替える前の定義で配備した最後の版」に合っていることを確かめる（違えば直して、同期からやり直す）。カード番号を入れ替えた版を配備した後は、この値を変えない。
+4. リリースノート（英語、250 字まで）を入れて `Commit & build a new version now`。
+5. 結果の窓の `Deploy`（または一覧の `Deploy to production`）。
+6. `Online version` の番号が変わったことと、`https://x.boardgamearena.net/data/themereleases/current/games/projectedgeworth/<版>/` の下のファイルが main と同じことを確かめる（CSS は BGA が圧縮する）。
 
-戻すときは、一覧の前の版の `Deploy to production` を使います。
+戻すときは、一覧の前の版の `Deploy to production` を使います。ただし、DB を書き換える版（カード番号の入れ替えなど）を配備した後に前の版へ戻すと、書き換え済みの卓が前の定義と合いません。

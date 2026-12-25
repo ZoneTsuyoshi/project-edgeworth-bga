@@ -906,6 +906,26 @@ DB はカードを番号で持ち（`project_card.card_id`）、燃料は消費�
 - 2 回呼ばれると元に戻ってしまうので、`$from_version` で今の公開版（261225-0953）以前の卓だけに限る。取り消しで古い控えに戻った卓に再び呼ばれる場合（公式文書の Note4）も確かめる。
 - 結合テストで、手札・山札・配備済み・解決の途中・配備の途中の 4 枚が同じカードのままであることを確かめる。Studio では、公式文書の手順（版の番号を書き換えて読み込み直す）で実際に動かす。
 
+番号を持つ列とキー（実装は `Setup/CardRenumberUpgrade.php`。行は 2026-12-25 の main。下の表にない所は番号を変えない）。
+
+| 列 / グローバル値 | キー | 形 | 書き込む側（`src/modules/php/`） |
+| --- | --- | --- | --- |
+| `project_card.card_id` | 列そのもの | 数（主キー） | `Data/ProjectCardRepository.php` の `createAll()` |
+| `deploy_stage.ds_card` | 列そのもの | 数 | `Flow/Machine/DeployStageFlow.php` 89〜101 行目 |
+| `deploy_stage.ds_sold` | 配列の要素 | 数 | 同 |
+| `deploy_stage.ds_snapshot` | `cards[].card_id` | 数か数字の文字列 | `Data/DeployStageSnapshot.php` 38〜50 行目 |
+| `deploy_stage.ds_public_before`、グローバル値 `window_snapshot` | `discard[]`、`playerData.*.satellites[].cards[].id` | 数 | `Flow/Machine/PublicView.php` の `snapshotData()`、`satellite()`。`WindowFlow.php` 68 行目 |
+| `deploy_stage.ds_resolved`、`pool.pool_context`、グローバル値 `flow_ctx` の `events[]` | `card`、`data.resolved[]` | 数、宿主の鍵 `P:n` | `Effects/Context/GameEvent.php` の `toArray()`。`Effects/EffectEngine.php` 144 行目、`Effects/Runtime/WindowStore.php`、`EventLedger.php` |
+| `pool.pool_src`（`pool_kind = 'P'` の行） | 列そのもの | 数（`S` の行は衛星の ID） | `Effects/Runtime/WindowStore.php` 50〜66 行目 |
+| `pool.pool_state` | `memo.drawn[]` | 数 | `Effects/Parts/Result/DiscardHandPart.php` 56 行目 |
+| `staged_link.stage_source` | 列そのもの | 宿主の鍵 `P:n` | `Effects/Parts/Result/EstablishLinkPart.php` 168 行目（010 §5.3 は「`name_id`」と書くが、実装は宿主の鍵） |
+| `choice.choice_data` | `card`、`sell[]`、`keep[]`、`handDiscard[]`、`discard[]`、`extra.card`・`extra.sell[]` | 数 | `Flow/Machine/ChoiceData.php`、`Setup/DraftPickStep.php`、`Setup/MulliganStep.php` |
+| 同 | `useMods[]`、`extra.useMods[]` | 宿主の鍵 `P:n` | `Flow/Machine/ChoiceData.php` |
+| 同 | `optionUses` のキーと値 | キーは宿主の鍵、値はカード番号（P070）か払う額（4 / 7 / 10） | `Effects/Query/ProposalOptions.php` |
+| `held_notif.held_args` | `card`、`cards[]`、`sats[].cards[]` | 数（`effectDropped` の `card` は衛星カードの ID の文字列のこともある） | `Flow/Machine/Notices.php`、`EffectNotices.php` |
+
+番号を持たないので変えない所: `project_card.card_memo` と `satellite.sat_memo`（書き込む処理がない）、`satellite.sat_card`（衛星カードの ID）、`pool.pool_effect`（`name_id`。カードと一緒に動く）、`link`、`player.fame_detail`、統計、`flow_ctx` の `evIds`・`declared`、`window_snapshot` の `publicFame`。
+
 入れ替えても、進行中の卓で変わること（リリースノートに書く）。
 
 | 起きること | 対象 |

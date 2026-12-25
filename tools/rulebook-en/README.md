@@ -1,10 +1,24 @@
 # 英語版ルールブックの原稿とビルド
 
-印刷版ルールブック（`data/rulebooks/` のページ画像）を英語にした PDF を作る仕組み。翻訳の方針と用語集は [docs/publishing/rulebook-en.md](../../docs/publishing/rulebook-en.md)。この文書は「1 シートの原稿を書いて確認する」ための手引き。
+印刷版ルールブックを英語にした PDF を作る仕組み。翻訳の方針と用語集は [docs/publishing/rulebook-en.md](../../docs/publishing/rulebook-en.md)。この文書は「1 シートの原稿を書いて確認する」ための手引き。
 
-- 方式: 原本のページ画像をそのまま下地にし、**日本語の文字だけを背景と同じ模様・色の四角で覆い、同じ位置に英語の HTML テキストを重ねる**。図・枠・見出しの帯・ページ番号は原本のまま。ヘッドレス Chrome で PDF にする（文字はベクターのまま、選択・検索できる）。
-- 必要なもの: 作者の手元の `data/`（Git 管理外。ワークツリーでは `../../data` へのシンボリックリンク）、macOS の Google Chrome（既定のパス。別の場所なら環境変数 `CHROME_PATH`）、Node（親ディレクトリの `node_modules` の `sharp` を使う。`npm install` は不要）。
+- 方式: 最終の入稿データから描いたページ画像（`build/rulebook-en/src/`。第 1 節の前の「下地を描く」）を下地にし、**日本語の文字だけを背景と同じ模様・色の四角で覆い、同じ位置に英語の HTML テキストを重ねる**。図・枠・見出しの帯・ページ番号は原本のまま。ヘッドレス Chrome で PDF にする（文字はベクターのまま、選択・検索できる）。
+- この文書の「原本」「原本 PNG」は、その下地の画像のこと（画素寸法と座標は `data/rulebooks/` のページ画像と同じ）。
+- 必要なもの: 作者の手元の入稿データと専用サイトのリポジトリ（下地を描くとき）、`data/`（Git 管理外。ワークツリーでは `../../data` へのシンボリックリンク）、macOS の Google Chrome（既定のパス。別の場所なら環境変数 `CHROME_PATH`）、Node（親ディレクトリの `node_modules` の `sharp` を使う。`npm install` は不要）。
 - 成果物は `build/rulebook-en/`（Git 管理外）。原本の図版を含むのでコミットしない。
+
+## 下地を描く
+
+はじめて組み立てるときと、入稿データか専用サイトの `tools/rulebook.py` が変わったときに走らせる（`npm run build:rulebook-en` は下地を描かない。無ければエラーで止まる）。リポジトリ直下からは次のとおり（30 秒ほど）。ワークツリーの中では、`../../../project-edgeworth-homepage/.venv/bin/python` を使う。
+
+```bash
+../project-edgeworth-homepage/.venv/bin/python -B tools/rulebook-en/draw-underlay.py
+```
+
+- 専用サイトの `tools/rulebook.py` を **import して** 使う（実行しない。番号なしで実行すると公開中の日本語版の PDF を上書きする）。サイトのリポジトリには何も書かない。場所が違うときは環境変数 `HOMEPAGE_DIR`。
+- 出力は `build/rulebook-en/src/`（Git 管理外）に、`data/rulebooks/` と同じ名前・画素寸法の 22 枚。日本語版の 300 dpi の絵（1749×2481、塗り足しなし）を 1679×2382 に縮め、元のページ画像の上の (34, 34) に貼る。見開きの右ページは x=1713 から。塗り足しの所だけ元の画像が残る（PDF には出ない）。
+- p.10・p.11 の絵は、サイトで `uv run tools/rulebook.py 10 11` を実行して出る `dist-rulebook/p10.png`・`p11.png` と同じ。
+- 下地が変わったら、日本語の文字の位置が動いていないかを `--png` の画像で確かめる（消す四角からはみ出すと日本語が残る）。
 
 ## 1. 1 シートを書いて確認する手順
 
@@ -206,7 +220,7 @@ node scripts/build-rulebook-en.mjs   # build/rulebook-en/PROJECT-EDGEWORTH-Ruleb
 ```js
 import sharp from 'sharp';
 const ex = { left: 640, top: 540, width: 1010, height: 540 };
-const a = await sharp('data/rulebooks/p4@4x.png').extract(ex).png().toBuffer();
+const a = await sharp('build/rulebook-en/src/p4@4x.png').extract(ex).png().toBuffer();
 const b = await sharp('build/rulebook-en/preview/p04.png').extract(ex).png().toBuffer();
 await sharp({ create: { width: 2028, height: 540, channels: 3, background: '#f0f' } }).composite([{ input: a, left: 0, top: 0 }, { input: b, left: 1018, top: 0 }]).png().toFile('build/rulebook-en/tmp/cmp.png');
 ```
@@ -249,6 +263,7 @@ tools/rulebook-en/
   rulebook.css     共通スタイル（配色・.e・.t・.ic・.nt・.li・色のクラス）
   fit.js           ブラウザ内の自動縮小・はみ出し検出・見開きの縞の左右選択
   sheets.mjs       シートの一覧と寸法・仕上がり枠・縞を採る列
+  draw-underlay.py 下地（build/rulebook-en/src/）を入稿データから描く
   assets.mjs       インラインアイコンの出どころ
   fonts/           Barlow Semi Condensed（700・800）、Chakra Petch 700、Black Ops One と OFL のライセンス文
   pages/<ID>.html  1 シートにつき 1 ファイルの原稿（無ければ下地だけ）

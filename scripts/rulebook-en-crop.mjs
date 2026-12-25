@@ -40,7 +40,8 @@ if (!sheet || (!scanArgs && [x, y, w, h].some((n) => !Number.isFinite(n)))) {
   console.error('シートID:', SHEETS.map((s) => s.id).join(' '));
   process.exit(1);
 }
-const file = path.join(root, 'data/rulebooks', sheet.file);
+// ビルドと同じ下地（tools/rulebook-en/draw-underlay.py が描いた絵）を測る
+const file = path.join(root, 'build/rulebook-en/src', sheet.file);
 if (scanArgs) {
   const [axis, fixed, a, b] = scanArgs;
   const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
