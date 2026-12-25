@@ -592,4 +592,42 @@ final class DeployPhaseTest extends ActionTestCase
         $used = $this->sat(101, 1)->fuelUsed;
         $this->assertTrue(FuelMath::isOutOfFuel($used, $new), "消費量 $used / 燃料庫 $new");
     }
+
+    /** 稼働中にして、消費量を $used にする */
+    private function activateWithFuel(int $satId, int $used): void
+    {
+        $this->activate($satId, $this->cellOf(AreaType::SEA));
+        $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = $used WHERE `sat_id` = $satId");
+    }
+
+    public function testStagedAndSecondCardsKeepOutOfFuelSatellitesOutOfFuel(): void
+    {
+        $a = $this->sat(101, 0);
+        $b = $this->sat(101, 1);
+        $this->activateWithFuel($a->id, FuelMath::capacity($a->cardId, []));
+        $this->activateWithFuel($b->id, FuelMath::capacity($b->cardId, []));
+
+        $this->stage(101, $this->deployChoice(1, $a->id));
+        $this->assertSame(FuelMath::capacity($a->cardId, ['P001']), $this->sat(101, 0)->fuelUsed, '1 枚目');
+
+        $this->phases->deploy()->resolve(StepMode::Main, [101 => $this->second(4, $b->id)]);
+        $this->assertSame(FuelMath::capacity($b->cardId, ['P004']), $this->sat(101, 1)->fuelUsed, '2 枚目');
+        $this->assertSame(FuelMath::capacity($a->cardId, ['P001']), $this->sat(101, 0)->fuelUsed);
+    }
+
+    public function testDeployKeepsTheFuelUsedOfSatellitesThatAreNotOutOfFuel(): void
+    {
+        $inactive = $this->sat(101, 0);
+        $active = $this->sat(101, 1);
+        $used = FuelMath::capacity($active->cardId, []) - 1;
+        $this->activateWithFuel($active->id, $used);
+
+        $this->phases->deploy()->resolve(StepMode::Main, [101 => $this->deployChoice(1, $active->id)]);
+        $this->phases->deploy()->resolve(StepMode::Main, [101 => $this->deployChoice(4, $inactive->id)]);
+
+        $this->assertSame([1], $this->phases->services()->cards->deployedIds($active->id));
+        $this->assertSame($used, $this->sat(101, 1)->fuelUsed);
+        $this->assertSame([4], $this->phases->services()->cards->deployedIds($inactive->id));
+        $this->assertSame(0, $this->sat(101, 0)->fuelUsed);
+    }
 }

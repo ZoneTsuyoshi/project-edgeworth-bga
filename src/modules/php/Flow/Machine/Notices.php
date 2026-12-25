@@ -316,6 +316,7 @@ final class Notices
             'sat_id' => $sat->id,
             'sat_name' => self::satName($sat),
             'level' => $level,
+            'fuel_used' => $sat->fuelUsed,
             'fuel_capacity' => $fuelCapacity,
             'cost' => $cost,
             'from_hand' => $fromHand,

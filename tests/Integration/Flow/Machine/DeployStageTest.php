@@ -18,6 +18,7 @@ use Bga\Games\projectedgeworth\Data\SatelliteRepository;
 use Bga\Games\projectedgeworth\Effects\Runtime\EffectRuntime;
 use Bga\Games\projectedgeworth\Flow\Action\ActionServices;
 use Bga\Games\projectedgeworth\Flow\Action\RuleViolation;
+use Bga\Games\projectedgeworth\Flow\FuelMath;
 use Bga\Games\projectedgeworth\Flow\Machine\DeployStageFlow;
 use Bga\Games\projectedgeworth\Flow\Machine\FlowContext;
 use Bga\Games\projectedgeworth\Flow\Machine\Machine;
@@ -250,6 +251,33 @@ final class DeployStageTest extends MachineTestCase
         $this->stage(101, ['op' => 'deploy', 'card' => 4, 'sat' => $a]);
         $this->finish($waiting);
         self::assertSame([13, 4], $this->cards->deployedIds($a));
+    }
+
+    /** 燃料切れの衛星はステージしても燃料切れのまま（001 U-6）。通知の消費量で画面も揃い、[Reset] で戻り、循環フェイズで着陸する */
+    public function testStagedCardOnAnOutOfFuelSatelliteKeepsItOutOfFuelAndItLands(): void
+    {
+        $this->startStage();
+        $a = $this->satId(101, SatelliteShape::Hammer);
+        $this->launch($a);
+        $satellites = new SatelliteRepository($this->db);
+        $old = FuelMath::capacity($satellites->get($a)->cardId, []);
+        $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = $old WHERE `sat_id` = $a");
+        $this->toHand(101, 1);
+        $waiting = $this->enterDeploy();
+        $before = $this->dump();
+
+        $result = $this->stage(101, ['op' => 'deploy', 'card' => 1, 'sat' => $a]);
+        $new = FuelMath::capacity($satellites->get($a)->cardId, ['P001']);
+        self::assertSame($new, $satellites->get($a)->fuelUsed);
+        $deployed = array_values(array_filter($result->notices, static fn($n): bool => $n->name === 'cardDeployed'));
+        self::assertSame([$new, $new], [$deployed[0]->args['fuel_used'], $deployed[0]->args['fuel_capacity']]);
+
+        $this->machine->deployStage()->reset(101);
+        self::assertSame($before, $this->dump(), '元の消費量に戻る');
+
+        $this->stage(101, ['op' => 'deploy', 'card' => 1, 'sat' => $a]);
+        $this->finish($waiting);
+        self::assertFalse($satellites->get($a)->isActive(), '循環フェイズで着陸 / 着水する');
     }
 
     /** 山札から引いたら [Reset] は不可（Q-22）。拒否は状態を変えず、2 枚目の選択・取りやめはできる */
