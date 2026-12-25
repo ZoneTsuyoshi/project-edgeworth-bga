@@ -16,6 +16,7 @@ use Bga\Games\projectedgeworth\Flow\Action\DeployTarget;
 use Bga\Games\projectedgeworth\Flow\Action\ForbiddenAction;
 use Bga\Games\projectedgeworth\Flow\Action\RuleViolation;
 use Bga\Games\projectedgeworth\Flow\Action\StepMode;
+use Bga\Games\projectedgeworth\Flow\FuelMath;
 use Bga\Games\projectedgeworth\Board\AreaType;
 
 final class DeployPhaseTest extends ActionTestCase
@@ -573,5 +574,22 @@ final class DeployPhaseTest extends ActionTestCase
         $this->assertSame([], $result->outcomesOf(101), 'zombie の S1: ステージ済みの 1 枚目を残して 2 枚目なし');
         $this->assertSame(20 - $this->cost(1), $this->maya(101));
         $this->assertSame([1], $this->phases->services()->cards->deployedIds($this->sat(101, 0)->id));
+    }
+
+    /** 燃料切れ（c >= C）の稼働中の衛星は、配備で燃料庫が増えても燃料切れのまま（001 §4-4、U-6、FAQ 行 13） */
+    public function testDeployToAnOutOfFuelSatelliteKeepsItOutOfFuel(): void
+    {
+        $sat = $this->sat(101, 1);
+        $this->activate($sat->id, $this->cellOf(AreaType::SEA));
+        $old = FuelMath::capacity($sat->cardId, []);
+        $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = $old WHERE `sat_id` = {$sat->id}");
+
+        $this->phases->deploy()->resolve(StepMode::Main, [101 => $this->deployChoice(1, $sat->id)]);
+
+        $new = FuelMath::capacity($sat->cardId, ['P001']);
+        $this->assertGreaterThan($old, $new);
+        $this->assertSame([1], $this->phases->services()->cards->deployedIds($sat->id));
+        $used = $this->sat(101, 1)->fuelUsed;
+        $this->assertTrue(FuelMath::isOutOfFuel($used, $new), "消費量 $used / 燃料庫 $new");
     }
 }
