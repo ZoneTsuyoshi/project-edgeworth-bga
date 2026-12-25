@@ -365,8 +365,8 @@ final class DbGame implements GameView, GameMutator
     public function swapSatellites(int $satelliteIdA, int $satelliteIdB): void
     {
         $this->s()->satellites->swapPositions($satelliteIdA, $satelliteIdB);
-        $this->note(['t' => 'sat', 'sat' => $satelliteIdA]);
-        $this->note(['t' => 'sat', 'sat' => $satelliteIdB]);
+        $this->note(['t' => 'sat', 'sat' => $satelliteIdA, 'rearranged' => true]);
+        $this->note(['t' => 'sat', 'sat' => $satelliteIdB, 'rearranged' => true]);
     }
 
     public function deployFromHand(int $playerId, int $cardNo, int $satelliteId): void
@@ -404,9 +404,14 @@ final class DbGame implements GameView, GameMutator
 
     public function rearrangeDeployed(array $placement): void
     {
+        $before = [];
+        foreach (array_keys($placement) as $satId) {
+            $before[$satId] = $this->s()->cards->deployedIds($satId);
+        }
         $this->s()->cards->arrange($placement);
         foreach (array_keys($placement) as $satId) {
-            $this->note(['t' => 'sat', 'sat' => $satId]);
+            // 画面の値は渡された衛星すべてに届ける。ログは配備の並びが変わった衛星だけ（N29）
+            $this->note(['t' => 'sat', 'sat' => $satId, 'rearranged' => $this->s()->cards->deployedIds($satId) !== $before[$satId]]);
         }
     }
 

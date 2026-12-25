@@ -136,6 +136,22 @@ final class NoticesTest extends TestCase
         self::assertSame($none->message, Notices::heldMessage('effectDropped', Notices::heldVariant($none)));
     }
 
+    public function testSatelliteChangedLogsOnlyWhenRearranged(): void
+    {
+        $sat = new Satellite(3, 5, SatelliteColor::Blue, SatelliteShape::Hammer, SatellitePlan::Moon, 'R001', 14, Direction::NE, 1, false, 0);
+        $moved = $this->notices()->satelliteChanged($sat, [], 4);
+        $rearranged = $this->notices()->satelliteChanged($sat, [], 4, true);
+
+        self::assertSame('', $moved->message);
+        self::assertSame('${player_name} rearranges ${sat_name}', $rearranged->message);
+        self::assertSame([false, true], [$moved->args['rearranged'], $rearranged->args['rearranged']]);
+        self::assertSame($moved->args['sats'], $rearranged->args['sats']);
+        foreach ([$moved, $rearranged] as $notice) {
+            self::assertLessThanOrEqual(16, strlen(Notices::heldVariant($notice)));
+            self::assertSame($notice->message, Notices::heldMessage($notice->name, Notices::heldVariant($notice)));
+        }
+    }
+
     public function testChoiceDataBuildsTheShapeOf010(): void
     {
         self::assertSame(

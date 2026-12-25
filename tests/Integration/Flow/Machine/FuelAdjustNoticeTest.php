@@ -27,6 +27,7 @@ use ProjectEdgeworthTests\Support\StateWalker;
 /**
  * 効果で燃料庫の数に合わせて消費量を直すとき（`setFuelUsed`）は、燃料を使った・戻したことにしない（N19 を出さない。N-33）。
  * 画面の値は N29 の `fuel_used`・`fuel_capacity` で届ける。配備の通知（II 配備の P024・P022・P011）から窓 DE のバリアまでを通す。
+ * N29 のログ（rearranges）は、付け替え・入れ替えで変わった衛星にだけ出す（N-34）。
  */
 final class FuelAdjustNoticeTest extends MachineTestCase
 {
@@ -144,6 +145,85 @@ final class FuelAdjustNoticeTest extends MachineTestCase
         return $result;
     }
 
+    /**
+     * 全員に流れる N29 のログの文（保留から戻した後）。
+     *
+     * @param list<Notice> $notices
+     * @return array<int, string> 衛星 ID => 文
+     */
+    private static function changedMessages(array $notices): array
+    {
+        $result = [];
+        foreach (self::named($notices, 'satelliteChanged') as $notice) {
+            if ($notice->to === null) {
+                $result[$notice->args['sat_id']] = $notice->message;
+            }
+        }
+        ksort($result);
+
+        return $result;
+    }
+
+    private const REARRANGES = '${player_name} rearranges ${sat_name}';
+
+    /**
+     * 窓の中の問いに 1 つ答えてバリアまで進める。
+     *
+     * @param array<string, mixed> $fields
+     * @return list<Notice>
+     */
+    private function useInWindow(string $cardKey, array $fields): array
+    {
+        $windows = $this->machine->windows();
+        $questions = $windows->resolveArgs()['_private'][101]['questions'];
+        $question = array_values(array_filter($questions, static fn(array $q): bool => $q['cardKey'] === $cardKey))[0];
+        $notices = $windows->use(101, (int) $question['entryId'], $fields, []);
+        self::assertSame([], $windows->playersNeedingInput());
+
+        return [...$notices, ...$windows->barrier()->notices];
+    }
+
+    /** P004 の移動と燃料の消費は付け替えではないので、画面の値は届くがログの文は空 */
+    public function testEffectMoveDoesNotLogRearrange(): void
+    {
+        $this->startEffects();
+        $this->globals->setFlowPhase(FlowPhase::Budget);
+        $this->globals->setBonusHolders([1 => [102]]);
+        $host = $this->satId(SatelliteShape::Hammer);
+        $this->deployTo($host, 4);
+        $this->activate($host, 26, 0);
+
+        $waiting = $this->walker->run(StateId::BUDGET_DRIVER);
+        self::assertSame(StateId::EFFECT_WINDOW_RESOLVE, $waiting);
+        $notices = $this->useInWindow('course_corrector', ['satellite' => $host]);
+
+        self::assertSame([$host => ''], self::changedMessages($notices));
+        self::assertSame([14, 1], [(new SatelliteRepository($this->db))->get($host)->cell, $this->fuelUsed($host)], '前提: 窓 B3 の移動で 1 区域進んで 1 使う');
+        self::assertSame([1, $this->capacity($host)], self::changedFuel($notices)[$host]);
+        self::assertCount(1, array_filter(self::named($notices, 'fuelChanged'), static fn(Notice $n): bool => $n->to === null && $n->message !== ''));
+    }
+
+    /** P044 の効果による転回もログの文は空（転回のログは N17 が出す） */
+    public function testEffectTurnDoesNotLogRearrange(): void
+    {
+        $this->startEffects();
+        $this->globals->setFlowPhase(FlowPhase::LaunchTurn);
+        $this->globals->setBonusHolders([3 => [102]]);
+        $host = $this->satId(SatelliteShape::Hammer);
+        $other = $this->satId(SatelliteShape::Retro);
+        $this->deployTo($host, 44);
+        $this->activate($host, 26, 0);
+        $this->activate($other, 14, 0);
+
+        $turn = static fn(int $p): array => $p === 101 ? ['op' => 'turn', 'sat' => $other, 'dir' => Direction::SW->value] : ['op' => 'pass'];
+        $waiting = $this->walker->play($this->walker->run(StateId::LAUNCH_DRIVER), [StateId::LAUNCH_MAIN_CHOOSE => $turn], [StateId::EFFECT_WINDOW_RESOLVE]);
+        self::assertSame(StateId::EFFECT_WINDOW_RESOLVE, $waiting);
+        $notices = $this->useInWindow('formation_sync_unit', ['direction' => Direction::SW->value]);
+
+        self::assertSame([$host => ''], self::changedMessages($notices));
+        self::assertNotSame([], array_filter(self::named($notices, 'satelliteTurned'), static fn(Notice $n): bool => $n->to === null && $n->message !== ''));
+    }
+
     /** 本当の消費・回復（P038 の燃料交換の `spendFuel` / `recoverFuel`）では、今までどおり N19 が出る */
     public function testRealSpendAndRecoverStillLogFuel(): void
     {
@@ -194,6 +274,7 @@ final class FuelAdjustNoticeTest extends MachineTestCase
         $changed = self::changedFuel($notices);
         self::assertSame([$hostCapacity, $hostCapacity], $changed[$host]);
         self::assertSame([0, $sourceCapacity], $changed[$source]);
+        self::assertSame([$host => self::REARRANGES, $source => self::REARRANGES], self::changedMessages($notices));
     }
 
     /** P011 の追加の配備で、燃料切れの稼働中の衛星の燃料庫が増える。燃料切れのままで、燃料を使ったログは出ない */
@@ -215,6 +296,11 @@ final class FuelAdjustNoticeTest extends MachineTestCase
         self::assertSame($after, $this->fuelUsed($empty), '燃料切れのまま');
         self::assertSame([], self::named($notices, 'fuelChanged'));
         self::assertSame([$after, $after], self::changedFuel($notices)[$empty]);
+        // 効果による配備は付け替えではない。ログは N15 の配備だけ
+        self::assertSame([$empty => ''], self::changedMessages($notices));
+        $deployed = array_filter(self::named($notices, 'cardDeployed'), static fn(Notice $n): bool => $n->to === null && $n->args['sat_id'] === $empty);
+        self::assertCount(1, $deployed);
+        self::assertNotSame('', array_values($deployed)[0]->message);
     }
 
     /** P022: 非稼働の衛星どうしの付け替えでは、両方の燃料庫の数が N29 で届く（画面の「n/n」が古いまま残らない） */
@@ -234,5 +320,12 @@ final class FuelAdjustNoticeTest extends MachineTestCase
         $changed = self::changedFuel($notices);
         self::assertSame([0, $this->capacity($from)], $changed[$from]);
         self::assertSame([0, $this->capacity($into)], $changed[$into]);
+        // 待機中の 5 機すべての値が届き、ログの文はカードが変わった 2 機にだけ出る
+        $messages = self::changedMessages($notices);
+        self::assertCount(5, $messages);
+        self::assertSame(
+            [$from => self::REARRANGES, $into => self::REARRANGES],
+            array_filter($messages, static fn(string $m): bool => $m !== ''),
+        );
     }
 }
