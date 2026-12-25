@@ -78,7 +78,10 @@ interface GameMutator
      */
     public function spendFuel(int $satelliteId, int $amount): int;
 
-    /** 消費量 c をそのまま書く（燃料庫の数が変わったとき、入れ替えの後の調整。`FuelMath::afterCapacityChange()` の結果を渡す） */
+    /**
+     * 消費量 c をそのまま書く（燃料庫の数が変わったとき、入れ替えの後の調整。`FuelMath::afterCapacityChange()` の結果を渡す）。
+     * 燃料の消費・回復ではないので、N19（`fuelChanged`）と燃料の統計には数えない。画面の値は N29（`satelliteChanged`）で届ける。
+     */
     public function setFuelUsed(int $satelliteId, int $used): void;
 
     /** 稼働中の衛星の位置と向きを書く（R07。移動の結果。反射で向きが変わることがある） */

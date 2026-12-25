@@ -645,7 +645,7 @@ final class Notices
      *
      * @param list<int> $cardIds 配備されているカード（下の段から）
      */
-    public function satelliteChanged(Satellite $sat, array $cardIds): Notice
+    public function satelliteChanged(Satellite $sat, array $cardIds, int $fuelCapacity): Notice
     {
         return new Notice('satelliteChanged', self::heldMessage('satelliteChanged', ''), $this->player($sat->playerId) + [
             'sat_id' => $sat->id,
@@ -655,6 +655,7 @@ final class Notices
                 'cell' => $sat->cell,
                 'dir' => $sat->direction?->value,
                 'fuel_used' => $sat->fuelUsed,
+                'fuel_capacity' => $fuelCapacity,
                 'cards' => $cardIds,
             ]],
             'i18n' => ['sat_name'],
