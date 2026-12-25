@@ -14,13 +14,10 @@ use Bga\Games\projectedgeworth\Effects\LogEntry;
 use Bga\Games\projectedgeworth\Effects\Outcome;
 use Bga\Games\projectedgeworth\Effects\Parts\AbstractResultPart;
 use Bga\Games\projectedgeworth\Effects\Parts\PartCall;
-use Bga\Games\projectedgeworth\Effects\Query\EffectQueries;
-use Bga\Games\projectedgeworth\Effects\Query\QueryContext;
 use Bga\Games\projectedgeworth\Effects\Question\Answer;
 use Bga\Games\projectedgeworth\Effects\Question\Field;
 use Bga\Games\projectedgeworth\Effects\Question\FieldType;
 use Bga\Games\projectedgeworth\Effects\Question\ValidationResult;
-use Bga\Games\projectedgeworth\Flow\Action\ForbiddenAction;
 
 /**
  * R12 `REARRANGE_STANDBY`（P022）: 自分の待機中（非稼働）の衛星に配備されているプロジェクトカードを、好きなように付け替える（強制）。
@@ -28,16 +25,12 @@ use Bga\Games\projectedgeworth\Flow\Action\ForbiddenAction;
  * （011 未確定 No.5）。対象は非稼働の衛星のカードだけで、稼働中の衛星のカードは動かせない（FAQ 行 10）。
  *
  * 問い `assignment`: カード番号 => 置き先の衛星 ID（対象のカード全てについて）。検証:
- * 全てのカードが過不足なく割り当てられ、置き先は待機中の自分の衛星、1 機 4 枚まで、配備できない衛星（F01 `DEPLOY_TO_THIS`、P033）へは
- * 新たに動かせない（もともとそこにあるカードは動かさなくてよい。付け替え前の状態で判定する）。
+ * 全てのカードが過不足なく割り当てられ、置き先は待機中の自分の衛星、1 機 4 枚まで。付け替えは配備ではないので、配備できない衛星
+ * （F01 `DEPLOY_TO_THIS`、P033）にも置ける（FAQ 行 55・102。作者回答 2026-12-25）。
  * 衛星に残るカードの順は変えず、動いてきたカードは番号順に上に積む。zombie の既定は現在の配置のまま。
  */
 final class RearrangeStandbyPart extends AbstractResultPart
 {
-    public function __construct(private readonly EffectQueries $queries)
-    {
-    }
-
     public function isAvailable(PartCall $call): bool
     {
         return $this->current($call) !== [];
@@ -68,12 +61,6 @@ final class RearrangeStandbyPart extends AbstractResultPart
                 return ValidationResult::error(clienttranslate('Cards can only be placed on your standby satellites'));
             }
             $counts[$satelliteId] = ($counts[$satelliteId] ?? 0) + 1;
-            if (
-                $satelliteId !== $current[$cardNo]
-                && !$this->queries->allowed(new QueryContext($call->host->playerId, $satelliteId, action: ForbiddenAction::DeployTo))
-            ) {
-                return ValidationResult::error(clienttranslate('Cards cannot be placed on this satellite'));
-            }
         }
         foreach ($counts as $count) {
             if ($count > ProjectCardRepository::MAX_DEPLOYED) {
