@@ -292,13 +292,13 @@ ALTER TABLE `player` ADD `fame_detail` TEXT NULL DEFAULT NULL;
 | `sat_card` | 衛星カードの ID（`R001B` のような MOON 面、または `R006`〜`R025`。002 §3.1）。`sat_plan`・`sat_color`・`sat_shape` から決まるが、画像・効果の引きを速くするために持つ |
 | `sat_cell` | 区域（`row × W + col`。003 §1.4）。**NULL = 非稼働**（衛星カード上）。NULL でなければ稼働中 |
 | `sat_dir` | 向き（`NE` / `E` / `SE` / `SW` / `W` / `NW`。003 §4.1）。稼働中のときだけ値を持つ |
-| `sat_fuel_used` | 消費した燃料 c（0 以上。燃料切れのとき `C + 1` で止まる。001 §4-4）。非稼働では 0 |
+| `sat_fuel_used` | 消費した燃料 c（0 以上。燃料切れのとき `C` で止まる。001 §4-4）。非稼働では 0。2026-12-25 より前の実装で保存した `C + 1` は、移行せずに燃料切れとして読む |
 | `sat_grace` | 着陸猶予。着陸 / 着水判定で着陸した衛星に立て、循環フェイズの終わり（`OrbitDriver` ステップ 5）に外す。立っている間は「稼働中のみ」の効果が有効（FAQ 行 32、009 §3.8・§7）。稼働中の判定には使わない（`sat_cell` が正） |
 | `sat_activation` | 衛星カードの起動効果の使用済み（`card_activation` と同じ意味。R011〜R025 の起動効果。002 §6.2） |
 | `sat_memo` | 予約（§4.5） |
 
 - **座標は `sat_cell`（区域 ID）1 つで持つ**。移動・隣接の計算はダブルド座標で行う（003 §1.2）ため、`Board/` が `cell ↔ (x, y)` を変換する（盤面の列数 W と行のずれ P は §7.2 のグローバル値）。DB に `x`・`y` を別に持たない。
-- 派生値（保存しない）: 稼働中 = `sat_cell IS NOT NULL`、燃料容量 C = 衛星カードの燃料庫 + 配備された各カードの燃料庫、残量 R = C − c、燃料切れ = c > C。
+- 派生値（保存しない）: 稼働中 = `sat_cell IS NOT NULL`、燃料容量 C = 衛星カードの燃料庫 + 配備された各カードの燃料庫、残量 R = C − c、燃料切れ = c >= C。
 - 衛星の入れ替え（P024）は、`sat_cell`・`sat_dir`・`sat_fuel_used` の値の交換で表す（稼働状態・燃料消費量・場所の入れ替え。007 §8-2）。
 - 不変条件: `sat_cell IS NULL` ⇔ `sat_dir IS NULL`、非稼働なら `sat_fuel_used = 0`、`(sat_player, sat_shape)` は一意（UNIQUE）、`project_card` で `satellite` に置かれた枚数は 1 機あたり 0〜4（§12）。
 
@@ -622,7 +622,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | N16 | `satelliteLaunched` | 全員 | `player_id`、`player_name`、`sat_id`、`sat_name`、`cell`、`dir`、`cost` | `${player_name} launches ${sat_name}` | 打ち上げ。衛星コマが発射拠点の区域に向きつきで現れる。`fuel_used = 0` |
 | N17 | `satelliteTurned` | 全員 | `player_id`、`player_name`、`sat_id`、`sat_name`、`dir`、`same`（向きが変わらない転回か） | `${player_name} turns ${sat_name}` | 転回。向きを変える |
 | N18 | `satellitesMoved` | 全員 | `moves`（`[{ "sat_id", "from_cell", "cell", "dir", "reflected" }]`） | `Satellites move one area` | 循環フェイズの移動（全員分を 1 件にまとめる）。反射のときは向きを反転 |
-| N19 | `fuelChanged` | 全員 | `player_id`、`player_name`、`sat_id`、`sat_name`、`delta`（消費は正、回復は負）、`fuel_used`、`fuel_capacity`、`reason_label` | 消費: `${sat_name} uses ${delta} fuel (${reason_label})`、回復: `${sat_name} recovers ${amount} fuel (${reason_label})` | 燃料コマを動かす。燃料切れは `fuel_used > fuel_capacity` |
+| N19 | `fuelChanged` | 全員 | `player_id`、`player_name`、`sat_id`、`sat_name`、`delta`（消費は正、回復は負）、`fuel_used`、`fuel_capacity`、`reason_label` | 消費: `${sat_name} uses ${delta} fuel (${reason_label})`、回復: `${sat_name} recovers ${amount} fuel (${reason_label})` | 燃料コマを動かす。燃料切れは `fuel_used >= fuel_capacity` |
 | N20 | `nearMiss` | 全員 | `cell`、`sats`（`[sat_id, …]`） | `Near miss! The satellites in the same area use 2 extra fuel` | ニアミス判定。続けて N19（`reason`: `nearMiss`） |
 | N21 | `satelliteLanded` | 全員 | `player_id`、`player_name`、`sat_id`、`sat_name`、`cell`、`sea`（bool）、`maya`（獲得 0 または 10） | 海: `${sat_name} splashes down`、陸: `${sat_name} lands` → **追補（I-27。2026-12-13）で変更**: 海: `${player_name}'s ${sat_name} splashes down on a Sea area (+${maya} Maya)`、陸: `${player_name}'s ${sat_name} lands on a Land area` | 着陸 / 着水。衛星コマを衛星カードに戻し、燃料コマを初期燃料庫へ。海のとき N12（`reason`: `landing`）が続くが、**N12 のログの文は `''`**（N21 の 1 行に獲得を含める）。args は変えない（`player_name`・`player_id` が両方あるので、BGA が持ち主の名前を色付きで出す）。陸の文に `maya` は出さない（0 のため） |
 | N22 | `linkStaged` | 本人 | `stage_id`、`cell`、`sat_id`、`special`、`reserved`、`maya_available`、`cubes_left` | `''` | 窓の中のカード効果による通信確立をステージに積んだとき。本人にだけ予約額と残り |
@@ -744,7 +744,7 @@ D6 の API に保存する。キーは snake_case、50 文字以内。「書く�
 | 1 衛星に配備できるカードは 4 枚まで（001 §7-3、RB p.20） | Data（`deploy` が 5 枚目を例外にする）、Test、Debug | 段は 1〜4。UNIQUE は付けない（付け替えの途中で重複するため） |
 | 衛星は 1 人 5 機（形状ごとに 1 機） | DB（`UNIQUE (sat_player, sat_shape)`） | |
 | 稼働中 ⇔ 向きがある。非稼働なら `sat_fuel_used = 0` | Data（`SatelliteRepository` の更新メソッドが両方を同時に書く）、Test、Debug | |
-| 燃料: `sat_fuel_used` は 0〜`C + 1` | Data（消費・回復のメソッドで丸める。001 §4-4） | C は派生値 |
+| 燃料: `sat_fuel_used` は 0〜`C`（以前の実装が保存した `C + 1` は残りうる） | Data（消費・回復のメソッドで丸める。001 §4-4） | C は派生値 |
 | キューブは 1 人 16 個まで | Data（`LinkRepository` と `StagedLinkRepository` が `16 − (link + staged)` を検査）、Test | 窓の外ではステージは空 |
 | 同じ区域に自分のキューブは 1 つだけ | DB（`UNIQUE (link_player, link_cell)`） | 特殊通信確立でも 1 区域 1 キューブ（001 §7-5） |
 | 同じ区域・スロット・段にキューブは 1 つだけ | DB（`UNIQUE (link_cell, link_slot, link_level)`） | |
