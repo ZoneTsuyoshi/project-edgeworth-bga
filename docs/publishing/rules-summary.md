@@ -160,7 +160,7 @@ At the end of the Orbit phase, the game ends if any player has all 5 satellites 
 
 • '''Public fame (except missions):''' Hidden (default) or Visible.
 
-• '''Action cards per round (2 players):''' 1 card each (default) or 2 cards each. With 2 cards, each player secretly chooses 2 different Action Cards and gets the Action selection bonus of both. All 2 chosen cards, I Budget included, are turned sideways in the next round, and only 1 of them can be chosen again (card effects aside).
+• '''Action cards per round (2 players):''' 1 card each (default) or 2 cards each. With 2 cards, each player secretly chooses 2 different Action Cards and gets the Action selection bonus of both. In the next round, both cards, including I Budget, are turned sideways, and only 1 of them can be chosen again (card effects aside).
 
 == Playing on BGA ==
 
