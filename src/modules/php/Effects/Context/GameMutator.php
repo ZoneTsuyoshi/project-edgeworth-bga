@@ -72,7 +72,7 @@ interface GameMutator
     // `Effects\Parts\Result\FuelAdjust` で `setFuelUsed()` を呼び、燃料切れの衛星を燃料切れのままにする（001 U-6）。
 
     /**
-     * 燃料を消費する（R06・R07）。庫外（燃料切れ）の衛星は動かさず、庫外に出たら c = C + 1 で止まる。
+     * 燃料を消費する（R06・R07）。庫外（燃料切れ）の衛星は動かさず、庫外に出たら c = C で止まる。
      *
      * @return int 実際に増えた消費量
      */

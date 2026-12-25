@@ -21,7 +21,7 @@ final class SatelliteState
     /**
      * @param string $cardId 衛星カードの ID（R001B、R006 など）
      * @param bool $active 稼働中か
-     * @param int $fuelUsed 消費した燃料 c（燃料切れは C + 1。001 §4-4）。非稼働は 0
+     * @param int $fuelUsed 消費した燃料 c（燃料切れは C。001 §4-4）。非稼働は 0
      * @param list<string> $deployedCardIds 配備されているプロジェクトカードの ID
      */
     public function __construct(
@@ -59,7 +59,7 @@ final class SatelliteState
         return $sum;
     }
 
-    /** 残燃料 R = C - c。燃料コマが庫外（c > C）なら 0（FAQ 行 85） */
+    /** 残燃料 R = C - c。燃料コマが庫外（c >= C）なら 0（FAQ 行 85） */
     public function remainingFuel(): int
     {
         return max(0, $this->fuelCapacity() - $this->fuelUsed);

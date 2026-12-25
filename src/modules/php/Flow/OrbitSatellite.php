@@ -13,7 +13,7 @@ use Bga\Games\projectedgeworth\Board\Direction;
 
 /**
  * 循環フェイズで扱う稼働中の衛星 1 機（不変）。DB に依存しない。
- * fuelUsed は 001 §4-4 の c（燃料切れは C + 1）、capacity は燃料庫の数 C。
+ * fuelUsed は 001 §4-4 の c（燃料切れは C）、capacity は燃料庫の数 C。
  */
 final class OrbitSatellite
 {
@@ -37,7 +37,7 @@ final class OrbitSatellite
         return new self($this->satId, $this->playerId, $this->cell, $this->dir, $fuelUsed, $this->capacity);
     }
 
-    /** 燃料コマが燃料庫の外にある（c > C）。着陸 / 着水判定の対象 */
+    /** 燃料コマが燃料庫の外にある（c >= C）。着陸 / 着水判定の対象 */
     public function isOutOfFuel(): bool
     {
         return FuelMath::isOutOfFuel($this->fuelUsed, $this->capacity);

@@ -22,21 +22,30 @@ final class FuelMathTest extends TestCase
         self::assertSame(8, FuelMath::capacity('R004B', ['P004', 'P007']));
     }
 
-    public function testOutOfFuelOnlyWhenUsedExceedsCapacity(): void
+    public function testOutOfFuelWhenUsedReachesCapacity(): void
     {
-        // FAQ 行 15: 容量 8・消費 6 で残り 2 を消費しても庫内、3 消費して初めて庫外
-        self::assertFalse(FuelMath::isOutOfFuel(8, 8));
-        self::assertTrue(FuelMath::isOutOfFuel(9, 8));
-        self::assertSame(8, FuelMath::change(6, 2, 8));
-        self::assertSame(9, FuelMath::change(6, 3, 8));
-        self::assertSame(9, FuelMath::change(6, 10, 8), '庫外に出たら C + 1 で止まる');
+        // FAQ 行 97: 燃料庫の数（初期燃料庫も含む）と同じだけ消費したら燃料切れ
+        self::assertFalse(FuelMath::isOutOfFuel(7, 8), '7 消費で 1 番上の燃料庫');
+        self::assertTrue(FuelMath::isOutOfFuel(8, 8));
+        // FAQ 行 15: 燃料コマが上から 3 番目（燃料庫 8・消費 5）なら 2 消費では庫内、3 消費で庫外
+        self::assertSame(7, FuelMath::change(5, 2, 8));
+        self::assertSame(8, FuelMath::change(5, 3, 8));
+        self::assertSame(8, FuelMath::change(5, 10, 8), '庫外に出たら c = C で止まる');
     }
 
     public function testOutOfFuelDoesNotChange(): void
     {
         // FAQ 行 14: 庫外では回復しても庫内に戻らない。消費でも増えない
-        self::assertSame(7, FuelMath::change(7, -2, 6));
-        self::assertSame(7, FuelMath::change(7, 3, 6));
+        self::assertSame(6, FuelMath::change(6, -2, 6));
+        self::assertSame(6, FuelMath::change(6, 3, 6));
+    }
+
+    public function testValueBeyondCapacityLeftByGamesInProgressIsReadAsOutOfFuel(): void
+    {
+        // 以前の実装で c = C + 1 を保存したゲーム。値は変えない（丸めると「1 回復」のログと統計になる）
+        self::assertTrue(FuelMath::isOutOfFuel(9, 8));
+        self::assertSame(9, FuelMath::change(9, 1, 8));
+        self::assertSame(9, FuelMath::change(9, -2, 8));
     }
 
     public function testRecoveryStopsAtInitialFuelTank(): void
@@ -49,10 +58,11 @@ final class FuelMathTest extends TestCase
     public function testCapacityIncreaseKeepsOutOfFuel(): void
     {
         // FAQ 行 13・U-6: 庫外の衛星に配備して容量が増えても庫外のまま
-        self::assertSame(11, FuelMath::afterCapacityChange(7, 6, 10));
-        // 庫内なら消費量はそのまま
+        self::assertSame(10, FuelMath::afterCapacityChange(6, 6, 10));
+        self::assertSame(10, FuelMath::afterCapacityChange(7, 6, 10), '以前の実装の c = C + 1');
+        // 庫内（1 番上の燃料庫）なら消費量はそのまま
         self::assertSame(5, FuelMath::afterCapacityChange(5, 6, 10));
-        // 容量が減る場合は C + 1 を超えない
-        self::assertSame(5, FuelMath::afterCapacityChange(8, 8, 4));
+        // 容量が減る場合は C を超えない
+        self::assertSame(4, FuelMath::afterCapacityChange(5, 8, 4));
     }
 }

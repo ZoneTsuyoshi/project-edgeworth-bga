@@ -158,7 +158,7 @@ final class SatelliteRepository
     }
 
     /**
-     * 燃料の消費量を増減する。0 〜 容量 + 1 に丸める（001 §4-4）。非稼働では変えられない。
+     * 燃料の消費量を増減する。0 〜 容量に丸める（001 §4-4）。非稼働では変えられない。
      *
      * @param int $capacity 燃料容量 C（派生値。呼び出し側が計算して渡す）
      * @return int 更新後の消費量
@@ -166,7 +166,7 @@ final class SatelliteRepository
     public function addFuelUsed(int $satId, int $delta, int $capacity): int
     {
         $sat = $this->assertActive($satId);
-        $value = max(0, min($capacity + 1, $sat->fuelUsed + $delta));
+        $value = max(0, min($capacity, $sat->fuelUsed + $delta));
         $this->db->execute("UPDATE `satellite` SET `sat_fuel_used` = $value WHERE `sat_id` = $satId");
         return $value;
     }

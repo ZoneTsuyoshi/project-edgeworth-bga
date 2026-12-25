@@ -59,13 +59,13 @@ export function satelliteName(sat) {
 }
 
 /**
- * 燃料の表示値。c = 消費、C = 容量。R = C - c。燃料切れは c > C（008 §7）。
+ * 燃料の表示値。c = 消費、C = 容量。R = C - c。燃料切れは c >= C（燃料庫の数だけ消費した。008 §7）。
  * @param {number} fuelUsed
  * @param {number} capacity
  * @returns {{ remaining: number, outOfFuel: boolean }}
  */
 export function fuelGauge(fuelUsed, capacity) {
-  const outOfFuel = fuelUsed > capacity;
+  const outOfFuel = fuelUsed >= capacity;
   return {
     remaining: Math.max(0, capacity - fuelUsed),
     outOfFuel,

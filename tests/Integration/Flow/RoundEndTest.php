@@ -77,7 +77,7 @@ final class RoundEndTest extends FlowTestCase
         $cell = $this->cellWithNextSea(true, Direction::NE, 3);
         $fifth = $this->satellite(101, SatelliteShape::Stealth);
         $this->satellites->launch($fifth->id, $cell, Direction::NE);
-        $this->satellites->addFuelUsed($fifth->id, 2, 2);
+        $this->satellites->addFuelUsed($fifth->id, 1, 2); // 1 番上の燃料庫。移動の消費で外に出る
         $this->orbit->run($this->geometry(), $this->scoringBoard());
         self::assertFalse($this->roundEnd()->check());
     }

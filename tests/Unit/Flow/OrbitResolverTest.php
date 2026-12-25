@@ -117,7 +117,7 @@ final class OrbitResolverTest extends TestCase
     {
         $mods = new NoOrbitModifiers();
         $sats = OrbitResolver::move($this->geometry(), [
-            $this->sat(1, 10, 2, Direction::NE, 2, 2, 1),  // CONCORDE: 容量 2・消費 2
+            $this->sat(1, 10, 2, Direction::NE, 1, 2, 1),  // CONCORDE: 容量 2・消費 1（1 番上の燃料庫）
             $this->sat(2, 12, 0, Direction::SW, 0, 5, 2),  // HAMMER
         ], $mods);
         $sats = OrbitResolver::consumeFuel($sats, $mods);
@@ -128,7 +128,7 @@ final class OrbitResolverTest extends TestCase
         self::assertSame([1, 2], $ids);
         $sats = OrbitResolver::applyNearMiss($sats, $ids, $mods);
         self::assertSame(3, $sats[1]->fuelUsed, 'HAMMER はこの循環で計 3 消費');
-        self::assertSame(3, $sats[0]->fuelUsed, '燃料切れは C + 1 で止まる');
+        self::assertSame(2, $sats[0]->fuelUsed, '燃料切れは c = C で止まる');
 
         $landings = OrbitResolver::landings($sats, $this->board());
         self::assertCount(1, $landings);
@@ -141,7 +141,7 @@ final class OrbitResolverTest extends TestCase
     public function testLandOnLandGivesNoMaya(): void
     {
         $cell = $this->geometry()->cellId(11, 1);
-        $sat = new OrbitSatellite(1, 1, $cell, Direction::NE, 3, 2);
+        $sat = new OrbitSatellite(1, 1, $cell, Direction::NE, 2, 2);
         $landings = OrbitResolver::landings([$sat], $this->board([$cell => AreaType::LAND]));
         self::assertFalse($landings[0]->sea);
         self::assertSame(0, $landings[0]->maya);
@@ -154,7 +154,7 @@ final class OrbitResolverTest extends TestCase
     public function testNoLandingWhileFuelRemains(): void
     {
         $cell = $this->geometry()->cellId(11, 1);
-        $edge = new OrbitSatellite(1, 1, $cell, Direction::NE, 2, 2); // c = C は庫内
+        $edge = new OrbitSatellite(1, 1, $cell, Direction::NE, 1, 2); // c = C - 1 は 1 番上の燃料庫
         self::assertSame([], OrbitResolver::landings([$edge], $this->board()));
     }
 
@@ -167,10 +167,10 @@ final class OrbitResolverTest extends TestCase
                 return -2;
             }
         };
-        $sat = $this->sat(1, 10, 2, Direction::NE, 7, 6);
+        $sat = $this->sat(1, 10, 2, Direction::NE, 6, 6);
         $after = OrbitResolver::consumeFuel([$sat], $mods);
         self::assertTrue($after[0]->isOutOfFuel());
-        self::assertSame(7, $after[0]->fuelUsed);
+        self::assertSame(6, $after[0]->fuelUsed);
     }
 
     /** FAQ 行 33: 燃料消費は移動後の位置で問い合わせる。 */
@@ -222,7 +222,7 @@ final class OrbitResolverTest extends TestCase
                 return 1;
             }
         };
-        $sat = new OrbitSatellite(1, 1, 5, Direction::NE, 1, 2);
+        $sat = new OrbitSatellite(1, 1, 5, Direction::NE, 1, 3);
         self::assertSame(2, OrbitResolver::applyNearMiss([$sat], [1], $mods)[0]->fuelUsed);
         self::assertFalse(OrbitResolver::applyNearMiss([$sat], [1], $mods)[0]->isOutOfFuel());
         $sat = $sat->withFuelUsed(2);

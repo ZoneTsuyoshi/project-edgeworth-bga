@@ -123,7 +123,7 @@ final class OrbitResolver
     }
 
     /**
-     * 着陸 / 着水判定。燃料切れ（c > C）の衛星が対象。海区域なら持ち主に 10 マヤ。
+     * 着陸 / 着水判定。燃料切れ（c >= C）の衛星が対象。海区域なら持ち主に 10 マヤ。
      *
      * @param list<OrbitSatellite> $sats
      * @return list<Landing> sat_id の昇順
