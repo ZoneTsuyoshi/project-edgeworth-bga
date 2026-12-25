@@ -43,6 +43,21 @@ final class GlobalValues
         $this->setStepParticipants([]);
         $this->setEndConditionPlayers([]);
         $this->setProgressHighWater(0);
+        // 新しい定義で立てた卓は、番号の入れ替え（CardRenumberUpgrade）の対象外
+        $this->setCardsRenumbered();
+    }
+
+    /**
+     * カード番号を今の定義に合わせ済みか（P048 ↔ P049、P056 ↔ P057。002 追補 2026-12-25）。
+     */
+    public function cardsRenumbered(): bool
+    {
+        return (bool) $this->globals->get('cards_renumbered', false);
+    }
+
+    public function setCardsRenumbered(): void
+    {
+        $this->globals->set('cards_renumbered', true);
     }
 
     public function roundNo(): int
